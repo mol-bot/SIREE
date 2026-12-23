@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NaviWave | Portal Pengadaan Seafood B2B &amp; Kunci Harga</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Lewati ke konten utama</a>
+
+  <!-- ======================================================================
+       MODAL 1: PORTAL AKSES & REGISTRASI (RBAC)
+       ====================================================================== -->
+  <div id="loginModal" class="modal-overlay active" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="modal-box login-modal-box">
+      <div class="login-top-bar">
+        <div class="login-brand">
+          <img src="./assets/logo.png" alt="Logo NaviWave" class="login-logo" width="48" height="48" fetchpriority="high" onerror="this.src='./assets/logo.svg';">
+          <div>
+            <h2 id="loginModalTitle">Portal Akses NaviWave</h2>
+            <p class="login-subtitle">Pengadaan seafood siap masak dan kontrak kunci harga B2B</p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="closeLoginModalBtn" aria-label="Tutup portal akses dan lanjutkan sebagai demo" onclick="closeModal('loginModal')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Pilihan akses akun">
+        <button type="button" role="tab" id="tabBtn-login" aria-selected="true" aria-controls="authTab-login" class="auth-tab-btn active" onclick="switchAuthTab('login')">Masuk Akun</button>
+        <button type="button" role="tab" id="tabBtn-register" aria-selected="false" aria-controls="authTab-register" class="auth-tab-btn" onclick="switchAuthTab('register')">Daftar Mitra Restoran</button>
+      </div>
+
+      <!-- Tab Login -->
+      <div id="authTab-login" class="auth-tab-content active" role="tabpanel" aria-labelledby="tabBtn-login">
+        <div class="role-selector-group" role="group" aria-label="Pilih peran demo">
+          <button type="button" class="role-option active" data-role="chef" onclick="selectLoginRole('chef')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>
+            <span>Executive Chef (Pelanggan)</span>
+          </button>
+          <button type="button" class="role-option" data-role="admin" onclick="selectLoginRole('admin')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
+            <span>Admin Logistik &amp; CS</span>
+          </button>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLoginSubmit(event)" novalidate>
+          <div class="form-group">
+            <label for="loginEmail">Email Terdaftar</label>
+            <input type="email" id="loginEmail" class="form-input" value="chef@grandhyatt.id" autocomplete="username" required>
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Kata Sandi</label>
+            <input type="password" id="loginPassword" class="form-input" value="ChefJuna#2026!" autocomplete="current-password" required>
+          </div>
+
+          <div id="loginErrorMsg" class="form-error-msg" role="alert" hidden></div>
+
+          <button type="submit" class="btn btn-primary btn-full">Masuk ke Portal NaviWave</button>
+        </form>
+
+        <div class="quick-credentials-hint">
+          <p class="hint-label">Akun demo cepat:</p>
+          <div class="hint-row">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="fillLogin('chef@grandhyatt.id', 'ChefJuna#2026!', 'chef')">Isi Akun Chef (Grand Hyatt)</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="fillLogin('admin@naviwave.id', 'AdminNaviWave#2026!', 'admin')">Isi Akun Admin CS (Pusat)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Register -->
+      <div id="authTab-register" class="auth-tab-content" role="tabpanel" aria-labelledby="tabBtn-register">
+        <form id="registerForm" onsubmit="handleRegisterSubmit(event)" novalidate>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="regRestName">Nama Restoran atau Hotel</label>
+              <input type="text" id="regRestName" class="form-input" placeholder="Contoh: Restoran Seafood Garuda" required>
+            </div>
+            <div class="form-group">
+              <label for="regChefName">Nama Executive Chef / PIC</label>
+              <input type="text" id="regChefName" class="form-input" placeholder="Contoh: Chef Budi Santoso" required>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="regEmail">Email Resmi Restoran</label>
+              <input type="email" id="regEmail" class="form-input" placeholder="budi@garudaseafood.id" required>
+            </div>
+            <div class="form-group">
+              <label for="regPhone">Nomor WhatsApp PIC</label>
+              <input type="tel" id="regPhone" class="form-input" placeholder="0811-XXXX-XXXX" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="regAddress">Alamat Lengkap Loading Dock Penerimaan</label>
+            <textarea id="regAddress" class="form-input" rows="2" placeholder="Loading Dock Dapur Utama, Jl. Sudirman No. 45, Jakarta Selatan" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="regPassword">Buat Kata Sandi</label>
+            <input type="password" id="regPassword" class="form-input" placeholder="Minimal 8 karakter" minlength="8" required>
+          </div>
+
+          <div id="registerErrorMsg" class="form-error-msg" role="alert" hidden></div>
+
+          <button type="submit" class="btn btn-accent btn-full">Daftarkan Restoran &amp; Buka Portal</button>
+        </form>
+      </div>
+
+      <div class="login-footer">
+        <span>Lingkungan portal B2B cold-chain IQF. Gunakan akun demo di atas untuk beralih peran kapan saja.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 2: PEMBAYARAN E-FAKTUR (QRIS, E-WALLET, VIRTUAL ACCOUNT)
+       ====================================================================== -->
+  <div id="paymentModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
+    <div class="modal-box payment-modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="paymentModalTitle">Pembayaran E-Faktur <span class="mono-code" id="payInvoiceIdText">INV-2026-0891</span></h2>
+        </div>
+        <button type="button" class="icon-btn" aria-label="Tutup jendela pembayaran" onclick="closeModal('paymentModal')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="payment-amount-banner">
+          <span>Total Tagihan</span>
+          <strong class="mono-num" id="payTotalAmountText">Rp 0</strong>
+        </div>
+
+        <div class="payment-tabs" role="tablist" aria-label="Metode pembayaran">
+          <button type="button" role="tab" aria-selected="true" class="pay-tab-btn active" data-paytab="qris" onclick="switchPayTab('qris')">QRIS</button>
+          <button type="button" role="tab" aria-selected="false" class="pay-tab-btn" data-paytab="ewallet" onclick="switchPayTab('ewallet')">E-Wallet</button>
+          <button type="button" role="tab" aria-selected="false" class="pay-tab-btn" data-paytab="mbank" onclick="switchPayTab('mbank')">Virtual Account</button>
+        </div>
+
+        <!-- Tab QRIS -->
+        <div id="payTab-qris" class="pay-tab-content active" role="tabpanel">
+          <div class="qris-box">
+            <div class="qris-header">
+              <strong>QRIS Pembayaran B2B</strong>
+              <span class="qris-logos">GoPay / OVO / DANA / BCA / Mandiri</span>
+            </div>
+            <div class="qris-barcode-wrap" aria-label="Kode QRIS simulasi pembayaran NaviWave">
+              <svg width="168" height="168" viewBox="0 0 168 168" role="img" aria-label="Kode QRIS Simulasi NaviWave">
+                <rect width="168" height="168" fill="#ffffff"/>
+                <g fill="#0B1F3A">
+                  <path d="M12 12h42v42H12zm6 6v30h30V18zm6 6h18v18H24z"/>
+                  <path d="M114 12h42v42h-42zm6 6v30h30V18zm6 6h18v18h-18z"/>
+                  <path d="M12 114h42v42H12zm6 6v30h30v-30zm6 6h18v18H24z"/>
+                  <rect x="64" y="14" width="8" height="8"/><rect x="80" y="14" width="16" height="8"/>
+                  <rect x="64" y="30" width="16" height="8"/><rect x="92" y="30" width="12" height="12"/>
+                  <rect x="64" y="48" width="8" height="16"/><rect x="80" y="48" width="24" height="8"/>
+                  <rect x="14" y="66" width="16" height="8"/><rect x="38" y="66" width="16" height="16"/>
+                  <rect x="64" y="72" width="16" height="16"/><rect x="88" y="64" width="16" height="8"/>
+                  <rect x="114" y="66" width="24" height="8"/><rect x="146" y="66" width="10" height="24"/>
+                  <rect x="14" y="88" width="24" height="16"/><rect x="46" y="92" width="16" height="12"/>
+                  <rect x="72" y="96" width="24" height="12"/><rect x="104" y="84" width="24" height="16"/>
+                  <rect x="136" y="96" width="20" height="12"/><rect x="64" y="116" width="12" height="20"/>
+                  <rect x="84" y="116" width="20" height="8"/><rect x="112" y="114" width="16" height="16"/>
+                  <rect x="136" y="116" width="20" height="16"/><rect x="64" y="144" width="24" height="12"/>
+                  <rect x="96" y="136" width="16" height="20"/><rect x="120" y="140" width="36" height="16"/>
+                </g>
+              </svg>
+            </div>
+            <p class="qris-instructions">Kode QR simulasi untuk verifikasi pembayaran demo. Klik Konfirmasi Pembayaran Lunas setelah menyelesaikan transaksi.</p>
+          </div>
+        </div>
+
+        <!-- Tab E-Wallet -->
+        <div id="payTab-ewallet" class="pay-tab-content" role="tabpanel">
+          <fieldset class="ewallet-fieldset">
+            <legend class="sr-only">Pilih penyedia E-Wallet</legend>
+            <div class="ewallet-list">
+              <label class="ewallet-option"><input type="radio" name="ewallet" value="GoPay" checked> <span>GoPay (GoTo Financial)</span></label>
+              <label class="ewallet-option"><input type="radio" name="ewallet" value="OVO"> <span>OVO Corporate</span></label>
+              <label class="ewallet-option"><input type="radio" name="ewallet" value="DANA"> <span>DANA Bisnis</span></label>
+              <label class="ewallet-option"><input type="radio" name="ewallet" value="ShopeePay"> <span>ShopeePay</span></label>
+            </div>
+          </fieldset>
+          <div class="form-group" style="margin-top: 16px;">
+            <label for="ewalletPhoneInput">Nomor HP Terdaftar E-Wallet</label>
+            <input type="tel" id="ewalletPhoneInput" value="0811-8829-102" class="form-input mono-code">
+          </div>
+        </div>
+
+        <!-- Tab Virtual Account -->
+        <div id="payTab-mbank" class="pay-tab-content" role="tabpanel">
+          <div class="va-box">
+            <div class="va-bank">BCA Corporate Virtual Account</div>
+            <div class="va-number-row">
+              <span class="va-number mono-code" id="vaNumberText">8819 0811 8829 102</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="copyVaBtn" onclick="copyVirtualAccount()">Salin Nomor VA</button>
+            </div>
+            <p class="va-note">Pembayaran dapat dilakukan melalui KlikBCA Bisnis, myBCA, BCA Mobile, atau ATM BCA.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('paymentModal')">Batal</button>
+        <button type="button" class="btn btn-accent" id="confirmPayBtn">Konfirmasi Pembayaran Lunas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 3: CETAK E-FAKTUR B2B
+       ====================================================================== -->
+  <div id="invoicePrintModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="printInvTitle">
+    <div class="modal-box invoice-print-box">
+      <div class="invoice-paper" id="printableInvoicePaper">
+        <div class="rubber-stamp-container" id="invRubberStampContainer" hidden>
+          <div class="rubber-stamp">
+            <div class="stamp-border" id="invRubberStampText">
+              <span>LUNAS / PAID</span>
+              <small>PT NAVIWAVE VERIFIED</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="inv-head">
+          <div>
+            <h2 id="printInvTitle">PT NAVIWAVE MARITIM NUSANTARA</h2>
+            <p class="paper-meta">Pelabuhan Muara Baru, Gedung Cold Storage Blok C No. 8, Jakarta Utara<br>NPWP: 01.882.910.2-045.000</p>
+          </div>
+          <div class="inv-head-right">
+            <span class="doc-label">E-FAKTUR B2B</span>
+            <div id="printInvId" class="paper-doc-id mono-code">INV-2026-0891</div>
+            <p id="printInvDate" class="paper-meta">Tanggal Terbit: 5 Juli 2026</p>
+          </div>
+        </div>
+
+        <div class="inv-customer-box">
+          <div class="paper-section-label">PEMBELI / PENERIMA BARANG</div>
+          <div id="printInvCustomer" class="paper-customer-text">Grand Hyatt Hotel &amp; Restaurants, Chef Juna Rorimpandey<br>Loading Dock B, Jl. M.H. Thamrin No.30, Jakarta Pusat</div>
+        </div>
+
+        <table class="inv-print-table">
+          <thead>
+            <tr>
+              <th>Produk Ready-to-Cook</th>
+              <th class="num-col">Volume</th>
+              <th class="num-col">Harga Kunci</th>
+              <th class="num-col">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody id="printInvItems"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3" class="num-col">Nilai Harga Spot:</td>
+              <td id="printInvSubtotal" class="num-col mono-num">Rp 0</td>
+            </tr>
+            <tr>
+              <td colspan="3" class="num-col">Selisih Kunci Harga (Hemat):</td>
+              <td id="printInvDiscount" class="num-col mono-num text-accent">- Rp 0</td>
+            </tr>
+            <tr class="paper-total-row">
+              <td colspan="3" class="num-col">TOTAL TAGIHAN:</td>
+              <td id="printInvTotal" class="num-col mono-num">Rp 0</td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div class="inv-foot">
+          <p class="paper-meta">Dokumen faktur pembelian B2B PT NaviWave Maritim Nusantara. Berlaku sebagai bukti transaksi pengadaan bahan baku dapur.</p>
+          <div class="paper-sign">
+            <span>Disetujui oleh</span>
+            <strong>Divisi Keuangan NaviWave</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer no-print">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('invoicePrintModal')">Tutup</button>
+        <button type="button" class="btn btn-primary" onclick="printActiveDocument('printableInvoicePaper', 'E-Faktur dikirim ke dialog cetak.')">Cetak / Simpan PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 4: KWITANSI / STRUK PEMBAYARAN LUNAS
+       ====================================================================== -->
+  <div id="receiptModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
+    <div class="modal-box receipt-print-box">
+      <div class="receipt-paper" id="printableReceiptPaper">
+        <div class="rubber-stamp-container">
+          <div class="rubber-stamp">
+            <div class="stamp-border">
+              <span>LUNAS / PAID</span>
+              <small>PT NAVIWAVE VERIFIED</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="receipt-head">
+          <div class="receipt-title">
+            <h2 id="receiptModalTitle">KWITANSI PEMBAYARAN</h2>
+            <span class="mono-code doc-label" id="rcptId">RC-2026-0891</span>
+          </div>
+          <p class="paper-meta">PT NaviWave Maritim Nusantara | Cold-Chain Supply B2B</p>
+        </div>
+
+        <div class="receipt-body">
+          <div class="rcpt-row">
+            <span>Restoran Pembeli</span>
+            <strong id="rcptCustomer">Grand Hyatt Hotel &amp; Restaurants</strong>
+          </div>
+          <div class="rcpt-row">
+            <span>Executive Chef / PIC</span>
+            <strong id="rcptChef">Chef Juna Rorimpandey</strong>
+          </div>
+          <div class="rcpt-row">
+            <span>Referensi Pesanan</span>
+            <strong class="mono-code" id="rcptOrderRef">#NW-8821</strong>
+          </div>
+          <div class="rcpt-row">
+            <span>Tanggal Verifikasi</span>
+            <strong id="rcptDate">5 Juli 2026</strong>
+          </div>
+          <div class="rcpt-row">
+            <span>Metode Pembayaran</span>
+            <strong id="rcptMethod" class="text-accent">QRIS GoPay / Dana</strong>
+          </div>
+
+          <div class="rcpt-total-box">
+            <span>Total Pembayaran Lunas</span>
+            <div class="rcpt-total-val mono-num" id="rcptTotal">Rp 0</div>
+          </div>
+        </div>
+
+        <div class="receipt-foot">
+          <p class="paper-meta">Terima kasih atas kemitraan suplai seafood siap masak bersertifikasi rantai dingin bersama NaviWave.</p>
+          <div class="paper-sign">
+            <span>Verifikator Pembayaran</span>
+            <strong>Keuangan Pusat NaviWave</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer no-print">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('receiptModal')">Tutup</button>
+        <button type="button" class="btn btn-accent" onclick="printActiveDocument('printableReceiptPaper', 'Kwitansi pembayaran dikirim ke dialog cetak.')">Cetak Kwitansi / PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 5: DOKUMEN CETAK KONTRAK & RINGKASAN ESG
+       ====================================================================== -->
+  <div id="documentModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="docModalTitle">
+    <div class="modal-box invoice-print-box">
+      <div class="invoice-paper" id="printableDocPaper">
+        <div class="inv-head">
+          <div>
+            <h2 id="docModalTitle">Dokumen Ringkasan NaviWave</h2>
+            <p class="paper-meta" id="docModalMeta">PT NaviWave Maritim Nusantara</p>
+          </div>
+          <div class="inv-head-right">
+            <span class="doc-label" id="docModalCode">DOC-2026</span>
+          </div>
+        </div>
+        <div id="docModalBody" class="doc-modal-body"></div>
+      </div>
+      <div class="modal-footer no-print">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('documentModal')">Tutup</button>
+        <button type="button" class="btn btn-primary" onclick="printActiveDocument('printableDocPaper', 'Dokumen dikirim ke dialog cetak.')">Cetak / Simpan PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 6: TAMBAH MITRA RESTORAN BARU (ADMIN CS)
+       ====================================================================== -->
+  <div id="addRestaurantModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="addRestModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="addRestModalTitle">Tambah Mitra Restoran Baru</h2>
+        <button type="button" class="icon-btn" aria-label="Tutup formulir mitra baru" onclick="closeModal('addRestaurantModal')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="addRestaurantForm" onsubmit="handleAddRestaurantSubmit(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="newRestName">Nama Restoran / Hotel</label>
+            <input type="text" id="newRestName" class="form-input" placeholder="Contoh: Hotel Dharmawangsa Jakarta" required>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="newRestChef">Executive Chef / PIC</label>
+              <input type="text" id="newRestChef" class="form-input" placeholder="Contoh: Chef Hendra Wijaya" required>
+            </div>
+            <div class="form-group">
+              <label for="newRestContact">Nomor Kontak PIC</label>
+              <input type="tel" id="newRestContact" class="form-input" placeholder="0811-XXXX-XXXX" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="newRestAddress">Alamat Loading Dock</label>
+            <input type="text" id="newRestAddress" class="form-input" placeholder="Jl. Brawijaya Raya No. 26, Jakarta Selatan" required>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="newRestLimit">Batas Kredit B2B (Rp)</label>
+              <input type="number" id="newRestLimit" class="form-input mono-num" value="75000000" min="10000000" step="5000000" required>
+            </div>
+            <div class="form-group">
+              <label for="newRestTier">Tier Kemitraan</label>
+              <select id="newRestTier" class="form-input">
+                <option value="VIP Gold Corporate">VIP Gold Corporate</option>
+                <option value="VIP Platinum Corporate">VIP Platinum Corporate</option>
+                <option value="VIP Silver Partner">VIP Silver Partner</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('addRestaurantModal')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Mitra Restoran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 7: PERMINTAAN RESTOCK SUPLIER NELAYAN (ADMIN INVENTORY)
+       ====================================================================== -->
+  <div id="supplierRestockModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="supplierModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="supplierModalTitle">Permintaan Pasokan Suplier Nelayan</h2>
+        <button type="button" class="icon-btn" aria-label="Tutup jendela restock suplier" onclick="closeModal('supplierRestockModal')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="supplierRestockForm" onsubmit="handleSupplierRestockSubmit(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="supplierProductSelect">Pilih Komoditas Ikan</label>
+            <select id="supplierProductSelect" class="form-input"></select>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="supplierQtyInput">Volume Tambahan (kg)</label>
+              <input type="number" id="supplierQtyInput" class="form-input mono-num" value="300" min="50" step="50" required>
+            </div>
+            <div class="form-group">
+              <label for="supplierPortSelect">Pelabuhan Sumber</label>
+              <select id="supplierPortSelect" class="form-input">
+                <option value="Muara Baru, Jakarta Utara">Muara Baru, Jakarta Utara</option>
+                <option value="Pelabuhan Ratu, Jawa Barat">Pelabuhan Ratu, Jawa Barat</option>
+                <option value="Benoa, Bali">Benoa, Bali</option>
+              </select>
+            </div>
+          </div>
+          <p class="form-help">Volume tambahan akan langsung dicatat ke persediaan Gudang Cold Storage Pusat setelah dikonfirmasi.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('supplierRestockModal')">Batal</button>
+          <button type="submit" class="btn btn-accent">Catat Kedatangan Stok</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       APP SHELL: SIDEBAR + MAIN WORKSPACE
+       ====================================================================== -->
+  <div class="app-container">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeMobileSidebar()" aria-hidden="true"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+      <div class="sidebar-header">
+        <a href="#dashboard" class="brand-lockup" onclick="event.preventDefault(); switchView(currentRole === 'admin' ? 'admin-dashboard' : 'dashboard');">
+          <img src="./assets/logo.png" alt="NaviWave" class="brand-logo" width="36" height="36" onerror="this.src='./assets/logo.svg';">
+          <div class="brand-wordmark">
+            <span class="brand-name">NaviWave</span>
+            <span class="brand-sub">Cold-Chain B2B</span>
+          </div>
+        </a>
+        <button type="button" class="icon-btn sidebar-toggle" id="sidebarToggleBtn" aria-label="Perkecil atau perbesar navigasi samping" aria-expanded="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+        </button>
+      </div>
+
+      <!-- CHEF NAVIGATION -->
+      <nav class="sidebar-nav" id="chefNav" aria-label="Menu Executive Chef">
+        <div class="nav-group-label">Pengadaan Dapur</div>
+        <a href="#dashboard" class="nav-link active" data-view="dashboard">
+          <svg class="nav-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          <span class="nav-text">Ringkasan Dapur</span>
+        </a>
+        <a href="#order-supplies" class="nav-link" data-view="order-supplies">
+          <svg class="nav-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/></svg>
+          <span class="nav-text">Katalog Suplai</span>
+        </a>
+        <a href="#contracts" class="nav-link" data-view="contracts">
+          <svg class="nav-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span class="nav-text">Kontrak Kunci Harga</span>
+        </a>
+
+        <div class="nav-group-label">Keuangan &amp; Operasional</div>
+        <a href="#invoices" class="nav-link" data-view="invoices">
+          <svg class="nav-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span class="nav-text">E-Faktur &amp; Bayar</span>
+        </a>
+        <a href="#sustainability" class="nav-link" data-view="sustainability">
+          <svg class="nav-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+          <span class="nav-text">Dampak Zero Waste</span>
+        </a>
+        <a href="#settings" class="nav-link" data-view="settings">
+          <svg class="nav-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <span class="nav-text">Profil &amp; Lokasi</span>
+        </a>
+      </nav>
+
+      <!-- ADMIN CS NAVIGATION -->
+      <nav class="sidebar-nav" id="adminNav" aria-label="Menu Admin Logistik dan CS" hidden>
+        <div class="nav-group-label">Logistik &amp; CS Pusat</div>
+        <a href="#admin-dashboard" class="nav-link" data-view="admin-dashboard">
+          <svg class="nav-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span class="nav-text">Dashboard Logistik</span>
+        </a>
+        <a href="#admin-orders" class="nav-link" data-view="admin-orders">
+          <svg class="nav-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span class="nav-text">Pesanan Restoran</span>
+        </a>
+        <a href="#admin-invoices" class="nav-link" data-view="admin-invoices">
+          <svg class="nav-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span class="nav-text">Verifikasi E-Faktur</span>
+        </a>
+        <a href="#admin-inventory" class="nav-link" data-view="admin-inventory">
+          <svg class="nav-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+          <span class="nav-text">Stok Gudang Pusat</span>
+        </a>
+        <a href="#admin-contracts" class="nav-link" data-view="admin-contracts">
+          <svg class="nav-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span class="nav-text">Persetujuan Kontrak</span>
+        </a>
+        <a href="#admin-restaurants" class="nav-link" data-view="admin-restaurants">
+          <svg class="nav-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="nav-text">Mitra Restoran</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="kitchen-profile-card">
+          <div class="kitchen-avatar" id="sidebarUserAvatar" aria-hidden="true">CJ</div>
+          <div class="kitchen-info">
+            <strong class="kitchen-name" id="sidebarUserName">Chef Juna Rorimpandey</strong>
+            <span class="kitchen-role" id="sidebarUserRole">Grand Hyatt Jakarta</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-full btn-sm" onclick="openLoginModal()">Ganti Akun / Peran</button>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="main-shell">
+      <header class="top-header">
+        <div class="header-left">
+          <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Buka menu navigasi" aria-controls="sidebar" aria-expanded="false" onclick="toggleMobileSidebar()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+
+          <div class="search-bar">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <label for="globalSearchInput" class="sr-only">Cari produk, SKU, pesanan, atau restoran</label>
+            <input type="search" id="globalSearchInput" placeholder="Cari produk, SKU, atau faktur...">
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="warehouse-pill" title="Total persediaan dingin siap kirim di Muara Baru">
+            <span class="status-dot safe" aria-hidden="true"></span>
+            <span id="headerStatusText" class="mono-num">Gudang: Memuat...</span>
+          </div>
+
+          <button type="button" class="icon-btn theme-toggle-btn" id="themeToggleBtn" aria-label="Beralih antara tema terang dan gelap" onclick="toggleTheme()">
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          </button>
+
+          <button type="button" class="btn btn-primary cart-btn" id="openCartBtn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+            <span class="cart-label">Keranjang</span>
+            <span class="cart-badge mono-num" id="headerCartCount">0 kg</span>
+          </button>
+
+          <button type="button" class="btn btn-secondary role-switcher-btn" onclick="openLoginModal()">
+            <span id="headerRoleBadge">Chef</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content" id="mainContent">
+        <!-- Offline / Data Sync Status Banner (Error/Fallback State R-27) -->
+        <div id="connectionStatusBanner" class="sync-banner" role="status" hidden>
+          <div class="sync-banner-text">
+            <span class="status-dot warning" aria-hidden="true"></span>
+            <span id="connectionStatusText">Mode data lokal aktif. Perubahan tersimpan pada sesi browser ini.</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="retryBackendSync()">Coba Hubungkan Ulang</button>
+        </div>
+
+        <!-- Single Document H1 Masthead (R-39) -->
+        <div class="page-masthead">
+          <div class="masthead-copy">
+            <h1 id="mainViewTitle">Ringkasan Dapur &amp; Suplai</h1>
+            <p id="mainViewSubtitle">Pantau stok pasokan Grand Hyatt, proteksi harga kontrak, dan jadwal kedatangan cold-chain pagi.</p>
+          </div>
+          <div class="masthead-actions" id="mainViewActions"></div>
+        </div>
+
+        <!-- ==================================================================
+             VIEW 1: CHEF DASHBOARD
+             ================================================================== -->
+        <section id="view-dashboard" class="view-section active" aria-label="Ringkasan Dapur">
+          <!-- Low Stock Alert -->
+          <div class="alert-bar" id="lowStockAlertBox" role="alert" hidden></div>
+
+          <!-- Hairline KPI Ledger Strip (Asymmetric rhythm, not floating boxes) -->
+          <div class="kpi-ledger" id="chefStatsGrid">
+            <div class="loading-placeholder">Memuat ringkasan operasional dapur...</div>
+          </div>
+
+          <!-- Split 65/35 Demand & Inventory Workbench -->
+          <div class="split-workbench">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Analisis Permintaan &amp; Stok Dapur</h2>
+                  <p class="panel-desc">Perbandingan stok tersedia terhadap batas minimum reorder dan estimasi pemakaian 7 hari untuk mencegah pembelian spekulatif.</p>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="autoOrderToggleBtn" aria-pressed="false" onclick="toggleAutoOrderAI()">Aktifkan Draf Restock Otomatis</button>
+              </div>
+
+              <div class="inventory-list" id="analyticsInventoryList">
+                <div class="loading-placeholder">Memuat data stok komoditas...</div>
+              </div>
+            </div>
+
+            <div class="panel panel-tinted">
+              <h2>Catatan Operasional Dapur</h2>
+              <p class="panel-desc">Ringkasan kondisi pasokan minggu ini untuk tim procurement.</p>
+
+              <ul class="ops-notes-list">
+                <li class="ops-note-item">
+                  <div class="ops-note-title">Kenaikan permintaan akhir pekan</div>
+                  <p>Riwayat pembelian menunjukkan serapan Ikan Tongkol naik sekitar 35% pada Jumat dan Sabtu. Siapkan volume cadangan sebelum Kamis malam.</p>
+                </li>
+                <li class="ops-note-item">
+                  <div class="ops-note-title">Proteksi margin Kakap Merah</div>
+                  <p>Fluktuasi harga spot akibat musim angin baratan tidak memengaruhi kontrak Anda. Harga tetap terkunci pada Rp 110.000/kg.</p>
+                </li>
+                <li class="ops-note-item">
+                  <div class="ops-note-title">Jendela penerimaan cold-chain</div>
+                  <p>Pengiriman pukul 05:00 - 06:00 WIB diselaraskan dengan pembukaan shift prep pagi agar fillet langsung masuk ruang pendingin dapur.</p>
+                </li>
+              </ul>
+
+              <div class="ops-footer-action">
+                <button type="button" class="btn btn-primary btn-full" onclick="switchView('order-supplies')">Pesan Suplai dari Katalog</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Orders Ledger -->
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Riwayat Pemesanan &amp; Penerimaan Loading Dock</h2>
+                <p class="panel-desc">Konfirmasi penerimaan saat armada cold-chain tiba di loading dock agar status faktur langsung terverifikasi.</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="switchView('invoices')">Buka Daftar E-Faktur</button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>No Pesanan</th>
+                    <th>Jadwal Kirim</th>
+                    <th>Ringkasan Produk</th>
+                    <th class="num-col">Volume</th>
+                    <th class="num-col">Total Tagihan</th>
+                    <th>Status Logistik</th>
+                    <th>Tindakan</th>
+                  </tr>
+                </thead>
+                <tbody id="chefRecentOrdersTbody">
+                  <tr><td colspan="7" class="table-state-cell">Memuat riwayat pemesanan...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 2: KATALOG SUPLAI READY-TO-COOK
+             ================================================================== -->
+        <section id="view-order-supplies" class="view-section" aria-label="Katalog Suplai" hidden>
+          <div class="catalog-toolbar">
+            <div class="filter-bar" role="group" aria-label="Filter kategori seafood">
+              <button type="button" class="filter-btn active" data-category="all">Semua Komoditas (<span id="countCatAll">10</span>)</button>
+              <button type="button" class="filter-btn" data-category="pelagic">Pelagis &amp; Loin (<span id="countCatPelagic">5</span>)</button>
+              <button type="button" class="filter-btn" data-category="reef">Karang &amp; Kerang (<span id="countCatReef">5</span>)</button>
+            </div>
+
+            <div class="sort-wrap">
+              <label for="catalogSortSelect" class="sort-label">Urutkan</label>
+              <select class="form-input sort-select" id="catalogSortSelect" onchange="sortCatalog(this.value)">
+                <option value="default">Rekomendasi Dapur</option>
+                <option value="price-asc">Harga Kunci Terendah</option>
+                <option value="price-desc">Harga Kunci Tertinggi</option>
+                <option value="savings">Selisih Hemat Terbesar</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="products-grid" id="productsGridContainer">
+            <div class="loading-placeholder">Memuat katalog produk seafood...</div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 3: KONTRAK KUNCI HARGA (1 - 3 BULAN)
+             ================================================================== -->
+        <section id="view-contracts" class="view-section" aria-label="Kontrak Kunci Harga" hidden>
+          <div class="simulator-workbench">
+            <div class="sim-inputs-col">
+              <h2>Simulasi Proteksi Margin &amp; Pengajuan Kontrak</h2>
+              <p class="panel-desc">Hitung selisih biaya bahan baku terhadap harga spot pasar selama periode pengikatan 1 hingga 3 bulan.</p>
+
+              <div class="sim-form-grid">
+                <div class="form-group">
+                  <label for="calcFishSelect">Komoditas Ready-to-Cook</label>
+                  <select id="calcFishSelect" class="form-input" onchange="calculatePriceLock()">
+                    <option value="tongkol" data-spot="65000" data-lock="48000">Ikan Tongkol (Mackerel Tuna)</option>
+                    <option value="kakap" data-spot="138000" data-lock="110000">Ikan Kakap Merah (Red Snapper)</option>
+                    <option value="tenggiri" data-spot="115000" data-lock="92000">Ikan Tenggiri (Spanish Mackerel)</option>
+                    <option value="kerapu" data-spot="155000" data-lock="128000">Ikan Kerapu (Grouper)</option>
+                    <option value="tuna_loin" data-spot="180000" data-lock="145000">Ikan Tuna Loin Grade A</option>
+                    <option value="salmon_fillet" data-spot="295000" data-lock="240000">Ikan Salmon Fillet Premium</option>
+                    <option value="dori_fillet" data-spot="58000" data-lock="42000">Ikan Dori Fillet Super</option>
+                    <option value="udang_pancet" data-spot="195000" data-lock="160000">Udang Pancet King Prawns</option>
+                    <option value="cumi_ring" data-spot="95000" data-lock="75000">Cumi-Cumi Ring Fillet</option>
+                    <option value="kepiting_soka" data-spot="220000" data-lock="185000">Kepiting Soka Soft Shell Crab</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="calcDurationSelect">Durasi Pengikatan Harga</label>
+                  <select id="calcDurationSelect" class="form-input" onchange="calculatePriceLock()">
+                    <option value="3">3 Bulan (Proteksi Kuartalan)</option>
+                    <option value="2">2 Bulan (Proteksi Menengah)</option>
+                    <option value="1">1 Bulan (Proteksi Bulanan)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="calcQuotaInput">Estimasi Kuota Volume (kg)</label>
+                  <input type="number" id="calcQuotaInput" class="form-input mono-num" value="3000" min="500" step="250" oninput="calculatePriceLock()">
+                </div>
+              </div>
+            </div>
+
+            <div class="sim-output-col">
+              <div class="sim-output-label">Estimasi Penghematan Margin</div>
+              <div class="sim-output-value mono-num" id="calcSavingsText">Rp 51.000.000</div>
+              <div class="sim-output-meta" id="calcDurationLabel">Selama durasi 3 bulan untuk kuota 3.000 kg</div>
+              <div class="sim-price-compare">
+                <span>Harga Spot: <strong class="mono-num" id="calcSpotDisplay">Rp 65.000/kg</strong></span>
+                <span>Harga Kunci: <strong class="mono-num text-accent" id="calcLockDisplay">Rp 48.000/kg</strong></span>
+              </div>
+              <button type="button" class="btn btn-accent btn-full" onclick="submitNewPriceLockContract()">Ajukan Kontrak Kunci Harga</button>
+            </div>
+          </div>
+
+          <div class="section-subhead">
+            <h2>Daftar Kontrak Aktif Dapur</h2>
+          </div>
+
+          <div class="contracts-grid" id="contractsGridContainer">
+            <div class="loading-placeholder">Memuat daftar kontrak kunci harga...</div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 4: E-FAKTUR & PEMBAYARAN
+             ================================================================== -->
+        <section id="view-invoices" class="view-section" aria-label="E-Faktur dan Pembayaran" hidden>
+          <div class="kpi-ledger kpi-ledger-3" id="chefInvoiceSummaryStrip">
+            <div class="loading-placeholder">Menghitung ringkasan tagihan...</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="filter-bar" role="group" aria-label="Filter status faktur">
+                <button type="button" class="filter-btn active" onclick="filterChefInvoices('all', this)">Semua Faktur</button>
+                <button type="button" class="filter-btn" onclick="filterChefInvoices('pending', this)">Menunggu Bayar</button>
+                <button type="button" class="filter-btn" onclick="filterChefInvoices('due', this)">Jatuh Tempo</button>
+                <button type="button" class="filter-btn" onclick="filterChefInvoices('paid', this)">Lunas</button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>No Faktur</th>
+                    <th>Ref &amp; Tujuan</th>
+                    <th class="num-col">Tagihan</th>
+                    <th>Jatuh Tempo</th>
+                    <th>Metode</th>
+                    <th>Status</th>
+                    <th>Tindakan</th>
+                  </tr>
+                </thead>
+                <tbody id="invoicesTbody">
+                  <tr><td colspan="7" class="table-state-cell">Memuat daftar faktur...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 5: DAMPAK ZERO WASTE (ESG)
+             ================================================================== -->
+        <section id="view-sustainability" class="view-section" aria-label="Dampak Zero Waste" hidden>
+          <div class="panel esg-workbench">
+            <div class="esg-head">
+              <div>
+                <h2>Kalkulator Pengurangan Limbah Dapur</h2>
+                <p class="panel-desc">Hitung estimasi pengurangan limbah organik, pemakaian air prep, emisi karbon, dan jam kerja dapur saat beralih ke fillet IQF siap masak.</p>
+              </div>
+              <div class="esg-readout">
+                <span>Konsumsi Bulanan</span>
+                <strong class="mono-num"><span id="esgSliderVal">500</span> kg / bln</strong>
+              </div>
+            </div>
+
+            <div class="esg-slider-wrap">
+              <label for="esgVolumeSlider" class="sr-only">Konsumsi seafood bulanan dalam kilogram</label>
+              <input type="range" id="esgVolumeSlider" min="50" max="3000" step="50" value="500" oninput="calculateESG()">
+              <div class="slider-scale">
+                <span>50 kg (Kafe)</span>
+                <span>500 kg (Restoran)</span>
+                <span>1.500 kg (Hotel)</span>
+                <span>3.000 kg (Grup F&amp;B)</span>
+              </div>
+            </div>
+
+            <div class="esg-metrics-strip">
+              <div class="esg-metric">
+                <div class="esg-metric-val mono-num" id="calcWasteSaved">245 kg</div>
+                <div class="esg-metric-title">Limbah Ikan Dieliminasi</div>
+                <p>Kepala, duri, dan sisik diproses di fasilitas hulu.</p>
+              </div>
+              <div class="esg-metric">
+                <div class="esg-metric-val mono-num" id="calcWaterSaved">6.250 L</div>
+                <div class="esg-metric-title">Air Bersih Dihemat</div>
+                <p>Tanpa pencucian sisik dan jeroan di meja prep.</p>
+              </div>
+              <div class="esg-metric">
+                <div class="esg-metric-val mono-num" id="calcCO2Saved">0,71 Ton</div>
+                <div class="esg-metric-title">Reduksi Emisi CO<sub>2</sub></div>
+                <p>Pengangkutan rantai dingin fokus pada daging bersih.</p>
+              </div>
+              <div class="esg-metric">
+                <div class="esg-metric-val mono-num" id="calcTimeSaved">83 Jam</div>
+                <div class="esg-metric-title">Jam Kerja Prep Dihemat</div>
+                <p>Fillet pin-boned langsung siap dimasak per porsi.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-subhead">
+            <h2>Catatan Kumulatif Kemitraan Restoran</h2>
+          </div>
+
+          <div class="kpi-ledger" id="esgGridContainer">
+            <div class="loading-placeholder">Memuat catatan kumulatif ESG...</div>
+          </div>
+
+          <div class="panel panel-inline-cta">
+            <div>
+              <h3>Ringkasan Laporan Keberlanjutan untuk Manajemen &amp; Menu</h3>
+              <p class="panel-desc">Ekspor data kumulatif pengurangan limbah dapur sebagai lampiran laporan operasional atau cetak sertifikat ringkasan.</p>
+            </div>
+            <div class="inline-cta-actions">
+              <button type="button" class="btn btn-secondary" onclick="downloadESGReportCSV()">Unduh Data ESG (CSV)</button>
+              <button type="button" class="btn btn-primary" onclick="openGreenKitchenCertificate()">Buka Ringkasan Cetak</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 6: PROFIL DAPUR & LOKASI LOADING DOCK
+             ================================================================== -->
+        <section id="view-settings" class="view-section" aria-label="Profil dan Lokasi Dapur" hidden>
+          <div class="settings-layout">
+            <div class="settings-col">
+              <div class="panel">
+                <h2>Profil Restoran &amp; Jadwal Penerimaan</h2>
+                <form id="kitchenSettingsForm" onsubmit="saveKitchenSettings(event)">
+                  <div class="form-group">
+                    <label for="setRestName">Nama Grup Restoran / Hotel</label>
+                    <input type="text" id="setRestName" class="form-input" value="Grand Hyatt Hotel &amp; Restaurants" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="setChefName">Executive Chef / Penanggung Jawab</label>
+                    <input type="text" id="setChefName" class="form-input" value="Chef Juna Rorimpandey" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="setAddress">Alamat Lengkap Loading Dock</label>
+                    <textarea id="setAddress" class="form-input" rows="3" required>Loading Dock B, Grand Hyatt, Jl. M.H. Thamrin No.30, Jakarta Pusat 10350</textarea>
+                  </div>
+                  <div class="form-group">
+                    <label for="setDeliveryTime">Jendela Pengiriman Diutamakan</label>
+                    <select id="setDeliveryTime" class="form-input">
+                      <option value="05:00 - 06:00 WIB (Prep Pagi)">05:00 - 06:00 WIB (Prep Pagi)</option>
+                      <option value="06:00 - 07:00 WIB">06:00 - 07:00 WIB</option>
+                      <option value="14:00 - 15:00 WIB (Shift Sore)">14:00 - 15:00 WIB (Shift Sore)</option>
+                    </select>
+                  </div>
+                  <button type="submit" class="btn btn-primary">Simpan Preferensi Dapur</button>
+                </form>
+              </div>
+
+              <div class="panel">
+                <h2>Preferensi Notifikasi Operasional</h2>
+                <div class="checkbox-stack">
+                  <label class="checkbox-row">
+                    <input type="checkbox" id="prefLowStockAlert" checked onchange="saveNotificationPrefs()">
+                    <div>
+                      <strong>Peringatan Stok Menipis</strong>
+                      <p>Kirim pengingat ke tim procurement ketika proyeksi stok tersisa kurang dari 2 hari pemakaian.</p>
+                    </div>
+                  </label>
+                  <label class="checkbox-row">
+                    <input type="checkbox" id="prefAutoDraft" checked onchange="saveNotificationPrefs()">
+                    <div>
+                      <strong>Draf Restock Otomatis</strong>
+                      <p>Siapkan usulan kuantitas pemesanan berdasarkan riwayat konsumsi mingguan dapur.</p>
+                    </div>
+                  </label>
+                  <label class="checkbox-row">
+                    <input type="checkbox" id="prefMonthlyEsg" checked onchange="saveNotificationPrefs()">
+                    <div>
+                      <strong>Rekap Bulanan Penghematan &amp; Zero-Waste</strong>
+                      <p>Susun ringkasan bulanan setiap tanggal 1 untuk laporan biaya bahan baku.</p>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-col">
+              <div class="panel">
+                <h2>Foto Area Loading Dock</h2>
+                <p class="panel-desc">Membantu pengemudi armada cold-chain mengenali jalur bongkar muat dapur Anda.</p>
+                <div class="photo-preview-frame">
+                  <img id="restPhotoPreview" src="./assets/kakap_fillet.png" alt="Foto area dapur dan penerimaan bahan baku" width="640" height="360">
+                  <button type="button" class="btn btn-primary btn-sm photo-change-btn" onclick="document.getElementById('restPhotoInput').click()">Unggah Foto Baru</button>
+                </div>
+                <input type="file" id="restPhotoInput" accept="image/*" class="sr-only" onchange="previewRestPhoto(event)">
+                <p class="form-help">Mendukung JPG, PNG, atau WEBP (maksimal 5 MB). Pratinjau tersimpan di sesi lokal.</p>
+              </div>
+
+              <div class="panel">
+                <h2>Titik Koordinat GPS Loading Dock</h2>
+                <p class="panel-desc">Masukkan koordinat lintang dan bujur untuk memperbarui peta lokasi pengiriman.</p>
+                <div class="map-frame-wrap">
+                  <iframe id="gmapsFrame" title="Peta lokasi loading dock restoran" width="640" height="240" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=-6.193125,106.821810&amp;hl=id&amp;z=16&amp;output=embed"></iframe>
+                </div>
+                <div class="coords-row">
+                  <div class="form-group">
+                    <label for="setGmapsLat">Latitude</label>
+                    <input type="text" id="setGmapsLat" class="form-input mono-code" value="-6.193125">
+                  </div>
+                  <div class="form-group">
+                    <label for="setGmapsLng">Longitude</label>
+                    <input type="text" id="setGmapsLng" class="form-input mono-code" value="106.821810">
+                  </div>
+                  <button type="button" class="btn btn-secondary coords-btn" onclick="updateGmapsPin()">Perbarui Peta</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 7: ADMIN DASHBOARD LOGISTIK
+             ================================================================== -->
+        <section id="view-admin-dashboard" class="view-section" aria-label="Dashboard Logistik CS" hidden>
+          <div class="kpi-ledger" id="adminStatsGrid">
+            <div class="loading-placeholder">Memuat metrik logistik pusat...</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Pengiriman Cold-Chain Aktif</h2>
+                <p class="panel-desc">Perbarui status pengiriman secara langsung agar dapur restoran mitra melihat perkembangan armada.</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="switchView('admin-orders')">Kelola Semua Pesanan</button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>No Pesanan</th>
+                    <th>Restoran Mitra</th>
+                    <th>Jadwal Kirim</th>
+                    <th>Ringkasan Produk</th>
+                    <th class="num-col">Total Tagihan</th>
+                    <th>Status Logistik</th>
+                    <th>Ubah Status</th>
+                  </tr>
+                </thead>
+                <tbody id="adminRecentOrdersTbody">
+                  <tr><td colspan="7" class="table-state-cell">Memuat pesanan terbaru...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 8: ADMIN KELOLA PESANAN RESTORAN
+             ================================================================== -->
+        <section id="view-admin-orders" class="view-section" aria-label="Kelola Pesanan Restoran" hidden>
+          <div class="panel">
+            <div class="panel-header">
+              <div class="filter-bar" role="group" aria-label="Filter status pengiriman">
+                <button type="button" class="filter-btn active" onclick="filterAdminOrders('all', this)">Semua Pesanan</button>
+                <button type="button" class="filter-btn" onclick="filterAdminOrders('Diproses', this)">Diproses</button>
+                <button type="button" class="filter-btn" onclick="filterAdminOrders('Dikirim', this)">Sedang Dikirim</button>
+                <button type="button" class="filter-btn" onclick="filterAdminOrders('Diterima', this)">Diterima Dapur</button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Pesanan &amp; Tgl</th>
+                    <th>Restoran Mitra</th>
+                    <th>Jadwal Kirim</th>
+                    <th>Detail Item</th>
+                    <th class="num-col">Total</th>
+                    <th>Status</th>
+                    <th>Ubah Status</th>
+                  </tr>
+                </thead>
+                <tbody id="adminAllOrdersTbody">
+                  <tr><td colspan="7" class="table-state-cell">Memuat daftar pesanan...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 9: ADMIN VERIFIKASI E-FAKTUR & PIUTANG
+             ================================================================== -->
+        <section id="view-admin-invoices" class="view-section" aria-label="Verifikasi E-Faktur CS" hidden>
+          <div class="kpi-ledger" id="adminInvoicesStatsGrid">
+            <div class="loading-placeholder">Menghitung piutang dan pembayaran...</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header panel-header-wrap">
+              <div class="filter-bar" id="adminInvoicesFilterPills" role="group" aria-label="Filter status pembayaran faktur">
+                <button type="button" class="filter-btn active" data-filter="all" onclick="filterAdminInvoices('all', this)">Semua (<span id="countAdminAll">0</span>)</button>
+                <button type="button" class="filter-btn" data-filter="pending" onclick="filterAdminInvoices('pending', this)">Menunggu Bayar (<span id="countAdminPending">0</span>)</button>
+                <button type="button" class="filter-btn" data-filter="due" onclick="filterAdminInvoices('due', this)">Jatuh Tempo (<span id="countAdminDue">0</span>)</button>
+                <button type="button" class="filter-btn" data-filter="paid" onclick="filterAdminInvoices('paid', this)">Lunas (<span id="countAdminPaid">0</span>)</button>
+              </div>
+              <div class="admin-inv-controls">
+                <label for="adminInvoicesSearchInput" class="sr-only">Cari nomor faktur atau nama restoran</label>
+                <input type="search" id="adminInvoicesSearchInput" class="form-input search-compact" placeholder="Cari no faktur atau restoran..." oninput="searchAdminInvoices(this.value)">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="exportInvoicesCSV('admin')">Ekspor Piutang CSV</button>
+                <button type="button" class="btn btn-accent btn-sm" onclick="verifyAllPendingInvoicesCS()">Verifikasi Semua Lunas</button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>No Faktur</th>
+                    <th>Restoran &amp; Ref</th>
+                    <th class="num-col">Tagihan</th>
+                    <th>Jatuh Tempo</th>
+                    <th>Metode</th>
+                    <th>Status</th>
+                    <th>Verifikasi CS</th>
+                  </tr>
+                </thead>
+                <tbody id="adminInvoicesTbody">
+                  <tr><td colspan="7" class="table-state-cell">Memuat daftar e-faktur...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 10: ADMIN STOK GUDANG PUSAT
+             ================================================================== -->
+        <section id="view-admin-inventory" class="view-section" aria-label="Stok Gudang Pusat" hidden>
+          <div class="inventory-grid" id="adminInventoryGrid">
+            <div class="loading-placeholder">Memuat stok gudang Muara Baru...</div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 11: ADMIN PERSETUJUAN KONTRAK
+             ================================================================== -->
+        <section id="view-admin-contracts" class="view-section" aria-label="Persetujuan Kontrak" hidden>
+          <div class="contracts-admin-grid" id="adminContractsGrid">
+            <div class="loading-placeholder">Memuat daftar pengajuan kontrak...</div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 12: ADMIN DATA MITRA RESTORAN
+             ================================================================== -->
+        <section id="view-admin-restaurants" class="view-section" aria-label="Mitra Restoran" hidden>
+          <div class="restaurants-grid" id="adminRestaurantsGrid">
+            <div class="loading-placeholder">Memuat data mitra restoran...</div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <span>PT NaviWave Maritim Nusantara, Cold Storage Muara Baru Blok C No. 8, Jakarta Utara</span>
+        <span>Layanan Operasional B2B: 05:00 - 21:00 WIB</span>
+      </footer>
+    </div>
+
+    <!-- ======================================================================
+         RIGHT CART DRAWER (CHEF PROCUREMENT)
+         ====================================================================== -->
+    <div class="cart-drawer-overlay" id="cartDrawerOverlay" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle">
+      <aside class="cart-drawer">
+        <div class="cart-header">
+          <div>
+            <h2 id="cartDrawerTitle">Keranjang Pengadaan</h2>
+            <p class="cart-sub">Pengiriman rantai dingin langsung ke loading dock</p>
+          </div>
+          <button type="button" class="icon-btn" id="closeCartBtn" aria-label="Tutup keranjang pengadaan">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="cart-items-list" id="cartItemsList"></div>
+
+        <div class="cart-footer">
+          <div class="cart-savings-banner" id="cartSavingsBanner" hidden></div>
+
+          <div class="cart-summary">
+            <div class="summary-row">
+              <span>Total Volume</span>
+              <strong class="mono-num" id="cartTotalWeight">0 kg</strong>
+            </div>
+            <div class="summary-row">
+              <span>Estimasi Harga Spot</span>
+              <span class="mono-num strikethrough" id="cartSpotPrice">Rp 0</span>
+            </div>
+            <div class="summary-row">
+              <span>Hemat Kunci Harga</span>
+              <span class="mono-num text-accent" id="cartDiscountAmount">- Rp 0</span>
+            </div>
+            <div class="summary-row total-row">
+              <span>Total Tagihan</span>
+              <strong class="mono-num" id="cartFinalTotal">Rp 0</strong>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="orderDeliverySchedule">Jadwal Kedatangan Loading Dock</label>
+            <select class="form-input" id="orderDeliverySchedule">
+              <option value="Besok Pagi (05:00 - 06:00 WIB)">Besok Pagi (05:00 - 06:00 WIB, Prep Pagi)</option>
+              <option value="Besok Pagi (06:00 - 07:00 WIB)">Besok Pagi (06:00 - 07:00 WIB)</option>
+              <option value="Hari Ini Shift Sore (14:00 - 15:00 WIB)">Hari Ini Shift Sore (14:00 - 15:00 WIB)</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn btn-accent btn-full" id="placeOrderBtn">Kirim Pesanan Suplai</button>
+          <p class="cart-guarantee">100% berat bersih tanpa glazing, pengantaran cold-chain terjadwal.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Toast Live Region -->
+  <div class="toast-container" id="toastContainer" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

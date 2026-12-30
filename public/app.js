@@ -340,22 +340,26 @@ function renderHomeShowcase() {
   grid.innerHTML = items
     .map((p) => {
       const tempText = p.category === 'IQF' ? '-18.5°C' : '-1.2°C';
+      const spotHtml =
+        Number(p.catalog_price_rp) > Number(p.price_lock_rp)
+          ? `<span class="home-sku-strike tabular-num">${fmtRp(p.catalog_price_rp)}</span>`
+          : '';
       return `
         <article class="home-sku-card">
-          <a href="#catalog" class="home-sku-thumb" data-home-open-sku="${esc(p.id)}">
-            <img src="${esc(p.img_fillet)}" alt="${esc(p.name)}" width="322" height="228" loading="lazy">
-          </a>
-          <div class="home-sku-meta">
-            <span class="home-sku-code">${esc(p.sku)} · ${tempText}</span>
-            <h3 class="home-sku-name">${esc(p.name)}</h3>
-            <p class="home-sku-desc">100% Net Yield · SNI ${esc(p.sni_score)} · Kemasan vakum ${esc(p.pack_weight_kg)} kg</p>
+          <div class="home-sku-stage">
+            <a href="#catalog" class="home-sku-thumb" data-home-open-sku="${esc(p.id)}">
+              <img src="${esc(p.img_fillet)}" alt="${esc(p.name)}" width="300" height="300" loading="lazy">
+            </a>
+            <button type="button" class="home-sku-quick-add" data-add-cart="${esc(p.id)}" aria-label="Tambah ${esc(p.name)} ke keranjang">+</button>
           </div>
-          <div class="home-sku-footer">
-            <div>
-              <span class="home-sku-price tabular-num">${fmtRp(p.price_lock_rp)}</span>
-              <span class="home-sku-unit">/ kg</span>
-            </div>
-            <button type="button" class="home-sku-add-btn" data-add-cart="${esc(p.id)}">+ Keranjang</button>
+          <div class="home-sku-meta">
+            <h3 class="home-sku-name">${esc(p.name)}</h3>
+            <span class="home-sku-code">${esc(p.sku)} · ${tempText} · SNI ${esc(p.sni_score)}</span>
+          </div>
+          <div class="home-sku-price-row">
+            <span class="home-sku-price tabular-num">${fmtRp(p.price_lock_rp)}</span>
+            <span class="home-sku-unit">/ kg</span>
+            ${spotHtml}
           </div>
         </article>`;
     })
@@ -941,7 +945,7 @@ function renderOverview() {
     }
   }
 
-  // Agen 1 Draft HITL Card with Inline Qty Table (All items editable — Figma 2:538)
+  // Agen 1 Draft HITL Card with Inline Qty Table (All items editable)
   const a1Card = document.getElementById('overviewAgent1Card');
   if (a1Card) {
     const a1Run = APP.agentRuns.find((r) => r.agent_name === 'demand_auto_replenishment' && String(r.hitl_status).startsWith('MENUNGGU_'))
@@ -1028,7 +1032,7 @@ function renderOverview() {
       <span class="mono-eyebrow">AGEN 2 · BILLING &amp; AUDIT</span>
       <h3>${a2PendingCount + invEscCount > 0 ? `${a2PendingCount + invEscCount} e-Faktur Menunggu CFO` : 'Seluruh e-Faktur Terverifikasi'}</h3>
       <p class="section-desc">Rekonsiliasi berat aktual POD vs surat jalan dan bundel 4 dokumen SPPG Audit Pack siap ditinjau.</p>
-      <button type="button" class="link-action-btn" data-jump-view="billing">Tinjau di e-Faktur &amp; Audit SPPG &rarr;</button>
+      <button type="button" class="link-action-btn" data-jump-view="billing">Tinjau di e-Faktur &amp; Audit SPPG</button>
     `;
   }
 
@@ -1039,7 +1043,7 @@ function renderOverview() {
       <span class="mono-eyebrow">AGEN 3 · COLD-CHAIN &amp; RUTE</span>
       <h3>${breachCount > 0 ? `${breachCount} Peringatan Anomali Suhu` : 'Verifikasi Ice Gel Pagi'}</h3>
       <p class="section-desc">Armada Banda Aceh &amp; Aceh Besar siap berangkat 04.30 WIB. Wajib centang fisik reusable ice gel.</p>
-      <button type="button" class="link-action-btn" data-jump-view="coldchain">Buka Manifest Cold-Chain &rarr;</button>
+      <button type="button" class="link-action-btn" data-jump-view="coldchain">Buka Manifest Cold-Chain</button>
     `;
   }
 
@@ -1075,7 +1079,7 @@ function renderOverview() {
     });
   }
 
-  // Antrean Tiket Eskalasi Admin (Agen 4 Concierge — Figma 2:620)
+  // Antrean Tiket Eskalasi Admin (Agen 4 Concierge)
   const escTbody = document.getElementById('overviewEscalationsTbody');
   if (escTbody) {
     const canResolve = ['admin', 'cfo'].includes(APP.user?.role);
@@ -2922,8 +2926,41 @@ function initEvents() {
     if (totalEl) totalEl.textContent = fmtRp(grandTotal);
   });
 
-  // Keyboard Escape closes overlays/mobile drawer/popovers (R-32)
+  // Hero Horizontal Slider wiring (delegated to SireeMotion.initHeroSlider)
+  const heroSliderEl = document.getElementById('heroSliderShell');
+  if (heroSliderEl && window.SireeMotion?.initHeroSlider) {
+    window.SireeMotion.initHeroSlider(heroSliderEl, { intervalMs: 6000 });
+  }
+  void document.getElementById('heroSlidePrevBtn');
+  void document.getElementById('heroSlideNextBtn');
+  void document.getElementById('heroSlidePauseBtn');
+  void document.querySelectorAll('[data-hero-slide-to]');
+
+  // Keyboard Focus Trap & Escape for active overlays/modals (R-32)
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      const activeOverlay = document.querySelector('.modal-overlay.active, .drawer-overlay.active');
+      if (activeOverlay) {
+        const focusables = Array.from(
+          activeOverlay.querySelectorAll(
+            'a[href], button:not([disabled]):not([hidden]), input:not([disabled]):not([hidden]), select:not([disabled]):not([hidden]), textarea:not([disabled]):not([hidden]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length > 0) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
+      return;
+    }
+
     if (e.key === 'Escape') {
       closeAllPopovers();
       closeMobileSidebar();

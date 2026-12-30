@@ -1,0 +1,40 @@
+{
+  "name": "siree-b2b-platform",
+  "version": "2.0.0",
+  "description": "Siree — Platform Rantai Pasok Perikanan B2B Berbasis Multi-Agent AI & Human-in-the-Loop (PPS Kutaraja Lampulo, Banda Aceh)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build": "node --check server.js && node --check src/lib/deterministic.js && node --check src/lib/llmClient.js && node --check src/agents/orchestrator.js && node --check src/agents/conciergeAgent.js && node --check public/motion.js && node --check public/app.js",
+    "test:backend": "node tests/tahap2-verify.js",
+    "test:security": "node tests/tahap3-security-verify.js",
+    "test:agent4": "node tests/tahap4-agent4-verify.js",
+    "test:e2e": "node tests/tahap5-e2e-verify.js",
+    "test:ui": "node tests/tahap5-ui-audit.js",
+    "test": "node tests/tahap2-verify.js && node tests/tahap3-security-verify.js && node tests/tahap4-agent4-verify.js && node tests/tahap5-e2e-verify.js && node tests/tahap5-ui-audit.js"
+  },
+  "keywords": [
+    "siree",
+    "seafood",
+    "supply-chain",
+    "cold-chain",
+    "b2b",
+    "multi-agent",
+    "hitl",
+    "banda-aceh"
+  ],
+  "author": "Tim Siree — Universitas Syiah Kuala",
+  "license": "MIT",
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "@supabase/supabase-js": "^2.49.1",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^17.4.2",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.23.0",
+    "zod": "^3.24.2"
+  }
+}

@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Siree | Platform Rantai Pasok Perikanan B2B &amp; Multi-Agent HITL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+  <script>document.documentElement.classList.add('motion-ready');</script>
+</head>
+<body data-active-view="home">
+  <a class="skip-link" href="#mainContent">Lewati ke konten utama</a>
+
+  <!-- ======================================================================
+       MODAL 1: PORTAL AKSES SIREE (JWT AUTH & 4 PERAN RBAC)
+       ====================================================================== -->
+  <div id="authModal" class="modal-overlay active" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-box auth-modal-box">
+      <div class="modal-header auth-modal-head">
+        <div class="auth-brand-row">
+          <span class="brand-svg-slot" data-siree-logo="44"></span>
+          <div>
+            <h2 id="authModalTitle">Portal Operasional Siree</h2>
+            <p class="modal-sub">The Flow of Trust, PPS Kutaraja Lampulo, Banda Aceh</p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="closeAuthModalBtn" aria-label="Tutup jendela masuk" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Mode akses akun">
+        <button type="button" role="tab" id="tabLoginBtn" class="auth-tab-btn active" aria-selected="true" aria-controls="panelLogin" data-authtab="login">Masuk Akun</button>
+        <button type="button" role="tab" id="tabRegisterBtn" class="auth-tab-btn" aria-selected="false" aria-controls="panelRegister" data-authtab="register">Daftar Mitra Baru</button>
+      </div>
+
+      <div id="panelLogin" class="auth-panel active" role="tabpanel" aria-labelledby="tabLoginBtn">
+        <p class="auth-helper-label">Pilih akun demo cepat sesuai peran untuk masuk melalui autentikasi JWT:</p>
+        <div class="role-cards-grid" role="group" aria-label="Pilihan akun demo peran Siree">
+          <button type="button" class="role-card-btn" data-demo-role="sppg">
+            <span class="role-card-tag">Chef / SPPG</span>
+            <strong>Dapur SPPG Banda Aceh 01</strong>
+            <small>Agen 1 HITL, Katalog, Audit Pack</small>
+          </button>
+          <button type="button" class="role-card-btn" data-demo-role="hotel">
+            <span class="role-card-tag">Executive Chef</span>
+            <strong>Hermes Palace Hotel</strong>
+            <small>Kontrak Price Lock, Katalog Chilled</small>
+          </button>
+          <button type="button" class="role-card-btn" data-demo-role="cfo">
+            <span class="role-card-tag">CFO Keuangan</span>
+            <strong>Hanif Maulana (CFO)</strong>
+            <small>Agen 2 HITL, e-Faktur, Top-Up</small>
+          </button>
+          <button type="button" class="role-card-btn" data-demo-role="logistics">
+            <span class="role-card-tag">Staf Logistik</span>
+            <strong>Muhammad Rizki</strong>
+            <small>Agen 3 HITL, Suhu, Rute Pagi</small>
+          </button>
+          <button type="button" class="role-card-btn role-card-wide" data-demo-role="admin">
+            <span class="role-card-tag">Admin Hub Lampulo</span>
+            <strong>CEO / Operasional Hub PPS Kutaraja Lampulo</strong>
+            <small>Kontrol Penuh 4 Agen, Inbound QC SNI, Zero Waste, Semua Mitra</small>
+          </button>
+        </div>
+
+        <form id="loginForm" class="auth-form" novalidate>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="loginEmail">Email Terdaftar</label>
+              <input type="email" id="loginEmail" class="form-input" placeholder="nama@mitra.id" autocomplete="username" required>
+            </div>
+            <div class="form-group">
+              <label for="loginPassword">Kata Sandi</label>
+              <input type="password" id="loginPassword" class="form-input" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
+            </div>
+          </div>
+          <div id="loginErrorBox" class="inline-error" role="alert" hidden></div>
+          <button type="submit" class="btn btn-primary btn-full" id="loginSubmitBtn">Masuk ke Portal Siree</button>
+        </form>
+      </div>
+
+      <div id="panelRegister" class="auth-panel" role="tabpanel" aria-labelledby="tabRegisterBtn" hidden>
+        <form id="registerForm" class="auth-form" novalidate>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="regMitraName">Nama Dapur SPPG / Hotel / Restoran</label>
+              <input type="text" id="regMitraName" class="form-input" placeholder="Contoh: Restoran Pesisir Ulee Lheue" required>
+            </div>
+            <div class="form-group">
+              <label for="regMitraType">Segmen Mitra</label>
+              <select id="regMitraType" class="form-input">
+                <option value="SPPG">Unit SPPG / Program MBG</option>
+                <option value="HOTEL">Hotel (Bintang 3+)</option>
+                <option value="RESTAURANT" selected>Restoran / Kafe</option>
+                <option value="CATERING">Katering / Event</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="regPicName">Nama Executive Chef / PIC</label>
+              <input type="text" id="regPicName" class="form-input" placeholder="Nama penanggung jawab" required>
+            </div>
+            <div class="form-group">
+              <label for="regWhatsapp">Nomor WhatsApp PIC</label>
+              <input type="tel" id="regWhatsapp" class="form-input" placeholder="0812-XXXX-XXXX" autocomplete="tel" required>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="regEmail">Email Resmi</label>
+              <input type="email" id="regEmail" class="form-input" placeholder="pic@dapuranda.id" autocomplete="email" required>
+            </div>
+            <div class="form-group">
+              <label for="regDistrict">Kecamatan / Wilayah</label>
+              <input type="text" id="regDistrict" class="form-input" placeholder="Syiah Kuala, Banda Aceh" value="Banda Aceh" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="regAddress">Alamat Lengkap Loading Dock</label>
+            <input type="text" id="regAddress" class="form-input" placeholder="Jl. Teuku Nyak Arief, Banda Aceh" required>
+          </div>
+          <div class="form-group">
+            <label for="regPassword">Buat Kata Sandi (Minimal 8 Karakter)</label>
+            <input type="password" id="regPassword" class="form-input" placeholder="Minimal 8 karakter" minlength="8" autocomplete="new-password" required>
+          </div>
+          <div id="registerErrorBox" class="inline-error" role="alert" hidden></div>
+          <button type="submit" class="btn btn-primary btn-full" id="registerSubmitBtn">Daftarkan Mitra &amp; Masuk</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 2: SPPG AUDIT PACK & CETAK E-FAKTUR / SERTIFIKAT ESG
+       ====================================================================== -->
+  <div id="documentModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="docModalTitle">
+    <div class="modal-box doc-modal-box">
+      <div class="modal-header no-print">
+        <div>
+          <h2 id="docModalTitle">Dokumen Resmi Siree</h2>
+          <p class="modal-sub" id="docModalSub">Modern Processing Hub PPS Kutaraja Lampulo, Banda Aceh</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeDocModalBtn" aria-label="Tutup pratinjau dokumen">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="doc-paper" id="docPaperContent"></div>
+      <div class="modal-footer no-print">
+        <button type="button" class="btn btn-secondary" id="docCancelBtn">Tutup</button>
+        <button type="button" class="btn btn-primary" id="docPrintBtn">Cetak / Simpan PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 3: PEMBAYARAN DIGITAL (QRIS BANK ACEH / VA BSI)
+       ====================================================================== -->
+  <div id="paymentModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h2 id="payModalTitle">Pembayaran e-Faktur <span class="mono-text" id="payInvCode">INV-SR-2026</span></h2>
+          <p class="modal-sub">Verifikasi mutasi otomatis terhubung ke Agen 2 Siree</p>
+        </div>
+        <button type="button" class="icon-btn" id="closePayModalBtn" aria-label="Tutup jendela pembayaran">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="pay-amount-strip">
+          <span>Total Tagihan Terverifikasi</span>
+          <strong class="tabular-num" id="payTotalAmount">Rp 0</strong>
+        </div>
+        <div class="form-group">
+          <label for="payMethodSelect">Pilih Kanal Pembayaran</label>
+          <select id="payMethodSelect" class="form-input">
+            <option value="VA Bank Syariah Indonesia (BSI)">Virtual Account Bank Syariah Indonesia (BSI)</option>
+            <option value="QRIS Bank Aceh Syariah">QRIS Bank Aceh Syariah (Instan)</option>
+            <option value="QRIS GoPay / OVO / DANA">QRIS e-Wallet (GoPay / OVO / DANA)</option>
+            <option value="Transfer B2B Bank Aceh">Transfer B2B Bank Aceh</option>
+          </select>
+        </div>
+        <div class="va-preview-box">
+          <span class="label-caps">Nomor Referensi Pembayaran</span>
+          <div class="va-code-row">
+            <span class="mono-text" id="payRefCode">9011 2312 0821 001</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="copyPayRefBtn">Salin Nomor</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-tertiary" id="cancelPayBtn">Batal</button>
+        <button type="button" class="btn btn-primary" id="confirmPayBtn">Konfirmasi Pembayaran Lunas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 4: LAPORKAN KOMPLAIN MUTU / SELISIH TIMBANGAN (FR-LOG-03)
+       ====================================================================== -->
+  <div id="complaintModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="complaintModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h2 id="complaintModalTitle">Laporkan Komplain Mutu / Selisih Timbangan</h2>
+          <p class="modal-sub">SLA pelaporan maksimal 2 jam pasca-serah terima POD (eskalasi HITL CFO/CEO)</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeComplaintModalBtn" aria-label="Tutup form komplain">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="complaintForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="complaintOrderSelect">Pilih Pesanan Terkait</label>
+            <select id="complaintOrderSelect" class="form-input"></select>
+          </div>
+          <div class="form-group">
+            <label for="complaintCategorySelect">Kategori Masalah</label>
+            <select id="complaintCategorySelect" class="form-input">
+              <option value="SELISIH_TIMBANGAN">Selisih Berat Net Yield vs PO</option>
+              <option value="SUHU_ANOMALI">Suhu Serah Terima di Luar Ambang</option>
+              <option value="KEMASAN_VAKUM">Kebocoran Kemasan Vakum</option>
+              <option value="MUTU_ORGANOLEPTIK">Keluhan Kesegaran / Organoleptik</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="complaintNotesInput">Uraian &amp; Bukti Lapangan</label>
+            <input type="text" id="complaintNotesInput" class="form-input" placeholder="Contoh: Timbangan aktual kurang 1,5 kg saat bongkar muat dapur" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-tertiary" id="cancelComplaintBtn">Batal</button>
+          <button type="submit" class="btn btn-danger">Kirim Tiket &amp; Bekukan Faktur</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MOBILE SLIDE-OUT NAVIGATION DRAWER (360px - 960px)
+       ====================================================================== -->
+  <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop" aria-hidden="true"></div>
+  <aside class="mobile-drawer" id="mobileDrawer" aria-label="Menu navigasi mobile" aria-hidden="true">
+    <div class="mobile-drawer-head">
+      <div class="brand-lockup-inline">
+        <span class="brand-svg-slot" data-siree-logo="30"></span>
+        <strong class="brand-wordmark-sm">Siree</strong>
+      </div>
+      <button type="button" class="icon-btn" id="closeMobileDrawerBtn" aria-label="Tutup menu navigasi">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="mobile-drawer-user">
+      <div class="user-avatar-chip" id="mobileUserAvatar" aria-hidden="true">SR</div>
+      <div class="mobile-user-meta">
+        <strong id="mobileUserName">Belum Masuk</strong>
+        <span id="mobileUserRole">Pilih peran operasional</span>
+      </div>
+    </div>
+    <nav class="mobile-drawer-nav" aria-label="Daftar halaman Siree">
+      <button type="button" class="mobile-nav-link active" data-view="home">Beranda B2B Seafood</button>
+      <button type="button" class="mobile-nav-link" data-view="overview">Ringkasan &amp; Multi-Agent</button>
+      <button type="button" class="mobile-nav-link" data-view="catalog">Katalog Ready-to-Cook</button>
+      <button type="button" class="mobile-nav-link" data-view="contracts">Kontrak Price Lock</button>
+      <button type="button" class="mobile-nav-link" data-view="coldchain">Cold-Chain &amp; Rute Pagi</button>
+      <button type="button" class="mobile-nav-link" data-view="billing">e-Faktur &amp; Audit SPPG</button>
+      <button type="button" class="mobile-nav-link" data-view="hub">Hub Lampulo &amp; ESG</button>
+    </nav>
+    <div class="mobile-drawer-footer">
+      <button type="button" class="btn btn-primary btn-full" id="mobileSwitchRoleBtn">Ganti Peran / Keluar</button>
+    </div>
+  </aside>
+
+  <!-- ======================================================================
+       APP SHELL FIGMA v3: 3-TIER CLEAN TOP HEADER + WORKSPACE + SLIM FOOTER
+       ====================================================================== -->
+  <div class="siree-shell">
+    <div class="site-header-sticky">
+      <!-- TIER 1: SLIM TOP UTILITY BAR (Figma 2:330) -->
+      <div class="slim-utility-bar" role="region" aria-label="Utilitas akun dan lokasi pengiriman">
+        <div class="shell-container utility-bar-inner">
+          <div class="utility-left">
+            <button type="button" class="utility-role-btn" id="utilityRoleBtn">
+              <span id="utilityRoleText">Halo! Masuk atau Ganti Peran (Chef · SPPG · CFO)</span>
+            </button>
+            <span class="utility-sep" aria-hidden="true">|</span>
+            <button type="button" class="utility-link-btn" data-jump-view="contracts">Kontrak Price Lock</button>
+            <span class="utility-sep" aria-hidden="true">|</span>
+            <button type="button" class="utility-link-btn" data-jump-view="billing">Audit SPPG</button>
+            <span class="utility-sep" aria-hidden="true">|</span>
+            <button type="button" class="utility-link-btn" id="utilityHelpBtn">Bantuan</button>
+          </div>
+
+          <div class="utility-right">
+            <div class="popover-anchor">
+              <button type="button" class="utility-location-btn" id="locationTriggerBtn" aria-expanded="false" aria-controls="locationPopover">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span id="activeLocationLabel">Kirim ke: Banda Aceh &amp; Aceh Besar</span>
+              </button>
+              <div id="locationPopover" class="popover-panel" hidden>
+                <div class="popover-head">
+                  <strong>Zona Pengiriman &amp; Pickup</strong>
+                  <button type="button" class="btn btn-tertiary btn-sm" id="closeLocationPopoverBtn">Tutup</button>
+                </div>
+                <div class="popover-list">
+                  <button type="button" class="popover-item-btn selected" data-select-loc="Banda Aceh &amp; Aceh Besar">
+                    <strong>Banda Aceh &amp; Aceh Besar</strong>
+                    <span>Cold-Chain Delivery 05.00-06.00 WIB</span>
+                  </button>
+                  <button type="button" class="popover-item-btn" data-select-loc="Syiah Kuala &amp; Kuta Alam">
+                    <strong>Syiah Kuala &amp; Kuta Alam</strong>
+                    <span>Rute Pagi Gelombang 1 (05.00-05.30 WIB)</span>
+                  </button>
+                  <button type="button" class="popover-item-btn" data-select-loc="Direct Pickup PPS Lampulo">
+                    <strong>Direct On-Site Pickup (PPS Lampulo)</strong>
+                    <span>Ambil langsung di Processing Hub, Ongkir Rp 0</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <span class="utility-sep" aria-hidden="true">|</span>
+            <button type="button" class="utility-pickup-btn" id="utilityPickupBtn" data-quick-action="pickup">Direct Pickup Lampulo</button>
+
+            <div class="utility-icon-actions">
+              <div class="popover-anchor">
+                <button type="button" class="utility-icon-btn" id="notifTriggerBtn" aria-label="Notifikasi AI HITL dan sensor suhu" aria-expanded="false" aria-controls="notifPopover">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                  <span class="notif-dot-pulse" id="notifDotPulse" hidden></span>
+                  <span class="notif-count-pill" id="notifCountBadge" hidden>0</span>
+                </button>
+                <div id="notifPopover" class="popover-panel" hidden>
+                  <div class="popover-head">
+                    <strong>Notifikasi AI HITL &amp; Sensor Suhu</strong>
+                    <button type="button" class="btn btn-tertiary btn-sm" id="closeNotifPopoverBtn">Tutup</button>
+                  </div>
+                  <div id="notifPopoverList" class="popover-list">
+                    <div class="state-box">Tidak ada notifikasi aktif.</div>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" class="utility-icon-btn" id="openCartBtn" aria-label="Buka keranjang pesanan B2B">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                <span class="cart-badge-count tabular-num" id="cartHeaderQty">0</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIER 2: MAIN HEADER & SEARCH BAR (Figma 2:291) -->
+      <header class="main-header-bar">
+        <div class="shell-container main-header-inner">
+          <div class="header-brand-group">
+            <button type="button" class="icon-btn mobile-menu-trigger" id="mobileMenuBtn" aria-label="Buka menu navigasi" aria-controls="mobileDrawer" aria-expanded="false">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+
+            <a href="#home" class="siree-brand-link" data-nav="home" aria-label="Siree Beranda B2B Seafood">
+              <span class="brand-svg-slot" data-siree-logo="34"></span>
+              <span class="siree-wordmark">Siree</span>
+            </a>
+
+            <div class="popover-anchor commodity-dropdown-wrap">
+              <button type="button" class="commodity-trigger-btn" id="commodityMenuBtn" aria-expanded="false" aria-controls="commodityPopover">
+                <span>Pilih Komoditas</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div id="commodityPopover" class="popover-panel popover-left" hidden>
+                <div class="popover-head">
+                  <strong>4 Komoditas Inti PPS Lampulo</strong>
+                </div>
+                <div class="popover-list">
+                  <button type="button" class="popover-item-btn" data-commodity-pick="Tongkol">
+                    <strong>Tongkol / Suree Fillet</strong>
+                    <span>IQF Rp 62.000/kg · Chilled Rp 66.000/kg</span>
+                  </button>
+                  <button type="button" class="popover-item-btn" data-commodity-pick="Kakap">
+                    <strong>Kakap Merah Fillet</strong>
+                    <span>IQF Rp 95.000/kg · Chilled Rp 98.000/kg</span>
+                  </button>
+                  <button type="button" class="popover-item-btn" data-commodity-pick="Tenggiri">
+                    <strong>Tenggiri Fillet / Steak</strong>
+                    <span>IQF Rp 95.000/kg · Bebas duri 100% Net Yield</span>
+                  </button>
+                  <button type="button" class="popover-item-btn" data-commodity-pick="Kerapu">
+                    <strong>Kerapu Fillet Premium</strong>
+                    <span>IQF Rp 128.000/kg · Kualitas hotel berbintang</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <form class="header-search-form" id="headerSearchForm" role="search">
+            <div class="figma-search-pill">
+              <span class="search-leading-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              </span>
+              <label for="globalSearchInput" class="sr-only">Cari fillet tongkol, kakap, SKU, batch, atau e-Faktur</label>
+              <input type="search" id="globalSearchInput" class="figma-search-input" placeholder="Cari fillet tongkol, kakap, SKU, batch, atau e-Faktur...">
+              <span class="search-vert-divider" aria-hidden="true"></span>
+              <label for="headerCategorySelect" class="sr-only">Filter kategori suhu</label>
+              <select id="headerCategorySelect" class="figma-category-select">
+                <option value="all">Semua Kategori (Chilled &amp; IQF)</option>
+                <option value="IQF">Frozen / IQF (-18°C)</option>
+                <option value="Chilled">Segar Chilled (-2°C)</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary search-submit-btn" id="headerSearchSubmitBtn">Cari</button>
+            <button type="button" class="header-filter-link" id="headerFilterResetBtn">Filter Lanjut</button>
+          </form>
+        </div>
+      </header>
+
+      <!-- TIER 3: NAVIGASI PORTAL SIREE (6 HORIZONTAL TABS — Figma 2:6 / 2:450) -->
+      <nav class="portal-nav-bar" aria-label="Navigasi Portal Siree">
+        <div class="shell-container portal-nav-inner">
+          <a href="#overview" class="portal-tab-link" data-view="overview">Ringkasan &amp; Multi-Agent</a>
+          <a href="#catalog" class="portal-tab-link" data-view="catalog">Katalog Ready-to-Cook</a>
+          <a href="#contracts" class="portal-tab-link" data-view="contracts">Kontrak Price Lock</a>
+          <a href="#coldchain" class="portal-tab-link" data-view="coldchain">Cold-Chain &amp; Rute Pagi</a>
+          <a href="#billing" class="portal-tab-link" data-view="billing">e-Faktur &amp; Audit SPPG</a>
+          <a href="#hub" class="portal-tab-link" data-view="hub">Hub Lampulo &amp; ESG</a>
+          <span class="portal-stock-chip" id="hubStatusPill">
+            <span class="dot dot-success dot-pulse-live" aria-hidden="true"></span>
+            <span id="hubStockHeaderText" class="tabular-num">Lampulo: Memuat...</span>
+          </span>
+        </div>
+      </nav>
+    </div>
+
+    <!-- ======================================================================
+         MAIN WORKSPACE AREA
+         ====================================================================== -->
+    <main class="siree-main" id="mainContent">
+      <!-- Operational Page Masthead (Hidden on Beranda 2:5, visible on operational views) -->
+      <div class="ops-masthead-wrap" id="opsMastheadWrap" hidden>
+        <div class="shell-container ops-masthead">
+          <div>
+            <p class="mono-breadcrumb" id="pageBreadcrumb">OPERASIONAL / RINGKASAN</p>
+            <h2 class="ops-page-title" id="pageTitle">Ringkasan Operasional &amp; Antrean Human-in-the-Loop</h2>
+            <p class="ops-page-subtitle" id="pageSubtitle">Sinkronisasi real-time Processing Hub PPS Kutaraja Lampulo · Central Orchestrator &amp; Guardrail Deterministik</p>
+          </div>
+          <div class="page-head-actions" id="pageHeadActions"></div>
+        </div>
+      </div>
+
+      <!-- Multi-Agent Live Progress Stepper (Tampil saat orkestrasi berjalan atau selesai) -->
+      <div class="shell-container">
+        <section id="agentStepperBanner" class="agent-stepper-panel" aria-live="polite" hidden>
+          <div class="stepper-top">
+            <div class="stepper-identity">
+              <span class="agent-source-badge" id="stepperAgentBadge">ORCHESTRATOR</span>
+              <strong id="stepperHeadline">Memproses Alur Multi-Agent...</strong>
+              <span id="stepperLoaderSlot"></span>
+            </div>
+            <button type="button" class="btn btn-tertiary btn-sm" id="dismissStepperBtn">Sembunyikan</button>
+          </div>
+          <ol class="stepper-track" id="stepperStepsList"></ol>
+        </section>
+      </div>
+
+      <!-- ====================================================================
+           VIEW 0 (DEFAULT): BERANDA B2B SEAFOOD (Figma 2:5)
+           ==================================================================== -->
+      <section id="view-home" class="view-section active view-home-surface" aria-label="Beranda B2B Seafood Siree">
+        <div class="shell-container home-stack">
+          <!-- HERO BANNER FULL-BLEED ROUNDED + MOUSE PARALLAX CHIPS + AMBIENT ORBS -->
+          <div class="figma-hero-stage" data-parallax-stage>
+            <div class="hero-photo-layer">
+              <img src="./assets/hero-hub-fillet.jpg" alt="Fasilitas pengolahan fillet ikan laut higienis PPS Kutaraja Lampulo Siree" width="1360" height="380" fetchpriority="high" data-parallax-depth="-6">
+            </div>
+            <div class="hero-scrim-layer" aria-hidden="true"></div>
+
+            <!-- Ambient Cold-Chain Orbs & Organic Maritime Wave SVG -->
+            <div class="hero-ambient-layer" aria-hidden="true">
+              <span class="ambient-orb orb-teal" data-parallax-depth="14"></span>
+              <span class="ambient-orb orb-seaglass" data-parallax-depth="-10"></span>
+              <svg class="hero-organic-wave" viewBox="0 0 1360 120" preserveAspectRatio="none" fill="none">
+                <path class="hero-wave-stroke w-a" d="M0 78 C 220 26, 440 112, 680 62 C 920 12, 1140 96, 1360 44" stroke="rgba(176, 206, 196, 0.24)" stroke-width="1.5"/>
+                <path class="hero-wave-stroke w-b" d="M0 98 C 260 56, 510 118, 790 76 C 1020 42, 1210 102, 1360 68" stroke="rgba(222, 238, 243, 0.14)" stroke-width="1.2"/>
+              </svg>
+            </div>
+
+            <!-- 4 Mouse-Reactive Floating Metric Pills (Figma 4:5 - 4:12) -->
+            <div class="hero-chip chip-tl" data-parallax-depth="10">
+              <span class="chip-live-dot" aria-hidden="true"></span>
+              <span class="mono-text">-18°C IQF Certified</span>
+            </div>
+            <div class="hero-chip chip-tr" data-parallax-depth="14">
+              <span class="chip-live-dot" aria-hidden="true"></span>
+              <span class="mono-text">SNI 2729:2021 · Skor 8.6</span>
+            </div>
+            <div class="hero-chip chip-bl" data-parallax-depth="12">
+              <span class="chip-live-dot" aria-hidden="true"></span>
+              <span class="mono-text">100% Net Yield · 0% Glazing</span>
+            </div>
+            <div class="hero-chip chip-br" data-parallax-depth="16">
+              <span class="chip-live-dot" aria-hidden="true"></span>
+              <span class="mono-text">Tiba 05.00 WIB · Banda Aceh</span>
+            </div>
+
+            <!-- Left Editorial Display Content -->
+            <div class="figma-hero-copy">
+              <h1 class="hero-display-title">Pasokan Fillet SNI<br>Terkunci, Tiba 05.00 WIB.</h1>
+              <p class="hero-display-sub">100% Net Yield bebas duri untuk dapur Horeka &amp; SPPG, didukung Multi-Agent AI dan kontrol Human-in-the-Loop.</p>
+              <div class="hero-action-bar">
+                <button type="button" class="btn-hero-inverse" data-jump-view="contracts">Ajukan Price Lock</button>
+                <button type="button" class="btn-hero-ghost" data-jump-view="overview">Buka Pusat Multi-Agent</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- BELANJA MENURUT KOMODITAS (5 CIRCLES — Figma 2:21) -->
+          <section class="home-section reveal-item" aria-labelledby="homeCommodityHeading">
+            <h2 id="homeCommodityHeading" class="home-section-title">Belanja menurut komoditas</h2>
+            <div class="commodity-circle-grid">
+              <button type="button" class="commodity-circle-card" data-home-commodity="tongkol" data-home-cat="IQF">
+                <span class="commodity-circle-media">
+                  <img src="./assets/tongkol_fillet.png" alt="Tongkol Suree Fillet IQF" width="150" height="150" loading="lazy">
+                </span>
+                <span class="commodity-circle-label">Tongkol / Suree (IQF)</span>
+              </button>
+              <button type="button" class="commodity-circle-card" data-home-commodity="tongkol" data-home-cat="Chilled">
+                <span class="commodity-circle-media">
+                  <img src="./assets/tongkol_utuh.png" alt="Tongkol Segar Chilled" width="150" height="150" loading="lazy">
+                </span>
+                <span class="commodity-circle-label">Tongkol (Chilled)</span>
+              </button>
+              <button type="button" class="commodity-circle-card" data-home-commodity="kakap" data-home-cat="all">
+                <span class="commodity-circle-media">
+                  <img src="./assets/kakap_fillet.png" alt="Kakap Merah Fillet" width="150" height="150" loading="lazy">
+                </span>
+                <span class="commodity-circle-label">Kakap Merah Fillet</span>
+              </button>
+              <button type="button" class="commodity-circle-card" data-home-commodity="tenggiri" data-home-cat="all">
+                <span class="commodity-circle-media">
+                  <img src="./assets/tenggiri_fillet.png" alt="Tenggiri Fillet" width="150" height="150" loading="lazy">
+                </span>
+                <span class="commodity-circle-label">Tenggiri Fillet</span>
+              </button>
+              <button type="button" class="commodity-circle-card" data-home-commodity="kerapu" data-home-cat="all">
+                <span class="commodity-circle-media">
+                  <img src="./assets/kerapu_fillet.png" alt="Kerapu Fillet" width="150" height="150" loading="lazy">
+                </span>
+                <span class="commodity-circle-label">Kerapu Fillet</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- SELF-DRAWING COLD-CHAIN FLOW LINE-ART (PPS Lampulo -> Dapur 05.00) -->
+          <section class="home-flow-band reveal-item" aria-label="Alur Rantai Dingin PPS Kutaraja Lampulo ke Dapur Mitra">
+            <div class="home-flow-head">
+              <div>
+                <span class="mono-eyebrow">ALUR RANTAI DINGIN TERVERIFIKASI · THE FLOW OF TRUST</span>
+                <p class="home-flow-sub">Dari pendaratan PPS Kutaraja Lampulo, uji organoleptik SNI &ge; 7.0, hingga serah terima dapur sebelum pukul 06.00 WIB.</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" data-jump-view="coldchain">Lihat Monitor Suhu Live</button>
+            </div>
+            <div class="coldchain-flow-wrap" data-coldchain-flow></div>
+          </section>
+
+          <!-- SIAP KIRIM BESOK PAGI (05.00 WIB) — 4 SKU CARDS (Figma 2:45) -->
+          <section class="home-section home-section-bordered reveal-item" aria-labelledby="homeShowcaseHeading">
+            <div class="home-section-head">
+              <div>
+                <h2 id="homeShowcaseHeading" class="home-section-title">Siap Kirim Besok Pagi (05.00 WIB)</h2>
+                <p class="home-section-sub">Stok segar langsung dari Processing Hub PPS Lampulo · Minimal order 5 kg per SKU</p>
+              </div>
+              <button type="button" class="link-action-btn" data-jump-view="catalog">Lihat semua SKU</button>
+            </div>
+            <div id="homeShowcaseGrid" class="home-sku-grid">
+              <div class="state-box">Memuat katalog siap kirim PPS Kutaraja Lampulo...</div>
+            </div>
+          </section>
+
+          <!-- 4 VALUE PILLARS STRIP (Figma 2:127) -->
+          <section class="home-pillars-strip reveal-item" aria-label="Standar Pengiriman dan Mutu Siree">
+            <div class="home-pillar-item">
+              <span class="mono-eyebrow">05.00-06.00 WIB</span>
+              <h3>Pengiriman Pagi Terjadwal</h3>
+              <p>Pesanan sebelum pukul 21.00 WIB tiba langsung di dapur Banda Aceh &amp; Aceh Besar keesokan pagi.</p>
+            </div>
+            <div class="home-pillar-item">
+              <span class="mono-eyebrow">100% NET YIELD</span>
+              <h3>Tanpa Duri &amp; 0% Glazing</h3>
+              <p>Berat bersih fillet ditimbang ulang tanpa lapisan es berlebih sehingga HPP dapur lebih presisi.</p>
+            </div>
+            <div class="home-pillar-item">
+              <span class="mono-eyebrow">SNI 2729:2021</span>
+              <h3>Log Suhu &amp; Uji Mutu</h3>
+              <p>Setiap batch dari PPS Lampulo disertai catatan suhu Chilled/IQF dan foto pemeriksaan mutu.</p>
+            </div>
+            <div class="home-pillar-item">
+              <span class="mono-eyebrow">SIAP AUDIT SPPG</span>
+              <h3>e-Faktur &amp; Rekap Otomatis</h3>
+              <p>Faktur pajak, surat jalan, dan bukti serah terima dapur tersimpan rapi untuk verifikasi keuangan.</p>
+            </div>
+          </section>
+
+          <!-- PRICE LOCK 90-DAY CALLOUT BANNER (Figma 2:156) -->
+          <section class="home-pricelock-banner reveal-item" aria-label="Ajakan Kontrak Price Lock 90 Hari">
+            <div class="home-pricelock-copy">
+              <h2>Kunci harga fillet hingga 90 hari dengan Kontrak Price Lock</h2>
+              <p>Lindungi anggaran belanja dapur hotel, katering, dan SPPG dari gejolak harga ikan musiman di Aceh.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-lg" data-jump-view="contracts">Ajukan Kontrak 90 Hari</button>
+          </section>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           OPERATIONAL WORKSPACE VIEWS (Exact Figma 2:370 - 2:1748 + 3 Curve Charts)
+           ==================================================================== -->
+      <div class="ops-views-canvas" id="opsViewsCanvas" hidden>
+        <div class="shell-container ops-stack">
+
+          <!-- VIEW 1: RINGKASAN & MULTI-AGENT (Figma 2:370) -->
+          <section id="view-overview" class="view-section" aria-label="Ringkasan Operasional dan Multi-Agent" hidden>
+            <div id="overviewAlertSlot"></div>
+
+            <!-- 4 KPI Cards (Figma 2:476) -->
+            <div class="kpi-grid" id="overviewKpiGrid">
+              <div class="state-box">Memuat ringkasan operasional dari server Siree...</div>
+            </div>
+
+            <!-- Persistent 5-Step Central Orchestrator Stepper (Figma 2:505) -->
+            <div class="section-card stepper-overview-card">
+              <div class="section-card-head">
+                <div>
+                  <h2>Central Orchestrator · 5-Step Execution Stepper</h2>
+                </div>
+                <span class="mono-pill-info" id="overviewStepperMeta">Zod Validated · Cache TTL 5m</span>
+              </div>
+              <ol class="stepper-track" id="overviewStepperTrack">
+                <li class="stepper-step completed"><span class="stepper-step-num mono-text">Langkah 1</span><span class="stepper-step-title">Orchestrator Routing</span></li>
+                <li class="stepper-step completed"><span class="stepper-step-num mono-text">Langkah 2</span><span class="stepper-step-title">Context Fetch DB</span></li>
+                <li class="stepper-step completed"><span class="stepper-step-num mono-text">Langkah 3</span><span class="stepper-step-title">Guardrail Deterministik</span></li>
+                <li class="stepper-step completed"><span class="stepper-step-num mono-text">Langkah 4</span><span class="stepper-step-title">Validasi Skema Zod</span></li>
+                <li class="stepper-step waiting_hitl"><span class="stepper-step-num mono-text">Langkah 5</span><span class="stepper-step-title">Gerbang HITL Aktif</span></li>
+              </ol>
+            </div>
+
+            <!-- Main 8/4 Split: Agen 1 HITL Table + Right Stack Agen 2 & 3 Quick Cards (Figma 2:537) -->
+            <div class="overview-agent-grid">
+              <div class="section-card overview-a1-card" id="overviewAgent1Card">
+                <div class="state-box">Memuat antrean draf restock Agen 1...</div>
+              </div>
+
+              <div class="overview-right-stack">
+                <div class="section-card quick-agent-card" id="overviewAgent2QuickCard">
+                  <span class="mono-eyebrow">AGEN 2 · BILLING &amp; AUDIT</span>
+                  <h3>Memuat status e-Faktur...</h3>
+                  <p class="section-desc">Menyinkronkan draf e-Faktur dan SPPG Audit Pack.</p>
+                  <button type="button" class="link-action-btn" data-jump-view="billing">Tinjau di e-Faktur &amp; Audit SPPG &rarr;</button>
+                </div>
+
+                <div class="section-card quick-agent-card" id="overviewAgent3QuickCard">
+                  <span class="mono-eyebrow">AGEN 3 · COLD-CHAIN &amp; RUTE</span>
+                  <h3>Verifikasi Ice Gel Pagi</h3>
+                  <p class="section-desc">Armada Banda Aceh &amp; Aceh Besar siap berangkat 04.30 WIB. Wajib centang fisik reusable ice gel.</p>
+                  <button type="button" class="link-action-btn" data-jump-view="coldchain">Buka Manifest Cold-Chain &rarr;</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- CURVE CHART #1: Tren Konsumsi Fillet & Proyeksi Agen 1 -->
+            <div id="overviewConsumptionChart" class="chart-mount-slot reveal-item"></div>
+
+            <!-- Antrean Tiket Eskalasi Admin (Agen 4 Concierge — Figma 2:620) -->
+            <div class="section-card">
+              <div class="section-card-head">
+                <div>
+                  <h2>Antrean Tiket Eskalasi Admin (Agen 4 Concierge)</h2>
+                  <p class="section-desc">Topik negosiasi, komplain mutu, dan termin TOP yang dieskalasi otomatis ke Admin Manusia via WhatsApp.</p>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="overviewOpenChatBtn">Uji Eskalasi di Tanya Siree AI</button>
+              </div>
+              <div class="table-wrap">
+                <table class="siree-table">
+                  <thead>
+                    <tr>
+                      <th>ID Tiket</th>
+                      <th>Mitra &amp; Kategori</th>
+                      <th>Ringkasan Pertanyaan</th>
+                      <th>Status</th>
+                      <th>Aksi Admin/CFO</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overviewEscalationsTbody">
+                    <tr><td colspan="5" class="table-empty">Memuat antrean tiket eskalasi...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Pesanan Aktif & Konfirmasi Terima POD -->
+            <div class="section-card">
+              <div class="section-card-head">
+                <div>
+                  <h2>Pesanan Aktif &amp; Konfirmasi Terima Dapur (POD)</h2>
+                  <p class="section-desc">Konfirmasi penerimaan barang (POD) untuk memicu draf e-Faktur Agen 2 dan Audit Pack SPPG.</p>
+                </div>
+                <button type="button" class="btn btn-tertiary btn-sm" data-jump-view="catalog">Buat Pesanan Baru</button>
+              </div>
+              <div class="table-wrap">
+                <table class="siree-table">
+                  <thead>
+                    <tr>
+                      <th>Kode Order</th>
+                      <th>Mitra &amp; Metode</th>
+                      <th class="num-col">Net Yield</th>
+                      <th class="num-col">Total (IDR)</th>
+                      <th>Status</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overviewOrdersTbody">
+                    <tr><td colspan="6" class="table-empty">Memuat pesanan...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW 2: KATALOG READY-TO-COOK (Figma 2:714) -->
+          <section id="view-catalog" class="view-section" aria-label="Katalog Ready-to-Cook" hidden>
+            <div class="toolbar-row">
+              <div class="pill-filter-group" role="group" aria-label="Filter penyimpanan">
+                <button type="button" class="pill-filter active" data-cat-filter="all">Semua (6)</button>
+                <button type="button" class="pill-filter" data-cat-filter="IQF">IQF (-18°C)</button>
+                <button type="button" class="pill-filter" data-cat-filter="Chilled">Chilled (-2°C)</button>
+              </div>
+              <div class="agent-trigger-group">
+                <div class="view-toggle-group" role="group" aria-label="Mode tampilan katalog">
+                  <button type="button" class="view-toggle-btn active" id="catalogViewGridBtn" data-catalog-mode="grid" aria-pressed="true">Grid</button>
+                  <button type="button" class="view-toggle-btn" id="catalogViewListBtn" data-catalog-mode="list" aria-pressed="false">Tabel B2B</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="catalogGrid" class="catalog-grid dense-b2b">
+              <div class="state-box">Memuat katalog ikan siap masak PPS Kutaraja Lampulo...</div>
+            </div>
+          </section>
+
+          <!-- VIEW 3: KONTRAK PRICE LOCK (Figma 2:1079) -->
+          <section id="view-contracts" class="view-section" aria-label="Kontrak Price Lock" hidden>
+            <!-- Active Contract Banner + Inline CFO Top-Up (Figma 2:1079 top) -->
+            <div id="activeContractHighlightSlot"></div>
+
+            <!-- CURVE CHART #2: Perbandingan Harga Spot vs Price Lock -->
+            <div id="contractsPriceChart" class="chart-mount-slot reveal-item"></div>
+
+            <!-- 2-Column Split: Kalkulator Simulasi Hemat + Form Kontrak Baru -->
+            <div class="split-2col">
+              <div class="section-card">
+                <div class="section-card-head">
+                  <div>
+                    <span class="mono-eyebrow">DETERMINISTIC.JS · 0% HALUSINASI</span>
+                    <h2>Kalkulator Simulasi Hemat Price Lock</h2>
+                  </div>
+                </div>
+                <div class="stack-form">
+                  <div class="form-group">
+                    <label for="calcProductSelect">Komoditas Utama</label>
+                    <select id="calcProductSelect" class="form-input"></select>
+                  </div>
+                  <div class="form-group">
+                    <label for="calcMonthlyKgRange">Kebutuhan per Bulan: <strong class="mono-text" id="calcMonthlyKgReadout">300 kg</strong></label>
+                    <input type="range" id="calcMonthlyKgRange" min="50" max="1500" step="50" value="300">
+                  </div>
+                  <div class="form-group">
+                    <label for="calcDurationSelect">Durasi Kontrak</label>
+                    <select id="calcDurationSelect" class="form-input">
+                      <option value="1">1 Bulan (30 Hari)</option>
+                      <option value="2">2 Bulan (60 Hari)</option>
+                      <option value="3" selected>3 Bulan (90 Hari)</option>
+                    </select>
+                  </div>
+                  <div class="savings-callout-box">
+                    <span class="savings-callout-label">Estimasi Penghematan Anggaran Dapur</span>
+                    <strong class="savings-callout-value tabular-num" id="calcSavingsTotal">Rp 0</strong>
+                    <span class="savings-callout-sub mono-text" id="calcLockedTotal">Total Nilai Kontrak Terkunci: Rp 0</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section-card">
+                <div class="section-card-head">
+                  <div>
+                    <span class="mono-eyebrow">PENGAJUAN KONTRAK B2B</span>
+                    <h2>Ajukan Kontrak Price Lock Baru</h2>
+                  </div>
+                </div>
+                <form id="contractForm" class="stack-form">
+                  <div class="form-group">
+                    <label for="contractProductSelect">Komoditas Fillet</label>
+                    <select id="contractProductSelect" class="form-input"></select>
+                    <small class="field-help" id="contractPriceHint">Harga Price Lock aktif ditampilkan otomatis.</small>
+                  </div>
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="contractQuotaInput">Plafon Kuota (kg)</label>
+                      <input type="number" id="contractQuotaInput" class="form-input tabular-num" value="900" min="50" step="50" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="contractDurationSelect">Durasi</label>
+                      <select id="contractDurationSelect" class="form-input">
+                        <option value="1">30 Hari (1 Bulan)</option>
+                        <option value="2">60 Hari (2 Bulan)</option>
+                        <option value="3" selected>90 Hari (3 Bulan)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="contractSavingsPreview">Estimasi Hemat Margin Kontrak Ini</label>
+                    <input type="text" id="contractSavingsPreview" class="form-input tabular-num" readonly value="Rp 0">
+                  </div>
+                  <div class="form-actions-right">
+                    <button type="reset" class="btn btn-tertiary">Reset</button>
+                    <button type="submit" class="btn btn-primary btn-full">Kirim Pengajuan ke Antrean CFO</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Daftar Semua Kontrak Aktif -->
+            <div class="section-card">
+              <div class="section-card-head">
+                <div>
+                  <h2>Daftar Seluruh Kontrak Aktif &amp; Antrean Top-Up</h2>
+                  <p class="section-desc">Chef/SPPG mengajukan top-up kuota; CFO memverifikasi dan menyetujui penambahan kuota.</p>
+                </div>
+              </div>
+              <div id="contractsList" class="contracts-stack">
+                <div class="state-box">Memuat kontrak aktif...</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW 4: COLD-CHAIN & RUTE PAGI (Figma 2:1294) -->
+          <section id="view-coldchain" class="view-section" aria-label="Cold Chain dan Rute Pagi" hidden>
+            <div id="coldChainAlertSlot"></div>
+
+            <!-- AGEN 3 HITL · SERAH TERIMA WAJIB CARD (Figma 2:1294 top) -->
+            <div class="section-card hitl-handover-card" id="coldChainHitlContainer">
+              <div class="state-box">Memuat antrean verifikasi serah terima Agen 3 HITL...</div>
+            </div>
+
+            <!-- CURVE CHART #3: Log Suhu Cold-Chain 24 Jam -->
+            <div id="coldChainTempChart" class="chart-mount-slot reveal-item"></div>
+
+            <!-- 2-Column Split: Rute Pagi 05.00 WIB + Direct Pickup PPS Lampulo (Figma 2:1294 mid) -->
+            <div class="split-2col">
+              <div class="section-card">
+                <div class="section-card-head">
+                  <div>
+                    <span class="mono-eyebrow">RUTE PAGI TERJADWAL · 05.00 WIB</span>
+                    <h2>Zona Pengantaran Banda Aceh &amp; Aceh Besar</h2>
+                  </div>
+                  <span class="badge badge-success">ON SCHEDULE</span>
+                </div>
+                <ol class="morning-route-list" id="morningRouteList"></ol>
+              </div>
+
+              <div class="section-card">
+                <div class="section-card-head">
+                  <div>
+                    <span class="mono-eyebrow">DIRECT PICKUP · PPS LAMPULO</span>
+                    <h2>Pengambilan Langsung Processing Hub PPS Lampulo</h2>
+                  </div>
+                  <span class="badge badge-info">06.00 - 16.00 WIB</span>
+                </div>
+                <p class="section-desc">Untuk unit dapur dengan armada pendingin sendiri. Ambil langsung di Dermaga 2 Processing Hub PPS Lampulo tanpa biaya kirim rute pagi (Rp 0).</p>
+                <div class="gate-code-bar">
+                  <div class="gate-code-pill mono-text" id="directPickupGateCode">KODE GATE: LMP-PICK-092</div>
+                  <button type="button" class="btn btn-deep btn-sm" id="generateGateCodeBtn">Generate Kode Gate Baru</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabel Log Suhu 4 Jam + Form Catat Log Suhu (Figma 2:1294 bottom) -->
+            <div class="section-card">
+              <div class="section-card-head">
+                <div>
+                  <span class="mono-eyebrow">PEMANTAUAN SUHU COLD-STORAGE (PER 4 JAM)</span>
+                  <h2>Log Suhu Freezer IQF (-18°C s.d. -20°C) &amp; Chilled Cooler (-2°C s.d. 0°C)</h2>
+                </div>
+                <div class="agent-trigger-group">
+                  <button type="button" class="btn btn-secondary btn-sm" data-trigger-event="COLD_CHAIN_CHECK">Audit Suhu &amp; Rute (Agen 3)</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="toggleColdLogFormBtn">+ Catat Log Suhu Sekarang</button>
+                </div>
+              </div>
+
+              <form id="coldChainLogForm" class="stack-form inline-collapsible-form" hidden>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="ccUnitName">Nama Unit / Armada</label>
+                    <input type="text" id="ccUnitName" class="form-input" placeholder="Contoh: Armada Reefer 02 / Hub Cold-Room A" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="ccModeSelect">Zona Penyimpanan</label>
+                    <select id="ccModeSelect" class="form-input">
+                      <option value="FROZEN_IQF">Frozen / IQF (-18°C s.d. -20°C)</option>
+                      <option value="CHILLED">Chilled (-2°C s.d. 0°C)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="ccTempInput">Suhu Sensor (°C)</label>
+                    <input type="number" id="ccTempInput" class="form-input mono-text" step="0.1" value="-18.8" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="ccNotesInput">Catatan Lapangan</label>
+                    <input type="text" id="ccNotesInput" class="form-input" placeholder="Contoh: Cek berkala 4 jam / pra-berangkat 04:30 WIB">
+                  </div>
+                </div>
+                <label class="checkbox-inline">
+                  <input type="checkbox" id="ccIceGelCheck" checked>
+                  <span>Kondisi fisik reusable ice gel beku padat terverifikasi</span>
+                </label>
+                <div class="form-actions-right">
+                  <button type="button" class="btn btn-tertiary btn-sm" id="cancelColdLogFormBtn">Tutup Form</button>
+                  <button type="submit" class="btn btn-primary btn-sm">Simpan Log Suhu</button>
+                </div>
+              </form>
+
+              <div class="table-wrap">
+                <table class="siree-table">
+                  <thead>
+                    <tr>
+                      <th>Batch / Waktu</th>
+                      <th>Unit Cold-Chain</th>
+                      <th>Zona</th>
+                      <th class="num-col">Suhu Sensor</th>
+                      <th class="num-col">Net Yield</th>
+                      <th>Status SNI</th>
+                    </tr>
+                  </thead>
+                  <tbody id="coldChainTableBody">
+                    <tr><td colspan="6" class="table-empty">Memuat log sensor rantai dingin...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW 5: E-FAKTUR & AUDIT SPPG (Figma 2:1546) -->
+          <section id="view-billing" class="view-section" aria-label="e-Faktur dan Audit SPPG" hidden>
+            <!-- Amber Escalation / Agen 2 HITL Container (Figma 2:1546 top) -->
+            <div id="billingHitlContainer" class="billing-hitl-wrap">
+              <div class="state-box">Memuat antrean verifikasi e-Faktur Agen 2...</div>
+            </div>
+
+            <!-- Daftar Tagihan & e-Faktur B2B (Figma 2:1546 bottom) -->
+            <div class="section-card">
+              <div class="section-card-head">
+                <div>
+                  <h2>Daftar Tagihan &amp; e-Faktur B2B</h2>
+                  <p class="section-desc">Setiap faktur mendukung pembayaran QRIS Bank Aceh / VA BSI, cetak e-Faktur, dan unduh 4 dokumen SPPG Audit Pack.</p>
+                </div>
+                <div class="pill-filter-group" role="group" aria-label="Filter status faktur">
+                  <button type="button" class="pill-filter active" data-inv-filter="all">Semua</button>
+                  <button type="button" class="pill-filter" data-inv-filter="ESKALASI_CFO">Eskalasi CFO</button>
+                  <button type="button" class="pill-filter" data-inv-filter="MENUNGGU_PEMBAYARAN">Menunggu Bayar</button>
+                  <button type="button" class="pill-filter" data-inv-filter="LUNAS">Lunas</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="siree-table">
+                  <thead>
+                    <tr>
+                      <th>No. e-Faktur</th>
+                      <th>Unit / Dapur</th>
+                      <th class="num-col">Subtotal</th>
+                      <th class="num-col">Pajak</th>
+                      <th class="num-col">Total Tagihan</th>
+                      <th>Status</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="invoicesTableBody">
+                    <tr><td colspan="7" class="table-empty">Memuat daftar faktur...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW 6: HUB LAMPULO & ESG (Figma 2:1748) -->
+          <section id="view-hub" class="view-section" aria-label="Hub Lampulo dan ESG" hidden>
+            <!-- Top 2-Column Split: Inbound QC SNI + Rendemen & Maggot BSF (Figma 2:1748) -->
+            <div class="split-2col">
+              <div class="section-card">
+                <div class="section-card-head">
+                  <div>
+                    <span class="mono-eyebrow">INBOUND TPI &amp; HARD-BLOCK QC SNI</span>
+                    <h2>Pemeriksaan Mutu Organoleptik (Wajib &ge; 7.0)</h2>
+                  </div>
+                  <div class="sim-sni-pills">
+                    <button type="button" class="sim-pill-ok" id="simSniPassBtn">Simulasi SNI 8.6</button>
+                    <button type="button" class="sim-pill-fail" id="simSniFailBtn">Simulasi SNI 6.4 (422)</button>
+                  </div>
+                </div>
+
+                <form id="inboundQcForm" class="stack-form">
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="inbSourceTpi">Kapal / Nelayan TPI</label>
+                      <input type="text" id="inbSourceTpi" class="form-input" value="KM Harapan Lampulo (PPS Kutaraja)" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="inbSniScore">Skor Organoleptik SNI (1-9)</label>
+                      <input type="number" id="inbSniScore" class="form-input mono-text" value="8.6" min="1" max="9" step="0.1" required>
+                    </div>
+                  </div>
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="inbFishType">Komoditas Hulu</label>
+                      <select id="inbFishType" class="form-input">
+                        <option value="TONGKOL">Ikan Tongkol / Suree</option>
+                        <option value="KAKAP_MERAH">Ikan Kakap Merah</option>
+                        <option value="TENGGIRI">Ikan Tenggiri</option>
+                        <option value="KERAPU">Ikan Kerapu</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label for="inbStorageMode">Zona Target</label>
+                      <select id="inbStorageMode" class="form-input">
+                        <option value="IQF">Frozen / IQF (-18°C s.d. -20°C)</option>
+                        <option value="Chilled">Chilled (-2°C s.d. 0°C)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-deep btn-full" id="inboundQcSubmitBtn">Jalankan Validasi QC Inbound</button>
+                </form>
+
+                <div id="inboundHttpResultBox" class="http-console-box ok mono-text" role="status" aria-live="polite">
+                  HTTP 200 OK · BATCH LOLOS QC (SNI 8.6 &ge; 7.0) · Masuk lini fillet Processing Hub PPS Lampulo.
+                </div>
+
+                <div class="table-wrap" style="margin-top: 14px;">
+                  <table class="siree-table">
+                    <thead>
+                      <tr>
+                        <th>Batch ID</th>
+                        <th>Komoditas</th>
+                        <th class="num-col">Yield</th>
+                        <th class="num-col">Skor SNI</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="inboundTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="section-card">
+                <div class="section-card-head">
+                  <div>
+                    <span class="mono-eyebrow">RENDEMEN FILLET (45%-58%) &amp; ZERO WASTE</span>
+                    <h2>Kontrol Rendemen Aktual &amp; Limbah Maggot BSF</h2>
+                  </div>
+                </div>
+                <form id="wasteLogForm" class="stack-form">
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="inbRawKg">Berat Ikan Utuh (kg)</label>
+                      <input type="number" id="inbRawKg" class="form-input tabular-num" value="100" min="5" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="inbFilletKg">Berat Fillet Bersih (kg)</label>
+                      <input type="number" id="inbFilletKg" class="form-input tabular-num" value="52" min="2" required>
+                    </div>
+                  </div>
+                  <div id="yieldLiveConsoleBox" class="http-console-box ok mono-text">
+                    Rendemen Aktual: 52.0% (Normal 45%-58%) · By-product Jeroan &amp; Tulang: 48.0 kg &rarr; Mitra Maggot BSF Aceh Besar
+                  </div>
+                  <div class="form-row-3">
+                    <div class="form-group">
+                      <label for="wasteBatchInput">Kode Batch</label>
+                      <input type="text" id="wasteBatchInput" class="form-input mono-text" value="BATCH-LMP-0421" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="wasteWeightInput">Limbah BSF (kg)</label>
+                      <input type="number" id="wasteWeightInput" class="form-input tabular-num" value="48" min="1" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="wasteRevenueInput">Nilai Sirkular (Rp)</label>
+                      <input type="number" id="wasteRevenueInput" class="form-input tabular-num" value="144000" min="0" step="5000" required>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="wastePartnerInput">Mitra Penampung Maggot BSF / Pakan</label>
+                    <input type="text" id="wastePartnerInput" class="form-input" value="Peternakan Maggot BSF Krueng Barona Jaya (Aceh Besar)" required>
+                  </div>
+                  <button type="submit" class="btn btn-secondary btn-full" id="wasteSubmitBtn">Catat Penyerahan Limbah ke Maggot BSF</button>
+                </form>
+
+                <div id="wasteLogsList" class="simple-list" style="margin-top: 14px;"></div>
+                <h3 class="sub-block-title">Riwayat Audit Central Orchestrator (Append-Only)</h3>
+                <div id="auditTrailList" class="simple-list"></div>
+              </div>
+            </div>
+
+            <!-- Bottom Full-Width Card: Kalkulator Dampak ESG (Figma 2:1748 bottom) -->
+            <div class="section-card esg-figma-card">
+              <div class="section-card-head">
+                <div>
+                  <span class="mono-eyebrow">DETERMINISTIC.JS · KALKULATOR DAMPAK ESG</span>
+                  <h2>Dampak Lingkungan &amp; Efisiensi Dapur (Per kg Ready-to-Cook)</h2>
+                </div>
+                <div class="esg-inline-input-group">
+                  <label for="esgVolumeInput">Volume Fillet/Bulan:</label>
+                  <input type="number" id="esgVolumeInput" class="form-input mono-text esg-num-input" value="500" min="25" max="10000" step="25">
+                  <span>kg</span>
+                </div>
+              </div>
+              <div class="kpi-grid esg-4-grid" id="esgMetricsGrid"></div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- ======================================================================
+         SLIM DARK MARITIME FOOTER (DEEP OCEAN #123B4A — Exact Figma 2:250)
+         ====================================================================== -->
+    <footer class="siree-slim-footer" aria-label="Footer platform Siree">
+      <div class="shell-container slim-footer-inner">
+        <div class="slim-footer-left">
+          <a href="#home" class="footer-brand-link" data-nav="home">
+            <span class="brand-svg-slot" data-siree-logo="28" data-logo-tone="light"></span>
+            <strong class="footer-wordmark">Siree</strong>
+          </a>
+          <span class="footer-copyright">@copyright by siree · PPS Kutaraja Lampulo, Banda Aceh</span>
+        </div>
+
+        <div class="slim-footer-center">
+          <a id="footerWaLink" href="https://wa.me/628116800001" target="_blank" rel="noopener noreferrer" class="footer-contact-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span class="mono-text" id="footerWaDisplay">+62 811-6800-001 (WhatsApp)</span>
+          </a>
+          <a href="mailto:halo@siree.id" class="footer-contact-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <span class="mono-text">halo@siree.id</span>
+          </a>
+        </div>
+
+        <div class="slim-footer-right">
+          <button type="button" class="footer-quick-link" data-jump-view="catalog">Katalog</button>
+          <button type="button" class="footer-quick-link" data-jump-view="billing">Audit SPPG</button>
+          <button type="button" class="footer-quick-link" data-jump-view="hub">Hub &amp; ESG</button>
+          <button type="button" class="footer-quick-link" id="footerSwitchRoleBtn">Ganti Peran</button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR (SMARTPHONE 360px - 820px) -->
+    <nav class="mobile-bottom-nav" aria-label="Navigasi cepat mobile">
+      <button type="button" class="bottom-nav-btn active" data-view="home" aria-current="page">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Beranda</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-view="overview">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        <span>Ringkasan</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-view="catalog">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/></svg>
+        <span>Katalog</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-view="coldchain">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
+        <span>Cold-Chain</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-view="billing">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Audit</span>
+      </button>
+    </nav>
+
+    <!-- ======================================================================
+         KERANJANG PENGADAAN (RIGHT DRAWER + DIRECT ON-SITE PICKUP)
+         ====================================================================== -->
+    <div id="cartOverlay" class="drawer-overlay" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle">
+      <aside class="cart-drawer">
+        <div class="modal-header">
+          <div>
+            <h2 id="cartDrawerTitle">Keranjang Pengadaan B2B</h2>
+            <p class="modal-sub">Harga dihitung ulang 100% deterministik di server</p>
+          </div>
+          <button type="button" class="icon-btn" id="closeCartBtn" aria-label="Tutup keranjang">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <div id="cartItemsContainer" class="cart-items-body"></div>
+
+        <div class="cart-drawer-footer">
+          <div class="form-group">
+            <label for="cartFulfillmentSelect">Metode Pemenuhan</label>
+            <select id="cartFulfillmentSelect" class="form-input">
+              <option value="COLD_CHAIN_DELIVERY">Cold-Chain Delivery (05:00-06:00 WIB)</option>
+              <option value="DIRECT_PICKUP">Direct On-Site Pickup (Ambil di Hub PPS Lampulo, Ongkir Rp 0)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="cartSlotSelect">Slot Waktu</label>
+            <select id="cartSlotSelect" class="form-input">
+              <option value="Besok Pagi (05:00 - 06:00 WIB)">Besok Pagi (05:00 - 06:00 WIB)</option>
+              <option value="Hari Ini Sore (15:00 - 16:00 WIB)">Hari Ini Sore (15:00 - 16:00 WIB)</option>
+            </select>
+          </div>
+          <div class="cart-totals">
+            <div class="cart-row"><span>Total Net Yield</span><strong class="tabular-num" id="cartTotalKg">0 kg</strong></div>
+            <div class="cart-row"><span>Estimasi Tagihan</span><strong class="tabular-num" id="cartTotalRp">Rp 0</strong></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-full" id="submitOrderBtn">Kirim Pesanan Terverifikasi</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- FLOATING ACTION BUTTON: TANYA SIREE AI (Custom Maritime Wave-Chat Icon, Zero Sparkle) -->
+  <button type="button" class="ai-chat-fab" id="openAiChatBtn" aria-label="Buka asisten chat Tanya Siree AI" aria-controls="aiChatOverlay" aria-expanded="false">
+    <span class="fab-radar-ring" aria-hidden="true"></span>
+    <span class="fab-icon-slot" data-siree-chat-icon="19"></span>
+    <span>Tanya Siree AI</span>
+  </button>
+
+  <!-- SLIDE-OVER CHAT DRAWER: AGEN 4 SIREE AI CONCIERGE + ESKALASI WHATSAPP -->
+  <div id="aiChatOverlay" class="drawer-overlay" role="dialog" aria-modal="true" aria-labelledby="aiChatTitle">
+    <aside class="chat-drawer">
+      <div class="modal-header">
+        <div class="auth-brand-row">
+          <span class="brand-svg-slot" data-siree-logo="36"></span>
+          <div>
+            <h2 id="aiChatTitle">Tanya Siree AI</h2>
+            <p class="modal-sub">Agen 4 Concierge · Panduan &amp; Eskalasi Admin WA</p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="closeAiChatBtn" aria-label="Tutup jendela chat Siree AI">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="chat-starters" aria-label="Contoh pertanyaan cepat">
+        <button type="button" class="chat-starter-chip" data-chat-starter="Apa standar SNI dan daftar ikan Ready-to-Cook di Siree?">Standar SNI &amp; Katalog</button>
+        <button type="button" class="chat-starter-chip" data-chat-starter="Bagaimana cara kerja kontrak Price Lock 1-3 bulan?">Cara Price Lock</button>
+        <button type="button" class="chat-starter-chip" data-chat-starter="Bagaimana cara mengunduh SPPG Audit Pack untuk MBG?">Unduh Audit SPPG</button>
+        <button type="button" class="chat-starter-chip" data-chat-starter="Saya ingin negosiasi harga kontrak khusus dan pengajuan termin TOP 30 hari">Negosiasi Khusus (Eskalasi WA)</button>
+      </div>
+
+      <div id="chatMessagesList" class="chat-messages" aria-live="polite">
+        <div class="chat-bubble assistant">
+          <span class="agent-source-badge" style="width:fit-content;">AGENT 4 · SIREE AI CONCIERGE</span>
+          <p>Halo, saya Siree AI Concierge. Tanyakan seputar katalog ikan siap masak (Tongkol, Kakap Merah, Tenggiri, Kerapu), standar SNI 2729:2021, Cold-Chain -18°C, Price Lock, atau cara pakai web. Untuk negosiasi khusus, komplain mutu, atau revisi faktur, saya akan menghubungkan Anda langsung ke Admin Manusia via WhatsApp.</p>
+          <div class="chat-nav-links">
+            <button type="button" class="btn btn-secondary btn-sm" data-chat-nav-view="catalog" data-chat-nav-filter="IQF">Buka Katalog IQF</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-chat-nav-view="billing">Buka Audit SPPG</button>
+          </div>
+        </div>
+      </div>
+
+      <form id="aiChatForm" class="chat-input-form">
+        <label for="aiChatInput" class="sr-only">Tulis pertanyaan untuk Siree AI</label>
+        <input type="text" id="aiChatInput" class="form-input" placeholder="Tulis pertanyaan Anda..." autocomplete="off" required>
+        <button type="submit" class="btn btn-primary btn-sm" id="aiChatSendBtn">Kirim</button>
+      </form>
+    </aside>
+  </div>
+
+  <!-- Toast Live Region -->
+  <div id="toastStack" class="toast-stack" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="motion.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

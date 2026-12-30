@@ -1,12 +1,10 @@
 /* ==========================================================================
-   SIREE — Custom SVG Assets & Purposeful Motion Engine (v3)
-   Inspired by refrensi web.mp4 + oil-motion-effect engineering discipline:
-   1. Self-Drawing 4-Layer Siree Wave Logo & Cold-Chain Route Line-Art
-   2. Ambient Cold-Chain Orbs & Organic Maritime Wave SVG
-   3. Mouse-Reactive Spring Parallax (fine-pointer desktop only)
-   4. Animated Stroke-Dashoffset SVG Curve Charts + Interactive Tooltips
-   5. Custom Wave Micro-Loader, Maritime Chat Icon & HITL Button Morph
-   6. True prefers-reduced-motion: reduce compliance
+   SIREE - Custom SVG Assets, Hero Side-Slider & Purposeful Motion Engine (v4)
+   1. Horizontal Hero Side-Slider (Auto-timer + Manual Prev/Next/Dots/Swipe/Pause)
+   2. Self-Drawing 4-Layer Siree Wave Logo & Cold-Chain Route Line-Art
+   3. Animated Stroke-Dashoffset SVG Curve Charts + Interactive Tooltips
+   4. Custom Wave Micro-Loader, Maritime Chat Icon & HITL Button Morph
+   5. True prefers-reduced-motion: reduce compliance
    ========================================================================== */
 
 (function () {
@@ -17,7 +15,217 @@
     window.matchMedia && window.matchMedia('(pointer: fine)').matches;
 
   // --------------------------------------------------------------------------
-  // 1. SELF-DRAWING 4-LAYER SIREE WAVE LOGO SVG (Ocean, Flow, Continuity, Harmony)
+  // 1. HORIZONTAL HERO SIDE-SLIDER (Timer + Manual Controls + Swipe + Pause)
+  // --------------------------------------------------------------------------
+  const sliderInstances = new WeakMap();
+
+  function initHeroSlider(rootEl, options = {}) {
+    const shell = rootEl || document.getElementById('heroSliderShell');
+    if (!shell) return null;
+    if (sliderInstances.has(shell)) return sliderInstances.get(shell);
+
+    const track = shell.querySelector('.hero-slider-track');
+    const slides = Array.from(shell.querySelectorAll('.hero-slide'));
+    const dots = Array.from(shell.querySelectorAll('[data-hero-slide-to]'));
+    const prevBtn = shell.querySelector('#heroSlidePrevBtn');
+    const nextBtn = shell.querySelector('#heroSlideNextBtn');
+    const pauseBtn = shell.querySelector('#heroSlidePauseBtn');
+    const progressFill = shell.querySelector('.hero-slider-progress-fill');
+
+    if (!track || slides.length === 0) return null;
+
+    const intervalMs = Number(options.intervalMs) || 6000;
+    const state = {
+      index: 0,
+      total: slides.length,
+      manualPaused: prefersReducedMotion(),
+      hoverOrFocusPaused: false,
+      timerId: null,
+      pointerDown: false,
+      dragStartX: 0,
+      dragDeltaX: 0
+    };
+
+    const isEffectivelyPaused = () => state.manualPaused || state.hoverOrFocusPaused || prefersReducedMotion();
+
+    function syncProgressBar() {
+      if (!progressFill) return;
+      progressFill.style.transition = 'none';
+      progressFill.style.transform = 'scaleX(0)';
+      if (isEffectivelyPaused()) {
+        shell.classList.add('is-paused');
+        return;
+      }
+      shell.classList.remove('is-paused');
+      void progressFill.offsetWidth;
+      progressFill.style.transition = `transform ${intervalMs}ms linear`;
+      progressFill.style.transform = 'scaleX(1)';
+    }
+
+    function syncPauseButton() {
+      if (!pauseBtn) return;
+      const paused = state.manualPaused;
+      pauseBtn.setAttribute('aria-pressed', String(paused));
+      pauseBtn.setAttribute('aria-label', paused ? 'Lanjutkan rotasi otomatis slide' : 'Jeda rotasi otomatis slide');
+      pauseBtn.innerHTML = paused
+        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>'
+        : '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+    }
+
+    function renderSlide(animate = true) {
+      if (!animate || prefersReducedMotion()) {
+        track.style.transition = 'none';
+      } else {
+        track.style.transition = 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)';
+      }
+      track.style.transform = `translate3d(-${state.index * 100}%, 0, 0)`;
+
+      slides.forEach((slide, idx) => {
+        const active = idx === state.index;
+        slide.classList.toggle('is-active', active);
+        slide.setAttribute('aria-hidden', String(!active));
+      });
+
+      dots.forEach((dot, idx) => {
+        const active = idx === state.index;
+        dot.classList.toggle('active', active);
+        dot.setAttribute('aria-selected', String(active));
+      });
+
+      shell.dataset.activeSlide = String(state.index);
+    }
+
+    function clearTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function restartTimer() {
+      clearTimer();
+      syncProgressBar();
+      if (isEffectivelyPaused() || state.total <= 1) return;
+      state.timerId = setInterval(() => {
+        goTo(state.index + 1, false);
+      }, intervalMs);
+    }
+
+    function goTo(nextIdx, resetTimer = true) {
+      state.index = ((nextIdx % state.total) + state.total) % state.total;
+      renderSlide(true);
+      if (resetTimer) {
+        restartTimer();
+      } else {
+        syncProgressBar();
+      }
+    }
+
+    function togglePause() {
+      state.manualPaused = !state.manualPaused;
+      syncPauseButton();
+      restartTimer();
+    }
+
+    prevBtn?.addEventListener('click', () => goTo(state.index - 1, true));
+    nextBtn?.addEventListener('click', () => goTo(state.index + 1, true));
+    pauseBtn?.addEventListener('click', () => togglePause());
+
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        const target = Number(dot.dataset.heroSlideTo);
+        if (!Number.isNaN(target)) goTo(target, true);
+      });
+    });
+
+    shell.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goTo(state.index - 1, true);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        goTo(state.index + 1, true);
+      }
+    });
+
+    shell.addEventListener('mouseenter', () => {
+      state.hoverOrFocusPaused = true;
+      restartTimer();
+    });
+    shell.addEventListener('mouseleave', () => {
+      state.hoverOrFocusPaused = false;
+      restartTimer();
+    });
+    shell.addEventListener('focusin', () => {
+      state.hoverOrFocusPaused = true;
+      restartTimer();
+    });
+    shell.addEventListener('focusout', (e) => {
+      if (!shell.contains(e.relatedTarget)) {
+        state.hoverOrFocusPaused = false;
+        restartTimer();
+      }
+    });
+
+    // Manual horizontal swipe/drag on touch & pointer devices
+    const viewport = shell.querySelector('.hero-slider-viewport') || shell;
+    viewport.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button, a')) return;
+      state.pointerDown = true;
+      state.dragStartX = e.clientX;
+      state.dragDeltaX = 0;
+      track.style.transition = 'none';
+      clearTimer();
+    });
+
+    viewport.addEventListener('pointermove', (e) => {
+      if (!state.pointerDown) return;
+      state.dragDeltaX = e.clientX - state.dragStartX;
+      const width = viewport.clientWidth || 1;
+      const pctOffset = (state.dragDeltaX / width) * 100;
+      track.style.transform = `translate3d(${-(state.index * 100) + pctOffset}%, 0, 0)`;
+    });
+
+    const finishDrag = () => {
+      if (!state.pointerDown) return;
+      state.pointerDown = false;
+      const threshold = 48;
+      if (state.dragDeltaX <= -threshold) {
+        goTo(state.index + 1, true);
+      } else if (state.dragDeltaX >= threshold) {
+        goTo(state.index - 1, true);
+      } else {
+        renderSlide(true);
+        restartTimer();
+      }
+      state.dragDeltaX = 0;
+    };
+
+    viewport.addEventListener('pointerup', finishDrag);
+    viewport.addEventListener('pointercancel', finishDrag);
+    viewport.addEventListener('pointerleave', () => {
+      if (state.pointerDown) finishDrag();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        clearTimer();
+      } else {
+        restartTimer();
+      }
+    });
+
+    syncPauseButton();
+    renderSlide(false);
+    restartTimer();
+
+    const api = { goTo, togglePause, getIndex: () => state.index, isPaused: () => state.manualPaused };
+    sliderInstances.set(shell, api);
+    return api;
+  }
+
+  // --------------------------------------------------------------------------
+  // 2. SELF-DRAWING 4-LAYER SIREE WAVE LOGO SVG
   // --------------------------------------------------------------------------
   function getSelfDrawingLogoSvg(size = 34, tone = 'dark') {
     const bg = tone === 'light' ? '#155B78' : '#123B4A';
@@ -35,7 +243,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 2. CUSTOM MARITIME WAVE-CHAT ICON FOR "TANYA SIREE AI" (Zero AI Sparkle)
+  // 3. CUSTOM MARITIME WAVE-CHAT ICON FOR "TANYA SIREE AI" (Zero AI Sparkle)
   // --------------------------------------------------------------------------
   function getMaritimeChatIconSvg(size = 20) {
     return `
@@ -47,7 +255,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 3. CUSTOM WAVE MICRO-LOADER SVG (Inspired by refrensi web.mp4 01:32)
+  // 4. CUSTOM WAVE MICRO-LOADER SVG
   // --------------------------------------------------------------------------
   function getWaveMicroLoaderSvg(label = 'Memproses Agen AI...') {
     return `
@@ -62,7 +270,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 4. SELF-DRAWING COLD-CHAIN ROUTE LINE-ART SVG (PPS Lampulo -> Dapur 05.00)
+  // 5. SELF-DRAWING COLD-CHAIN ROUTE LINE-ART SVG (PPS Lampulo -> Dapur 05.00)
   // --------------------------------------------------------------------------
   function getColdChainFlowSvg() {
     return `
@@ -76,9 +284,7 @@
         </defs>
         <path class="flow-base-path" d="M72 52 C 175 52, 185 26, 290 26 C 395 26, 405 76, 520 76 C 635 76, 650 42, 808 42" stroke="#D6E0E3" stroke-width="2.5" stroke-linecap="round"/>
         <path class="flow-draw-path" d="M72 52 C 175 52, 185 26, 290 26 C 395 26, 405 76, 520 76 C 635 76, 650 42, 808 42" stroke="url(#sireeFlowGrad)" stroke-width="3" stroke-linecap="round" pathLength="100"/>
-        <path class="flow-dash-pulse" d="M72 52 C 175 52, 185 26, 290 26 C 395 26, 405 76, 520 76 C 635 76, 650 42, 808 42" stroke="#B0CEC4" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 14"/>
 
-        <!-- Node 1: PPS Lampulo -->
         <g class="flow-node" transform="translate(72, 52)">
           <circle r="11" fill="#FFFFFF" stroke="#123B4A" stroke-width="2.5"/>
           <circle r="4" fill="#0F766E"/>
@@ -86,7 +292,6 @@
           <text x="0" y="44" text-anchor="middle" class="flow-node-meta">Inbound TPI</text>
         </g>
 
-        <!-- Node 2: QC SNI -->
         <g class="flow-node" transform="translate(290, 26)">
           <circle r="11" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
           <circle r="4" fill="#0F766E"/>
@@ -94,7 +299,6 @@
           <text x="0" y="44" text-anchor="middle" class="flow-node-meta">Fillet 100% Net Yield</text>
         </g>
 
-        <!-- Node 3: Cold Chain -->
         <g class="flow-node" transform="translate(520, 76)">
           <circle r="11" fill="#FFFFFF" stroke="#155B78" stroke-width="2.5"/>
           <circle r="4" fill="#155B78"/>
@@ -102,7 +306,6 @@
           <text x="0" y="26" text-anchor="middle" class="flow-node-meta">IQF -18.5°C / Chilled -1.2°C</text>
         </g>
 
-        <!-- Node 4: Dapur Mitra -->
         <g class="flow-node" transform="translate(808, 42)">
           <circle r="12" fill="#155B78" stroke="#DEEEF3" stroke-width="3"/>
           <path d="M-4 0.5 L-1 3.5 L4.5 -2.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -114,7 +317,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 5. MOUSE-REACTIVE SPRING PARALLAX (Desktop fine-pointer only)
+  // 6. SUBTLE POINTER PARALLAX (Desktop fine-pointer, opt-in layers only)
   // --------------------------------------------------------------------------
   const parallaxStates = new WeakMap();
 
@@ -127,21 +330,15 @@
       const layers = Array.from(stage.querySelectorAll('[data-parallax-depth]'));
       if (layers.length === 0) return;
 
-      const state = {
-        targetX: 0,
-        targetY: 0,
-        currentX: 0,
-        currentY: 0,
-        rafId: null
-      };
+      const state = { targetX: 0, targetY: 0, currentX: 0, currentY: 0, rafId: null };
       parallaxStates.set(stage, state);
 
       const tick = () => {
-        state.currentX += (state.targetX - state.currentX) * 0.11;
-        state.currentY += (state.targetY - state.currentY) * 0.11;
+        state.currentX += (state.targetX - state.currentX) * 0.1;
+        state.currentY += (state.targetY - state.currentY) * 0.1;
 
         layers.forEach((layer) => {
-          const depth = Number(layer.dataset.parallaxDepth) || 12;
+          const depth = Number(layer.dataset.parallaxDepth) || 6;
           const x = (state.currentX * depth).toFixed(2);
           const y = (state.currentY * depth).toFixed(2);
           layer.style.transform = `translate3d(${x}px, ${y}px, 0)`;
@@ -150,17 +347,11 @@
         const settled =
           Math.abs(state.targetX - state.currentX) < 0.002 &&
           Math.abs(state.targetY - state.currentY) < 0.002;
-        if (!settled) {
-          state.rafId = requestAnimationFrame(tick);
-        } else {
-          state.rafId = null;
-        }
+        state.rafId = settled ? null : requestAnimationFrame(tick);
       };
 
       const ensureTick = () => {
-        if (!state.rafId) {
-          state.rafId = requestAnimationFrame(tick);
-        }
+        if (!state.rafId) state.rafId = requestAnimationFrame(tick);
       };
 
       stage.addEventListener('pointermove', (e) => {
@@ -181,7 +372,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 6. SCROLL-REVEAL (Pre-hidden synchronously, zero scroll-flash-replay)
+  // 7. SCROLL-REVEAL (Subtle, once per element)
   // --------------------------------------------------------------------------
   let revealObserver = null;
 
@@ -219,9 +410,9 @@
   }
 
   // --------------------------------------------------------------------------
-  // 7. SMOOTH KPI COUNT-UP (rAF ease-out-quart)
+  // 8. SMOOTH KPI COUNT-UP
   // --------------------------------------------------------------------------
-  function animateCountUp(el, target, formatter, duration = 680) {
+  function animateCountUp(el, target, formatter, duration = 620) {
     if (!el) return;
     const num = Number(target) || 0;
     const fmt = typeof formatter === 'function' ? formatter : (v) => String(Math.round(v));
@@ -241,7 +432,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 8. ANIMATED SVG CURVE CHART ENGINE (Stroke-Dashoffset + Interactive Tooltip)
+  // 9. ANIMATED SVG CURVE CHART ENGINE
   // --------------------------------------------------------------------------
   function buildSmoothPath(points) {
     if (points.length === 0) return '';
@@ -296,7 +487,6 @@
     const formatY = config.formatY || ((v) => `${Math.round(v)}`);
     const uid = `chart-${Math.random().toString(36).slice(2, 8)}`;
 
-    // Horizontal grid lines (4 steps)
     let gridSvg = '';
     const steps = 4;
     for (let i = 0; i <= steps; i++) {
@@ -308,14 +498,12 @@
       `;
     }
 
-    // X-axis labels
     let xAxisSvg = '';
     labels.forEach((lbl, idx) => {
       const x = xAt(idx).toFixed(1);
       xAxisSvg += `<text x="${x}" y="${height - 10}" text-anchor="middle" class="chart-axis-text">${lbl}</text>`;
     });
 
-    // Optional threshold lines
     let thresholdSvg = '';
     (config.thresholds || []).forEach((t) => {
       const y = yAt(t.value).toFixed(1);
@@ -325,7 +513,6 @@
       `;
     });
 
-    // Series paths + area + interactive points
     let defsSvg = '';
     let seriesSvg = '';
     let dotsSvg = '';
@@ -339,7 +526,7 @@
         const areaD = `${lineD} L ${pts[pts.length - 1].x.toFixed(1)} ${(pad.top + plotH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(pad.top + plotH).toFixed(1)} Z`;
         defsSvg += `
           <linearGradient id="${uid}-area-${sIdx}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${color}" stop-opacity="0.16"/>
+            <stop offset="0%" stop-color="${color}" stop-opacity="0.14"/>
             <stop offset="100%" stop-color="${color}" stop-opacity="0.01"/>
           </linearGradient>
         `;
@@ -348,7 +535,7 @@
 
       const dashAttr = s.dashed ? 'stroke-dasharray="6 5"' : '';
       seriesSvg += `
-        <path class="chart-curve-line ${s.dashed ? 'is-dashed' : ''}" d="${lineD}" stroke="${color}" stroke-width="${s.strokeWidth || 2.6}" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="100" ${dashAttr}/>
+        <path class="chart-curve-line ${s.dashed ? 'is-dashed' : ''}" d="${lineD}" stroke="${color}" stroke-width="${s.strokeWidth || 2.5}" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="100" ${dashAttr}/>
       `;
 
       pts.forEach((pt) => {
@@ -396,7 +583,6 @@
       </div>
     `;
 
-    // Wire interactive hover & keyboard focus tooltips
     const stage = container.querySelector('.siree-curve-chart-stage');
     const tooltip = container.querySelector('.chart-floating-tooltip');
     const svg = container.querySelector('.siree-curve-svg');
@@ -428,14 +614,13 @@
       g.addEventListener('blur', hideTip);
     });
 
-    // Trigger draw-in animation when visible
     requestAnimationFrame(() => {
       container.querySelector('.siree-curve-chart-shell')?.classList.add('chart-drawn');
     });
   }
 
   // --------------------------------------------------------------------------
-  // 9. HITL BUTTON MORPH FEEDBACK
+  // 10. HITL BUTTON MORPH FEEDBACK
   // --------------------------------------------------------------------------
   function triggerHitlMorph(buttonEl, doneLabel = 'Terkonfirmasi') {
     if (!buttonEl) return;
@@ -450,7 +635,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 10. INITIALIZE INLINE SVG BRAND MARKS ON DOM READY
+  // 11. INITIALIZE INLINE SVG BRAND MARKS & HERO SLIDER ON DOM READY
   // --------------------------------------------------------------------------
   function mountBrandMarks() {
     document.querySelectorAll('[data-siree-logo]').forEach((slot) => {
@@ -471,12 +656,14 @@
 
   function refresh() {
     mountBrandMarks();
+    initHeroSlider();
     initMouseParallax();
     initScrollReveal();
   }
 
   window.SireeMotion = {
     refresh,
+    initHeroSlider,
     mountBrandMarks,
     initMouseParallax,
     initScrollReveal,

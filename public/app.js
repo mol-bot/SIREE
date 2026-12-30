@@ -2081,7 +2081,7 @@ async function openAuditPack(invoiceId) {
 }
 
 function openEsgCertificate() {
-  const kg = Number(document.getElementById('esgVolumeRange').value) || 420;
+  const kg = Number(document.getElementById('esgVolumeInput')?.value) || 500;
   document.getElementById('docModalTitle').textContent = 'Sertifikat Dapur Hijau (Green Kitchen Siree)';
   document.getElementById('docModalSub').textContent = 'Verifikasi Dampak Keberlanjutan PPS Kutaraja Lampulo';
   document.getElementById('docPaperContent').innerHTML = `

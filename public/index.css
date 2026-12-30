@@ -2785,6 +2785,422 @@ button:disabled, input:disabled, select:disabled {
 }
 
 /* ==========================================================================
+   DYNAMIC APP TEMPLATES (CONTRACTS, COLD-CHAIN, BILLING, CART, CHAT, HITL)
+   ========================================================================== */
+.mt-16 {
+  margin-top: 16px;
+}
+
+.badge-fit {
+  width: fit-content;
+}
+
+.dot-danger {
+  background: var(--danger-text);
+}
+
+.dot-warning {
+  background: var(--quota-warn);
+}
+
+.alert-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.alert-danger {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+.alert-success {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.global-retry-banner {
+  margin-top: 14px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+
+/* Contracts: Active Banner, Quota Progress, Inline Top-Up, Contract Cards & Credit Strip */
+.active-contract-banner {
+  background: var(--callout-ice);
+  border-radius: var(--radius-xl);
+  padding: 26px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.active-contract-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.active-contract-head h2 {
+  margin: 4px 0 4px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--deep-ocean);
+}
+
+.topup-inline-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.topup-kg-input {
+  width: 96px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1.5px solid var(--border-input);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  color: var(--deep-ocean);
+  font-weight: 700;
+  text-align: center;
+}
+
+.quota-progress-lg {
+  width: 100%;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(18, 59, 74, 0.14);
+  overflow: hidden;
+}
+
+.quota-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--ocean-teal);
+  transition: width 360ms var(--ease-out-expo);
+}
+
+.quota-progress-fill.warn {
+  background: var(--quota-warn);
+}
+
+.quota-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--text-body);
+}
+
+.contract-card {
+  background: var(--bg-workspace);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.credit-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  padding: 18px 22px;
+  border-radius: var(--radius-lg);
+  background: var(--salt-mist);
+}
+
+.credit-summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.credit-summary-item span {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.credit-summary-item strong {
+  font-size: 16px;
+  color: var(--deep-ocean);
+}
+
+/* Cold-Chain: Handover Controls, Morning Route, Live Reefer Pill & Breach Row */
+.handover-controls-row {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.morning-route-list {
+  list-style: none;
+  padding: 0;
+}
+
+.morning-route-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  font-size: 14px;
+  color: var(--deep-ocean);
+}
+
+.reefer-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--callout-ice);
+  color: var(--deep-ocean);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.snowflake-icon {
+  display: inline-flex;
+  color: var(--marine-primary);
+}
+
+.siree-table tbody tr.row-breach {
+  background: var(--danger-bg);
+}
+
+/* Billing & Document Modal: Escalation Banner, Tax Regime Select, Audit Checklist */
+.billing-escalation-banner {
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-xl);
+  padding: 22px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.billing-escalation-banner h3 {
+  margin: 4px 0;
+  font-size: 19px;
+  color: var(--deep-ocean);
+}
+
+.billing-escalation-banner p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-body);
+}
+
+.tax-regime-select {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1.5px solid var(--border-input);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  color: var(--deep-ocean);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.audit-checklist-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.check-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--success-bg);
+  color: var(--success-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Cart Drawer & Catalog Quantity Stepper */
+.cart-item-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-workspace);
+}
+
+.cart-item-card strong {
+  display: block;
+  font-size: 14px;
+  color: var(--deep-ocean);
+}
+
+.cart-item-card .mono-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.cart-qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.cart-qty-btn {
+  min-width: 34px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-input);
+  background: var(--bg-surface);
+  color: var(--deep-ocean);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cart-qty-btn:hover {
+  background: var(--callout-ice);
+  border-color: var(--marine-primary);
+}
+
+.catalog-qty-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.catalog-qty-input {
+  width: 82px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1.5px solid var(--border-input);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--deep-ocean);
+  font-weight: 600;
+}
+
+/* AI Chat Escalation Card & WhatsApp CTA (WCAG AA >= 4.5:1) */
+.chat-escalation-card {
+  margin-top: 6px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--deep-ocean);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.btn-wa-escalate {
+  background: #1b5c40;
+  color: #ffffff;
+  border-color: #1b5c40;
+}
+
+.btn-wa-escalate:hover {
+  background: #144731;
+  color: #ffffff;
+}
+
+/* HITL Cards & Stepper Detail */
+.hitl-card {
+  background: var(--bg-workspace);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hitl-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hitl-body-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-body);
+}
+
+.hitl-detail-box {
+  background: var(--bg-surface);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+
+.hitl-inline-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hitl-guardrail-foot {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.stepper-step-detail {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 820px) {
+  .credit-summary-strip,
+  .audit-checklist-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cart-qty-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* ==========================================================================
    RESPONSIVE BREAKPOINTS (TABLET <= 1140px & MOBILE <= 820px)
    ========================================================================== */
 @media (max-width: 1140px) {

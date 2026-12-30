@@ -318,7 +318,7 @@
                     <span>Rute Pagi Gelombang 1 (05.00-05.30 WIB)</span>
                   </button>
                   <button type="button" class="popover-item-btn" data-select-loc="Direct Pickup PPS Lampulo">
-                    <strong>Direct On-Site Pickup (PPS Lampulo)</strong>
+                    <strong>Direct Pickup (PPS Lampulo)</strong>
                     <span>Ambil langsung di Processing Hub, Ongkir Rp 0</span>
                   </button>
                 </div>
@@ -384,19 +384,19 @@
                 <div class="popover-list">
                   <button type="button" class="popover-item-btn" data-commodity-pick="Tongkol">
                     <strong>Tongkol / Suree Fillet</strong>
-                    <span>IQF Rp 62.000/kg · Chilled Rp 66.000/kg</span>
+                    <span data-price-pair="tongkol-iqf,tongkol-chilled">IQF Rp 62.000/kg · Chilled Rp 66.000/kg</span>
                   </button>
                   <button type="button" class="popover-item-btn" data-commodity-pick="Kakap">
                     <strong>Kakap Merah Fillet</strong>
-                    <span>IQF Rp 95.000/kg · Chilled Rp 98.000/kg</span>
+                    <span data-price-pair="kakap-iqf,kakap-chilled">IQF Rp 95.000/kg · Chilled Rp 98.000/kg</span>
                   </button>
                   <button type="button" class="popover-item-btn" data-commodity-pick="Tenggiri">
                     <strong>Tenggiri Fillet / Steak</strong>
-                    <span>IQF Rp 95.000/kg · Bebas duri 100% Net Yield</span>
+                    <span data-price-note="tenggiri-iqf">IQF Rp 95.000/kg · Bebas duri 100% Net Yield</span>
                   </button>
                   <button type="button" class="popover-item-btn" data-commodity-pick="Kerapu">
                     <strong>Kerapu Fillet Premium</strong>
-                    <span>IQF Rp 128.000/kg · Kualitas hotel berbintang</span>
+                    <span data-price-note="kerapu-iqf">IQF Rp 128.000/kg · Kualitas hotel berbintang</span>
                   </button>
                 </div>
               </div>
@@ -485,7 +485,10 @@
               <div class="hero-slider-track">
                 <!-- SLIDE 1: Processing Hub Full-Bleed Photo (Varian B Hero) -->
                 <article class="hero-slide hero-slide-photo is-active" aria-roledescription="slide" aria-label="Slide 1 dari 3">
-                  <img class="hero-slide-bg" src="./assets/hero-hub-fillet.jpg" alt="Fasilitas pengolahan fillet ikan laut higienis PPS Kutaraja Lampulo Siree" width="1280" height="400" fetchpriority="high">
+                  <picture>
+                    <source srcset="./assets/hero-hub-fillet.webp" type="image/webp">
+                    <img class="hero-slide-bg" src="./assets/hero-hub-fillet.jpg" alt="Fasilitas pengolahan fillet ikan laut higienis PPS Kutaraja Lampulo Siree" width="1280" height="400" fetchpriority="high">
+                  </picture>
                   <div class="hero-slide-scrim" aria-hidden="true"></div>
                   <div class="hero-slide-copy">
                     <h1 class="hero-display-title">Fillet SNI 100% Net Yield, tiba pukul 05.00 WIB</h1>
@@ -507,16 +510,25 @@
                   </div>
                   <div class="hero-slide-triptych" aria-hidden="true">
                     <div class="hero-triptych-card">
-                      <img src="./assets/tongkol_fillet.png" alt="" width="160" height="220">
-                      <span class="hero-triptych-cap"><span>Tongkol IQF</span><span class="mono-text">62rb</span></span>
+                      <picture>
+                        <source srcset="./assets/tongkol_fillet.webp" type="image/webp">
+                        <img src="./assets/tongkol_fillet.png" alt="" width="160" height="220">
+                      </picture>
+                      <span class="hero-triptych-cap"><span>Tongkol IQF</span><span class="mono-text" data-price-short="tongkol-iqf">62rb</span></span>
                     </div>
                     <div class="hero-triptych-card is-tall">
-                      <img src="./assets/kakap_fillet.png" alt="" width="180" height="244">
-                      <span class="hero-triptych-cap"><span>Kakap Merah</span><span class="mono-text">95rb</span></span>
+                      <picture>
+                        <source srcset="./assets/kakap_fillet.webp" type="image/webp">
+                        <img src="./assets/kakap_fillet.png" alt="" width="180" height="244">
+                      </picture>
+                      <span class="hero-triptych-cap"><span>Kakap Merah</span><span class="mono-text" data-price-short="kakap-iqf">95rb</span></span>
                     </div>
                     <div class="hero-triptych-card">
-                      <img src="./assets/tenggiri_fillet.png" alt="" width="160" height="220">
-                      <span class="hero-triptych-cap"><span>Tenggiri</span><span class="mono-text">95rb</span></span>
+                      <picture>
+                        <source srcset="./assets/tenggiri_fillet.webp" type="image/webp">
+                        <img src="./assets/tenggiri_fillet.png" alt="" width="160" height="220">
+                      </picture>
+                      <span class="hero-triptych-cap"><span>Tenggiri</span><span class="mono-text" data-price-short="tenggiri-iqf">95rb</span></span>
                     </div>
                   </div>
                 </article>
@@ -583,38 +595,53 @@
             <div class="commodity-tile-grid">
               <button type="button" class="commodity-tile-card" data-home-commodity="tongkol" data-home-cat="IQF">
                 <span class="commodity-tile-media">
-                  <img src="./assets/tongkol_fillet.png" alt="Tongkol Suree Fillet IQF" width="240" height="240">
+                  <picture>
+                    <source srcset="./assets/tongkol_fillet.webp" type="image/webp">
+                    <img src="./assets/tongkol_fillet.png" alt="Tongkol Suree Fillet IQF" width="240" height="240">
+                  </picture>
                 </span>
                 <span class="commodity-tile-label">Tongkol / Suree IQF</span>
-                <span class="commodity-tile-meta mono-text tabular-num">Rp 62.000 / kg</span>
+                <span class="commodity-tile-meta mono-text tabular-num" data-price-slot="tongkol-iqf">Rp 62.000 / kg</span>
               </button>
               <button type="button" class="commodity-tile-card" data-home-commodity="tongkol" data-home-cat="Chilled">
                 <span class="commodity-tile-media">
-                  <img src="./assets/tongkol_utuh.png" alt="Tongkol Segar Chilled" width="240" height="240">
+                  <picture>
+                    <source srcset="./assets/tongkol_utuh.webp" type="image/webp">
+                    <img src="./assets/tongkol_utuh.png" alt="Tongkol Segar Chilled" width="240" height="240">
+                  </picture>
                 </span>
                 <span class="commodity-tile-label">Tongkol Chilled</span>
-                <span class="commodity-tile-meta mono-text tabular-num">Rp 66.000 / kg</span>
+                <span class="commodity-tile-meta mono-text tabular-num" data-price-slot="tongkol-chilled">Rp 66.000 / kg</span>
               </button>
               <button type="button" class="commodity-tile-card" data-home-commodity="kakap" data-home-cat="all">
                 <span class="commodity-tile-media">
-                  <img src="./assets/kakap_fillet.png" alt="Kakap Merah Fillet" width="240" height="240">
+                  <picture>
+                    <source srcset="./assets/kakap_fillet.webp" type="image/webp">
+                    <img src="./assets/kakap_fillet.png" alt="Kakap Merah Fillet" width="240" height="240">
+                  </picture>
                 </span>
                 <span class="commodity-tile-label">Kakap Merah Fillet</span>
-                <span class="commodity-tile-meta mono-text tabular-num">Rp 95.000 / kg</span>
+                <span class="commodity-tile-meta mono-text tabular-num" data-price-slot="kakap-iqf">Rp 95.000 / kg</span>
               </button>
               <button type="button" class="commodity-tile-card" data-home-commodity="tenggiri" data-home-cat="all">
                 <span class="commodity-tile-media">
-                  <img src="./assets/tenggiri_fillet.png" alt="Tenggiri Fillet" width="240" height="240">
+                  <picture>
+                    <source srcset="./assets/tenggiri_fillet.webp" type="image/webp">
+                    <img src="./assets/tenggiri_fillet.png" alt="Tenggiri Fillet" width="240" height="240">
+                  </picture>
                 </span>
                 <span class="commodity-tile-label">Tenggiri Fillet</span>
-                <span class="commodity-tile-meta mono-text tabular-num">Rp 95.000 / kg</span>
+                <span class="commodity-tile-meta mono-text tabular-num" data-price-slot="tenggiri-iqf">Rp 95.000 / kg</span>
               </button>
               <button type="button" class="commodity-tile-card" data-home-commodity="kerapu" data-home-cat="all">
                 <span class="commodity-tile-media">
-                  <img src="./assets/kerapu_fillet.png" alt="Kerapu Fillet" width="240" height="240">
+                  <picture>
+                    <source srcset="./assets/kerapu_fillet.webp" type="image/webp">
+                    <img src="./assets/kerapu_fillet.png" alt="Kerapu Fillet" width="240" height="240">
+                  </picture>
                 </span>
                 <span class="commodity-tile-label">Kerapu Fillet</span>
-                <span class="commodity-tile-meta mono-text tabular-num">Rp 128.000 / kg</span>
+                <span class="commodity-tile-meta mono-text tabular-num" data-price-slot="kerapu-iqf">Rp 128.000 / kg</span>
               </button>
             </div>
           </section>
@@ -898,7 +925,7 @@
           </section>
 
           <!-- VIEW 4: COLD-CHAIN & RUTE PAGI -->
-          <section id="view-coldchain" class="view-section" aria-label="Cold Chain dan Rute Pagi" hidden>
+          <section id="view-coldchain" class="view-section" aria-label="Cold-Chain dan Rute Pagi" hidden>
             <div id="coldChainAlertSlot"></div>
 
             <div class="soft-surface-panel hitl-handover-card" id="coldChainHitlContainer">
@@ -968,7 +995,7 @@
                   </div>
                   <div class="form-group">
                     <label for="ccNotesInput">Catatan Lapangan</label>
-                    <input type="text" id="ccNotesInput" class="form-input" placeholder="Contoh: Cek berkala 4 jam / pra-berangkat 04:30 WIB">
+                    <input type="text" id="ccNotesInput" class="form-input" placeholder="Contoh: Cek berkala 4 jam / pra-berangkat 04.30 WIB">
                   </div>
                 </div>
                 <label class="checkbox-inline">
@@ -1256,17 +1283,18 @@
           <div class="form-group">
             <label for="cartFulfillmentSelect">Metode Pemenuhan</label>
             <select id="cartFulfillmentSelect" class="form-input">
-              <option value="COLD_CHAIN_DELIVERY">Cold-Chain Delivery (05:00-06:00 WIB)</option>
-              <option value="DIRECT_PICKUP">Direct On-Site Pickup (Ambil di Hub PPS Lampulo, Ongkir Rp 0)</option>
+              <option value="COLD_CHAIN_DELIVERY">Cold-Chain Delivery (05.00-06.00 WIB)</option>
+              <option value="DIRECT_PICKUP">Direct Pickup (Ambil di Hub PPS Lampulo, Ongkir Rp 0)</option>
             </select>
           </div>
           <div class="form-group">
             <label for="cartSlotSelect">Slot Waktu</label>
             <select id="cartSlotSelect" class="form-input">
-              <option value="Besok Pagi (05:00 - 06:00 WIB)">Besok Pagi (05:00 - 06:00 WIB)</option>
-              <option value="Hari Ini Sore (15:00 - 16:00 WIB)">Hari Ini Sore (15:00 - 16:00 WIB)</option>
+              <option value="Besok Pagi (05.00 - 06.00 WIB)">Besok Pagi (05.00 - 06.00 WIB)</option>
+              <option value="Hari Ini Sore (15.00 - 16.00 WIB)">Hari Ini Sore (15.00 - 16.00 WIB)</option>
             </select>
           </div>
+          <div id="cartSavingsSlot"></div>
           <div class="cart-totals">
             <div class="cart-row"><span>Total Net Yield</span><strong class="tabular-num" id="cartTotalKg">0 kg</strong></div>
             <div class="cart-row"><span>Estimasi Tagihan</span><strong class="tabular-num" id="cartTotalRp">Rp 0</strong></div>

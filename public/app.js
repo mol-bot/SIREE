@@ -65,7 +65,15 @@ const APP = {
   catalogViewMode: 'grid',
   invoiceFilter: 'all',
   photoModeByProduct: {},
-  cart: {},
+  cart: (() => {
+    try {
+      const raw = localStorage.getItem('siree_cart_v1');
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  })(),
   overview: null,
   mitraList: [],
   products: [],
@@ -81,6 +89,20 @@ const APP = {
   activePayInvoiceId: null,
   hasAnimatedImpact: false
 };
+
+function saveCart() {
+  try {
+    localStorage.setItem('siree_cart_v1', JSON.stringify(APP.cart || {}));
+  } catch (_) {}
+}
+
+function imgWithWebp(src, alt, width, height, extraClass = '', lazy = true) {
+  const safeSrc = esc(src);
+  const webpSrc = esc(String(src || '').replace(/\.(png|jpe?g)$/i, '.webp'));
+  const cls = extraClass ? ` class="${esc(extraClass)}"` : '';
+  const lazyAttr = lazy ? ' loading="lazy"' : '';
+  return `<picture><source srcset="${webpSrc}" type="image/webp"><img src="${safeSrc}" alt="${esc(alt)}"${cls} width="${width}" height="${height}"${lazyAttr}></picture>`;
+}
 
 // --- FORMATTERS & ESCAPE ---
 function esc(value) {
@@ -167,7 +189,7 @@ async function performLogin(email, password) {
     errBox.hidden = false;
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Masuk ke Dashboard Siree';
+    btn.textContent = 'Masuk ke Portal Siree';
   }
 }
 
@@ -305,6 +327,37 @@ function syncPublicConfigChrome() {
   }
 }
 
+function syncHomeDynamicPrices() {
+  if (!Array.isArray(APP.products) || APP.products.length === 0) return;
+  const byId = Object.fromEntries(APP.products.map((p) => [p.id, p]));
+
+  document.querySelectorAll('[data-price-slot]').forEach((el) => {
+    const p = byId[el.dataset.priceSlot];
+    if (p) el.textContent = `${fmtRp(p.price_lock_rp)} / kg`;
+  });
+
+  document.querySelectorAll('[data-price-short]').forEach((el) => {
+    const p = byId[el.dataset.priceShort];
+    if (p) el.textContent = `${Math.round(Number(p.price_lock_rp) / 1000)}rb`;
+  });
+
+  document.querySelectorAll('[data-price-pair]').forEach((el) => {
+    const [iqfId, chlId] = String(el.dataset.pricePair || '').split(',');
+    const pIqf = byId[iqfId];
+    const pChl = byId[chlId];
+    if (pIqf && pChl) {
+      el.textContent = `IQF ${fmtRp(pIqf.price_lock_rp)}/kg · Chilled ${fmtRp(pChl.price_lock_rp)}/kg`;
+    }
+  });
+
+  document.querySelectorAll('[data-price-note]').forEach((el) => {
+    const p = byId[el.dataset.priceNote];
+    if (!p) return;
+    const suffix = p.id === 'kerapu-iqf' ? 'Kualitas hotel berbintang' : 'Bebas duri 100% Net Yield';
+    el.textContent = `IQF ${fmtRp(p.price_lock_rp)}/kg · ${suffix}`;
+  });
+}
+
 async function loadPublicBootstrap() {
   try {
     const [prodRes, cfgRes] = await Promise.all([
@@ -316,6 +369,7 @@ async function loadPublicBootstrap() {
       const totalStock = APP.products.reduce((s, p) => s + Number(p.cold_storage_stock_kg || 0), 0);
       const stockEl = document.getElementById('hubStockHeaderText');
       if (stockEl) stockEl.textContent = `Lampulo: ${fmtKg(totalStock)}`;
+      syncHomeDynamicPrices();
       renderHomeShowcase();
     }
     APP.publicConfig = cfgRes;
@@ -350,7 +404,7 @@ function renderHomeShowcase() {
         <article class="home-sku-card">
           <div class="home-sku-stage">
             <a href="#catalog" class="home-sku-thumb" data-home-open-sku="${esc(p.id)}">
-              <img src="${esc(p.img_fillet)}" alt="${esc(p.name)}" width="300" height="300" loading="lazy">
+              ${imgWithWebp(p.img_fillet, p.name, 300, 300)}
             </a>
             <button type="button" class="home-sku-quick-add" data-add-cart="${esc(p.id)}" aria-label="Tambah ${esc(p.name)} ke keranjang">+</button>
           </div>
@@ -409,6 +463,7 @@ async function refreshAllData() {
     if (stockEl) stockEl.textContent = `Lampulo: ${fmtKg(totalStock)}`;
 
     syncPublicConfigChrome();
+    syncHomeDynamicPrices();
     populateContractProductOptions();
     renderAllViews();
   } catch (err) {
@@ -418,11 +473,43 @@ async function refreshAllData() {
   }
 }
 
-// --- VIEW SWITCHING ---
-function switchView(viewName) {
+// --- VIEW SWITCHING & URL HASH ROUTING ---
+function syncUrlHash(viewName) {
+  const suffix =
+    viewName === 'catalog' && APP.catalogFilter && APP.catalogFilter !== 'all'
+      ? `?category=${encodeURIComponent(APP.catalogFilter)}`
+      : '';
+  const targetHash = `#${viewName}${suffix}`;
+  if (window.location.hash !== targetHash) {
+    history.replaceState(null, '', targetHash);
+  }
+}
+
+function applyHashFromLocation() {
+  const raw = String(window.location.hash || '').replace(/^#/, '');
+  if (!raw) return;
+  const [viewPart, queryPart] = raw.split('?');
+  if (!VIEW_META[viewPart]) return;
+  if (viewPart === 'catalog' && queryPart) {
+    const qs = new URLSearchParams(queryPart);
+    const cat = qs.get('category');
+    if (cat && ['all', 'IQF', 'Chilled'].includes(cat)) {
+      APP.catalogFilter = cat;
+      document.querySelectorAll('[data-cat-filter]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.catFilter === cat);
+      });
+    }
+  }
+  if (APP.activeView !== viewPart) {
+    switchView(viewPart, { skipHash: true });
+  }
+}
+
+function switchView(viewName, opts = {}) {
   if (!VIEW_META[viewName]) return;
   APP.activeView = viewName;
   document.body.setAttribute('data-active-view', viewName);
+  if (!opts.skipHash) syncUrlHash(viewName);
 
   const isHome = viewName === 'home';
   const homeSec = document.getElementById('view-home');
@@ -463,7 +550,6 @@ function switchView(viewName) {
   closeAllPopovers();
   renderContextualHeadActions();
   renderAllViews();
-  observeRevealItems();
   window.SireeMotion?.refresh();
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
@@ -480,57 +566,9 @@ function renderAllViews() {
   renderNotificationsPopover();
 }
 
-// --- MOTION HELPERS (oil-motion-effect: scroll-reveal & KPI count-up) ---
-let revealObserver = null;
-
+// Motion helpers delegated to window.SireeMotion (single source of truth in motion.js)
 function observeRevealItems() {
-  const items = document.querySelectorAll('.reveal-item:not(.is-visible)');
-  if (items.length === 0) return;
-
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-    items.forEach((el) => el.classList.add('is-visible'));
-    return;
-  }
-
-  if (!revealObserver) {
-    revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            revealObserver.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
-    );
-  }
-
-  items.forEach((el) => {
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.95) {
-      el.classList.add('is-visible');
-    } else {
-      revealObserver.observe(el);
-    }
-  });
-}
-
-function animateCountUp(el, targetValue, formatter, durationMs = 680) {
-  if (!el) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    el.textContent = formatter(targetValue);
-    return;
-  }
-  const start = performance.now();
-  const from = 0;
-  function frame(now) {
-    const t = Math.min(1, (now - start) / durationMs);
-    const eased = 1 - Math.pow(1 - t, 3);
-    el.textContent = formatter(from + (targetValue - from) * eased);
-    if (t < 1) requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
+  window.SireeMotion?.initScrollReveal();
 }
 
 // --- TOPBAR POPOVERS (LOCATION, COMMODITY & LIVE HITL NOTIFICATIONS) ---
@@ -747,7 +785,7 @@ function renderSingleHitlCard(run) {
                   <label for="fulfill-${esc(run.id)}">Metode Ambil/Kirim</label>
                   <select id="fulfill-${esc(run.id)}" class="form-input">
                     <option value="COLD_CHAIN_DELIVERY">Cold-Chain Delivery</option>
-                    <option value="DIRECT_PICKUP">Direct On-Site Pickup</option>
+                    <option value="DIRECT_PICKUP">Direct Pickup</option>
                   </select>
                 </div>
               </div>
@@ -825,7 +863,7 @@ function renderSingleHitlCard(run) {
                   </div>`
                 )
                 .join('')
-            : `<div class="alert-banner alert-success"><span class="alert-tag">[OK]</span><div><strong>Seluruh Unit Dalam Ambang Suhu Baku</strong><p>Siap muat untuk keberangkatan pagi 05:00-06:00 WIB.</p></div></div>`
+            : `<div class="alert-banner alert-success"><span class="alert-tag">[OK]</span><div><strong>Seluruh Unit Dalam Ambang Suhu Baku</strong><p>Siap muat untuk keberangkatan pagi 05.00-06.00 WIB.</p></div></div>`
         }
         <div class="hitl-detail-box">
           <strong>Urutan Rute Kirim Pagi Banda Aceh &amp; Aceh Besar:</strong>
@@ -1161,7 +1199,7 @@ function renderOverview() {
           return `
             <tr>
               <td class="mono-text">${esc(o.order_code)}</td>
-              <td><strong>${esc(o.mitra_name)}</strong><br><small>${o.fulfillment_type === 'DIRECT_PICKUP' ? 'Direct On-Site Pickup' : 'Cold-Chain Delivery'}</small></td>
+              <td><strong>${esc(o.mitra_name)}</strong><br><small>${o.fulfillment_type === 'DIRECT_PICKUP' ? 'Direct Pickup' : 'Cold-Chain Delivery'}</small></td>
               <td class="num-col">${fmtKg(o.total_net_yield_kg)}</td>
               <td class="num-col">${fmtRp(o.total_price_rp)}</td>
               <td><span class="status-badge ${badgeClass}">${esc(o.status)}</span></td>
@@ -1227,7 +1265,7 @@ function renderCatalog() {
                   <tr>
                     <td>
                       <div style="display:flex;align-items:center;gap:10px;">
-                        <img src="${esc(imgSrc)}" alt="${esc(p.name)}" class="catalog-list-thumb" width="56" height="40" loading="lazy">
+                        ${imgWithWebp(imgSrc, p.name, 56, 40, 'catalog-list-thumb')}
                         <div>
                           <div class="mono-text">${esc(p.sku)}</div>
                           <strong>${esc(p.name)}</strong>
@@ -1275,7 +1313,7 @@ function renderCatalog() {
       return `
         <article class="product-card">
           <div class="product-media">
-            <img src="${esc(imgSrc)}" alt="${esc(p.name)} (${mode === 'whole' ? 'Ikan Utuh TPI' : 'Fillet Ready-to-Cook'})" width="420" height="260" loading="lazy">
+            ${imgWithWebp(imgSrc, `${p.name} (${mode === 'whole' ? 'Ikan Utuh TPI' : 'Fillet Ready-to-Cook'})`, 420, 260)}
             <button type="button" class="photo-toggle-btn" data-toggle-photo="${esc(p.id)}">
               ${mode === 'whole' ? 'Lihat Fillet' : 'Cek Fisik Utuh'}
             </button>
@@ -1910,6 +1948,7 @@ function renderHubAndEsg() {
 
 // --- CART DRAWER ---
 function renderCart() {
+  saveCart();
   const entries = Object.entries(APP.cart).filter(([, qty]) => qty > 0);
   const totalKg = entries.reduce((s, [, qty]) => s + Number(qty), 0);
   const headerBadge = document.getElementById('cartHeaderQty');
@@ -1920,9 +1959,13 @@ function renderCart() {
   document.getElementById('cartTotalKg').textContent = fmtKg(totalKg);
 
   let totalRp = 0;
+  let totalSavingsRp = 0;
+  const overflowNotices = [];
   const container = document.getElementById('cartItemsContainer');
+  const savingsSlot = document.getElementById('cartSavingsSlot');
   if (entries.length === 0) {
     container.innerHTML = `<div class="state-box">Keranjang masih kosong. Pilih komoditas fillet dari Katalog Ready-to-Cook.</div>`;
+    if (savingsSlot) savingsSlot.innerHTML = '';
     document.getElementById('cartTotalRp').textContent = 'Rp 0';
     return;
   }
@@ -1931,13 +1974,28 @@ function renderCart() {
     .map(([prodId, qty]) => {
       const p = APP.products.find((item) => item.id === prodId);
       if (!p) return '';
-      const sub = qty * p.price_lock_rp;
-      totalRp += sub;
+      const activeContract = APP.contracts.find(
+        (c) => c.product_id === p.id && ['ACTIVE', 'TOPUP_REQUESTED'].includes(c.status)
+      );
+      let lineSubtotal = qty * p.price_lock_rp;
+      let lineSavings = Math.max(0, (Number(p.catalog_price_rp) - Number(p.price_lock_rp)) * qty);
+      if (activeContract) {
+        const remQuota = Math.max(0, Number(activeContract.quota_kg) - Number(activeContract.used_kg));
+        if (qty > remQuota) {
+          const lockedQty = Math.min(qty, remQuota);
+          const spotQty = qty - lockedQty;
+          lineSubtotal = lockedQty * Number(activeContract.locked_price_rp) + spotQty * Number(p.catalog_price_rp);
+          lineSavings = Math.max(0, (Number(p.catalog_price_rp) - Number(activeContract.locked_price_rp)) * lockedQty);
+          overflowNotices.push(`${p.name}: ${fmtKg(spotQty)} melebihi sisa kuota kontrak (${fmtKg(remQuota)}) sehingga memakai tarif spot.`);
+        }
+      }
+      totalRp += lineSubtotal;
+      totalSavingsRp += lineSavings;
       return `
         <div class="cart-item-card">
           <div>
             <strong>${esc(p.name)}</strong>
-            <div class="mono-text">${fmtKg(qty)} x ${fmtRp(p.price_lock_rp)} = ${fmtRp(sub)}</div>
+            <div class="mono-text">${fmtKg(qty)} x ${fmtRp(p.price_lock_rp)} = ${fmtRp(lineSubtotal)}</div>
             <div class="cart-qty-stepper">
               <button type="button" class="cart-qty-btn" data-cart-delta="-5" data-cart-id="${esc(prodId)}" aria-label="Kurangi 5 kg ${esc(p.name)}">-5</button>
               <button type="button" class="cart-qty-btn" data-cart-delta="5" data-cart-id="${esc(prodId)}" aria-label="Tambah 5 kg ${esc(p.name)}">+5</button>
@@ -1947,6 +2005,17 @@ function renderCart() {
         </div>`;
     })
     .join('');
+
+  if (savingsSlot) {
+    const parts = [];
+    if (totalSavingsRp > 0) {
+      parts.push(`<div class="cart-savings-box"><strong>Estimasi Hemat Price Lock: ${fmtRp(totalSavingsRp)}</strong><span>Dibanding harga spot pasar harian Aceh.</span></div>`);
+    }
+    if (overflowNotices.length > 0) {
+      parts.push(`<div class="cart-quota-warn">${overflowNotices.map((n) => `<div>${esc(n)}</div>`).join('')}</div>`);
+    }
+    savingsSlot.innerHTML = parts.join('');
+  }
 
   document.getElementById('cartTotalRp').textContent = fmtRp(totalRp);
 }
@@ -1976,6 +2045,7 @@ async function submitCartOrder() {
       })
     });
     APP.cart = {};
+    saveCart();
     closeOverlay('cartOverlay');
     showToast(`${res.message} Total server: ${fmtRp(res.pricing_summary.total_with_tax_rp)}.`);
     await refreshAllData();
@@ -2456,19 +2526,8 @@ function initEvents() {
     btn.addEventListener('click', () => triggerAgent(btn.dataset.triggerEvent));
   });
 
-  document.getElementById('runAgent2NormalBtn')?.addEventListener('click', () => {
-    triggerAgent('ORDER_DELIVERED', { tax_regime: 'PPH_FINAL_05' });
-  });
-
-  document.getElementById('runAgent2DiscrepancyBtn')?.addEventListener('click', () => {
-    const targetOrder = APP.orders[0];
-    const lessKg = targetOrder ? Math.max(1, Number(targetOrder.total_net_yield_kg) - 1.5) : 28.5;
-    triggerAgent('ORDER_DELIVERED', {
-      order_id: targetOrder?.id,
-      actual_received_kg: lessKg,
-      tax_regime: 'PPH_FINAL_05'
-    });
-  });
+  // URL hash change routing
+  window.addEventListener('hashchange', applyHashFromLocation);
 
   // Filter buttons
   document.querySelectorAll('[data-cat-filter]').forEach((btn) => {
@@ -2825,7 +2884,7 @@ function initEvents() {
         const fulfillSel = document.getElementById('cartFulfillmentSelect');
         if (fulfillSel) fulfillSel.value = 'DIRECT_PICKUP';
         document.getElementById('activeLocationLabel').textContent = 'Dikirim ke Direct Pickup PPS Kutaraja Lampulo';
-        showToast('Mode Direct On-Site Pickup PPS Lampulo aktif (Ongkir Rp 0).');
+        showToast('Mode Direct Pickup PPS Lampulo aktif (Ongkir Rp 0).');
         switchView('catalog');
       }
       return;
@@ -3144,6 +3203,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       closeOverlay('authModal');
       document.getElementById('closeAuthModalBtn').hidden = false;
       await refreshAllData();
+      applyHashFromLocation();
     } catch (_) {
       handleLogout(false);
     }

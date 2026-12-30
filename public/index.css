@@ -96,6 +96,10 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
+body.scroll-locked {
+  overflow: hidden;
+}
+
 img {
   display: block;
   max-width: 100%;
@@ -227,12 +231,6 @@ button:disabled, input:disabled, select:disabled {
   min-height: 36px;
   padding: 0 15px;
   font-size: 13px;
-}
-
-.btn-lg {
-  min-height: 46px;
-  padding: 0 26px;
-  font-size: 15px;
 }
 
 .btn-full {
@@ -1956,17 +1954,6 @@ button:disabled, input:disabled, select:disabled {
   gap: 12px;
 }
 
-.contract-row-card {
-  background: var(--bg-workspace);
-  border-radius: var(--radius-md);
-  padding: 18px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
 .morning-route-list {
   margin: 0;
   padding: 0 0 0 18px;
@@ -2523,13 +2510,23 @@ button:disabled, input:disabled, select:disabled {
   font-size: 14px;
 }
 
-.cart-item-row {
+.cart-savings-box {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--success-bg);
+  color: var(--success-text);
+  font-size: 13px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border-default);
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cart-quota-warn {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  font-size: 12px;
 }
 
 /* AI Chat FAB & Bubbles */
@@ -3362,8 +3359,17 @@ button:disabled, input:disabled, select:disabled {
   }
 
   .ai-chat-fab {
-    right: 16px;
-    bottom: 82px;
+    right: 14px;
+    bottom: 78px;
+    width: 48px;
+    height: 48px;
+    min-height: 48px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .ai-chat-fab > span:last-child {
+    display: none;
   }
 
   .mobile-bottom-nav {

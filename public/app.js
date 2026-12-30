@@ -104,6 +104,37 @@ function imgWithWebp(src, alt, width, height, extraClass = '', lazy = true) {
   return `<picture><source srcset="${webpSrc}" type="image/webp"><img src="${safeSrc}" alt="${esc(alt)}"${cls} width="${width}" height="${height}"${lazyAttr}></picture>`;
 }
 
+const ROLE_PERMISSIONS = Object.freeze({
+  order: ['chef_sppg', 'admin'],
+  run_a1: ['chef_sppg', 'admin'],
+  approve_a1: ['chef_sppg', 'admin'],
+  run_a2: ['cfo', 'logistics', 'admin'],
+  approve_a2: ['cfo', 'admin'],
+  run_a3: ['logistics', 'admin'],
+  approve_a3: ['logistics', 'admin'],
+  request_topup: ['chef_sppg', 'admin'],
+  approve_topup: ['cfo', 'admin'],
+  confirm_pod: ['chef_sppg', 'logistics', 'admin'],
+  advance_order: ['logistics', 'admin'],
+  complain: ['chef_sppg', 'admin'],
+  pay_invoice: ['chef_sppg', 'cfo', 'admin'],
+  resolve_escalation: ['cfo', 'admin']
+});
+
+function can(action) {
+  const role = APP.user?.role;
+  const allowed = ROLE_PERMISSIONS[action];
+  return Boolean(role && allowed && allowed.includes(role));
+}
+
+function debounce(fn, waitMs = 180) {
+  let timer = null;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), waitMs);
+  };
+}
+
 // --- FORMATTERS & ESCAPE ---
 function esc(value) {
   return String(value ?? '')
@@ -465,7 +496,7 @@ async function refreshAllData() {
     syncPublicConfigChrome();
     syncHomeDynamicPrices();
     populateContractProductOptions();
-    renderAllViews();
+    renderActiveView();
   } catch (err) {
     if (retryText) retryText.textContent = `Gagal memuat data dari server Siree (${err.message}).`;
     if (retryBanner) retryBanner.hidden = false;
@@ -549,9 +580,25 @@ function switchView(viewName, opts = {}) {
   closeMobileSidebar();
   closeAllPopovers();
   renderContextualHeadActions();
-  renderAllViews();
+  renderActiveView();
   window.SireeMotion?.refresh();
   window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+function renderActiveView() {
+  const viewRenderers = {
+    home: renderHomeShowcase,
+    overview: renderOverview,
+    catalog: renderCatalog,
+    contracts: renderContracts,
+    coldchain: renderColdChain,
+    billing: renderBilling,
+    hub: renderHubAndEsg
+  };
+  const fn = viewRenderers[APP.activeView] || renderHomeShowcase;
+  fn();
+  renderCart();
+  renderNotificationsPopover();
 }
 
 function renderAllViews() {
@@ -931,7 +978,7 @@ function renderOverview() {
         <div class="alert-banner danger">
           <div>
             <strong>Terdeteksi ${k.cold_chain_anomalies} Anomali Suhu Cold-Chain di PPS Kutaraja Lampulo / Armada</strong>
-            <p style="margin:2px 0 0;font-size:13px;">Buka tab Cold-Chain &amp; Rute Pagi untuk memeriksa unit terdampak dan verifikasi fisik Agen 3.</p>
+            <p class="alert-sub">Buka tab Cold-Chain &amp; Rute Pagi untuk memeriksa unit terdampak dan verifikasi fisik Agen 3.</p>
           </div>
           <button type="button" class="btn btn-danger btn-sm" data-jump-view="coldchain">Tinjau Cold-Chain</button>
         </div>`
@@ -1000,12 +1047,12 @@ function renderOverview() {
       || APP.agentRuns.find((r) => r.agent_name === 'demand_auto_replenishment');
 
     if (!a1Run) {
-      const canRunA1 = ['chef_sppg', 'admin'].includes(APP.user?.role);
+      const canRunA1 = can('run_a1');
       a1Card.innerHTML = `
         <span class="mono-eyebrow">AGEN 1 · DEMAND &amp; AUTO-REPLENISHMENT</span>
-        <h3 style="margin:6px 0 8px;color:var(--deep-ocean);">Belum Ada Draf Restock Aktif</h3>
+        <h3 class="a1-empty-title">Belum Ada Draf Restock Aktif</h3>
         <p class="section-desc">Jalankan Cek Stok Agen 1 agar Central Orchestrator membaca histori pemakaian dapur, sisa kuota Price Lock, dan stok Cold Storage PPS Lampulo.</p>
-        <div style="margin-top:16px;">
+        <div class="mt-16">
           ${canRunA1 ? `<button type="button" class="btn btn-primary" data-trigger-event="STOCK_CHECK">Jalankan Cek Stok Agen 1</button>` : `<span class="badge badge-info">Khusus Peran Chef/SPPG atau Admin</span>`}
         </div>
       `;
@@ -1013,13 +1060,13 @@ function renderOverview() {
       const p = a1Run.payload_json || {};
       const items = p.rekomendasi_item || [];
       const isPending = String(a1Run.hitl_status).startsWith('MENUNGGU_');
-      const canAct = isPending && ['chef_sppg', 'admin'].includes(APP.user?.role);
+      const canAct = isPending && can('approve_a1');
       const firstSku = items[0]?.sku || '';
 
       a1Card.innerHTML = `
-        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+        <div class="a1-head-stack">
           <span class="mono-eyebrow">AGEN 1 · DEMAND &amp; AUTO-REPLENISHMENT</span>
-          <h3 style="margin:0;font-size:21px;color:var(--deep-ocean);">Draf Restock ${esc(p.nama_mitra || 'Dapur SPPG Banda Aceh 01')}</h3>
+          <h3 class="a1-title">Draf Restock ${esc(p.nama_mitra || 'Dapur SPPG Banda Aceh 01')}</h3>
           <p class="section-desc">${esc(p.alasan_prediksi || 'Berdasarkan histori pemakaian 7 hari dan sisa kuota Price Lock, disarankan restock untuk pengiriman 05.00 WIB.')}</p>
           <div>${getHitlStatusBadge(a1Run.hitl_status)}</div>
         </div>
@@ -1064,7 +1111,7 @@ function renderOverview() {
               <button type="button" class="btn btn-secondary btn-sm" data-hitl-a1="EDIT" data-run-id="${esc(a1Run.id)}" data-sku="${esc(firstSku)}">Simpan Edit &amp; Setujui</button>
               <button type="button" class="btn btn-primary btn-sm" data-hitl-a1="APPROVE" data-run-id="${esc(a1Run.id)}" data-sku="${esc(firstSku)}">Setujui 1-Klik &amp; Buat PO</button>
             </div>`
-            : `<span class="mono-text" style="font-size:12px;color:var(--text-secondary);">${a1Run.reviewed_by_name ? `Diputuskan oleh ${esc(a1Run.reviewed_by_name)}` : `Run ${esc(a1Run.id)}`}</span>`
+            : `<span class="mono-text meta-mono-sm">${a1Run.reviewed_by_name ? `Diputuskan oleh ${esc(a1Run.reviewed_by_name)}` : `Run ${esc(a1Run.id)}`}</span>`
           }
         </div>
       `;
@@ -1135,7 +1182,7 @@ function renderOverview() {
   // Antrean Tiket Eskalasi Admin (Agen 4 Concierge)
   const escTbody = document.getElementById('overviewEscalationsTbody');
   if (escTbody) {
-    const canResolve = ['admin', 'cfo'].includes(APP.user?.role);
+    const canResolve = can('resolve_escalation');
     if (APP.escalationTickets.length === 0) {
       escTbody.innerHTML = `<tr><td colspan="5" class="table-empty">Belum ada tiket eskalasi aktif (${openEscalations} OPEN). Coba pertanyaan negosiasi/TOP di tombol Tanya Siree AI.</td></tr>`;
     } else {
@@ -1179,8 +1226,8 @@ function renderOverview() {
         PROCESSING: { status: 'PACKED_QC', label: 'Tandai QC Siap' },
         PACKED_QC: { status: 'IN_TRANSIT', label: 'Berangkatkan' }
       };
-      const isOpsStaff = ['logistics', 'admin'].includes(APP.user?.role);
-      const canComplainRole = ['chef_sppg', 'admin'].includes(APP.user?.role);
+      const isOpsStaff = can('advance_order');
+      const canComplainRole = can('complain');
       tbody.innerHTML = filteredOrders
         .slice(0, 8)
         .map((o) => {
@@ -1191,8 +1238,7 @@ function renderOverview() {
                 ? 'badge-danger'
                 : 'badge-info';
           const canConfirmPod =
-            ['CONFIRMED', 'IN_TRANSIT', 'READY_FOR_PICKUP'].includes(o.status) &&
-            ['chef_sppg', 'logistics', 'admin'].includes(APP.user?.role);
+            ['CONFIRMED', 'IN_TRANSIT', 'READY_FOR_PICKUP'].includes(o.status) && can('confirm_pod');
           const nextStep = isOpsStaff ? ORDER_NEXT_STATUS[o.status] : null;
           const canComplain =
             canComplainRole && ['IN_TRANSIT', 'READY_FOR_PICKUP', 'DITERIMA_DAPUR'].includes(o.status);
@@ -1238,7 +1284,7 @@ function renderCatalog() {
     return;
   }
 
-  const canOrder = ['chef_sppg', 'admin'].includes(APP.user?.role);
+  const canOrder = can('order');
 
   if (APP.catalogViewMode === 'list') {
     container.className = '';
@@ -1264,7 +1310,7 @@ function renderCatalog() {
                 return `
                   <tr>
                     <td>
-                      <div style="display:flex;align-items:center;gap:10px;">
+                      <div class="catalog-list-cell">
                         ${imgWithWebp(imgSrc, p.name, 56, 40, 'catalog-list-thumb')}
                         <div>
                           <div class="mono-text">${esc(p.sku)}</div>
@@ -1277,7 +1323,7 @@ function renderCatalog() {
                     <td class="num-col tabular-num">${fmtKg(p.cold_storage_stock_kg)}</td>
                     <td class="num-col">
                       <strong class="tabular-num">${fmtRp(p.price_lock_rp)}</strong>
-                      <small style="display:block;text-decoration:line-through;color:var(--text-secondary);">Spot ${fmtRp(p.catalog_price_rp)} (-${savePct}%)</small>
+                      <small class="catalog-spot-strike">Spot ${fmtRp(p.catalog_price_rp)} (-${savePct}%)</small>
                     </td>
                     <td>
                       <div class="hitl-actions">
@@ -1320,7 +1366,7 @@ function renderCatalog() {
           </div>
           <div class="product-body">
             <div class="product-meta-top">
-              <span class="mono-text" style="font-size:12px;color:var(--text-secondary);">${esc(p.sku)} · ${tempText}</span>
+              <span class="mono-text meta-mono-sm">${esc(p.sku)} · ${tempText}</span>
               <span class="badge badge-success">SNI ${esc(p.sni_score)}</span>
             </div>
             <h3 class="product-title">${esc(p.name)}</h3>
@@ -1330,7 +1376,7 @@ function renderCatalog() {
                 <span>Stok: ${fmtKg(p.cold_storage_stock_kg)}</span>
                 <span>${esc(barRightLabel)}</span>
               </div>
-              <div class="stock-bar-track"><div class="stock-bar-fill ${activeContract && barPct >= 80 ? 'warn' : ''}" style="width: ${barPct}%"></div></div>
+              <progress class="siree-progress ${activeContract && barPct >= 80 ? 'is-warn' : ''}" value="${barPct}" max="100" aria-label="${esc(barRightLabel)}"></progress>
             </div>
             <div class="price-block">
               <div>
@@ -1468,12 +1514,12 @@ function renderContracts() {
             <div class="topup-inline-group">
               <label for="inlineTopupKgInput" class="sr-only">Jumlah Top-Up kg</label>
               <input type="number" id="inlineTopupKgInput" class="topup-kg-input tabular-num" value="200" min="50" step="50">
-              ${['cfo', 'admin'].includes(APP.user?.role)
+              ${can('approve_topup')
                 ? `<button type="button" class="btn btn-primary" data-approve-topup="${esc(primary.id)}">Setujui Top-Up Kuota (CFO)</button>`
                 : `<button type="button" class="btn btn-primary" data-req-topup="${esc(primary.id)}">Ajukan Top-Up Kuota (CFO)</button>`}
             </div>
           </div>
-          <div class="quota-progress-lg"><div class="quota-progress-fill ${pct >= 80 ? 'warn' : ''}" style="width:${pct}%"></div></div>
+          <progress class="siree-progress siree-progress-lg ${pct >= 80 ? 'is-warn' : ''}" value="${pct}" max="100" aria-label="Pemakaian kuota ${pct}%"></progress>
           <div class="quota-meta-row">
             <span>Terpakai: ${fmtKg(primary.used_kg)} / ${fmtKg(primary.quota_kg)}</span>
             <span class="${pct >= 80 ? 'kpi-warn' : ''}">Sisa kuota ${fmtKg(rem)} ${pct >= 80 ? '· Rekomendasi Top-Up' : '· Aman'}</span>
@@ -1511,28 +1557,28 @@ function renderContracts() {
     return;
   }
 
-  const isCfoOrAdmin = ['cfo', 'admin'].includes(APP.user?.role);
+  const isCfoOrAdmin = can('approve_topup');
 
   list.innerHTML = APP.contracts
     .map((c) => {
       const pct = Math.min(100, Math.round((Number(c.used_kg) / Math.max(1, Number(c.quota_kg))) * 100));
       return `
         <div class="contract-card">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+          <div class="card-head-row">
             <div>
-              <span class="mono-text" style="font-size:12px;color:var(--text-secondary);">${esc(c.id)} · ${esc(c.sku)}</span>
-              <h3 style="margin:3px 0;font-size:16px;color:var(--deep-ocean);">${esc(c.product_name)}</h3>
+              <span class="mono-text meta-mono-sm">${esc(c.id)} · ${esc(c.sku)}</span>
+              <h3 class="contract-title">${esc(c.product_name)}</h3>
               <small>${esc(c.mitra_name)} · Berlaku hingga ${esc(c.valid_until)}</small>
             </div>
             <span class="status-badge ${c.topup_requested ? 'badge-warning' : 'badge-success'}">${c.topup_requested ? 'Top-Up Diajukan' : 'Aktif Terkunci'}</span>
           </div>
-          <div class="quota-meta-row" style="margin:10px 0 6px;">
+          <div class="quota-meta-row my-10-6">
             <span>Harga Kunci: <strong class="tabular-num">${fmtRp(c.locked_price_rp)}/kg</strong> (Spot ${fmtRp(c.spot_price_rp)})</span>
             <span>${fmtKg(c.used_kg)} / ${fmtKg(c.quota_kg)} (${pct}%)</span>
           </div>
-          <div class="quota-progress-lg" style="height:7px;"><div class="quota-progress-fill ${pct >= 80 ? 'warn' : ''}" style="width: ${pct}%"></div></div>
-          <div class="hitl-actions" style="margin-top:10px;">
-            ${!c.topup_requested && ['chef_sppg', 'admin'].includes(APP.user?.role) ? `<button type="button" class="btn btn-secondary btn-sm" data-req-topup="${esc(c.id)}">Ajukan Top-Up Kuota</button>` : ''}
+          <progress class="siree-progress siree-progress-md ${pct >= 80 ? 'is-warn' : ''}" value="${pct}" max="100" aria-label="Kuota terpakai ${pct}%"></progress>
+          <div class="hitl-actions mt-10">
+            ${!c.topup_requested && can('request_topup') ? `<button type="button" class="btn btn-secondary btn-sm" data-req-topup="${esc(c.id)}">Ajukan Top-Up Kuota</button>` : ''}
             ${c.topup_requested && isCfoOrAdmin ? `<button type="button" class="btn btn-primary btn-sm" data-approve-topup="${esc(c.id)}">Setujui Top-Up (CFO)</button>` : ''}
           </div>
         </div>`;
@@ -1551,9 +1597,9 @@ function renderColdChain() {
         <div class="alert-banner danger">
           <div>
             <strong>Temperature Breach Terdeteksi (${esc(breaches[0].temperature_c)}°C pada ${esc(breaches[0].unit_name)})</strong>
-            <p style="margin:2px 0 0;font-size:13px;">Melewati ambang baku PRD v2.0: ${breaches[0].mode === 'CHILLED' ? 'Chilled (-2°C s.d. 0°C)' : 'IQF (-18°C s.d. -20°C)'}.</p>
+            <p class="alert-sub">Melewati ambang baku PRD v2.0: ${breaches[0].mode === 'CHILLED' ? 'Chilled (-2°C s.d. 0°C)' : 'IQF (-18°C s.d. -20°C)'}.</p>
           </div>
-          ${['logistics', 'admin'].includes(APP.user?.role) ? `<button type="button" class="btn btn-danger btn-sm" data-trigger-event="COLD_CHAIN_CHECK">Audit Suhu Agen 3</button>` : ''}
+          ${can('run_a3') ? `<button type="button" class="btn btn-danger btn-sm" data-trigger-event="COLD_CHAIN_CHECK">Audit Suhu Agen 3</button>` : ''}
         </div>`
         : '';
   }
@@ -1563,14 +1609,14 @@ function renderColdChain() {
   if (hitlBox) {
     const a3Run = APP.agentRuns.find((r) => r.agent_name === 'cold_chain_morning_route' && String(r.hitl_status).startsWith('MENUNGGU_'))
       || APP.agentRuns.find((r) => r.agent_name === 'cold_chain_morning_route');
-    const canAct = a3Run && String(a3Run.hitl_status).startsWith('MENUNGGU_') && ['logistics', 'admin'].includes(APP.user?.role);
+    const canAct = a3Run && String(a3Run.hitl_status).startsWith('MENUNGGU_') && can('approve_a3');
 
     if (a3Run) {
       hitlBox.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
+        <div class="card-head-row">
           <div>
             <span class="mono-eyebrow">AGEN 3 HITL · SERAH TERIMA WAJIB (${esc(a3Run.id)})</span>
-            <h2 style="margin:4px 0;">Dapur SPPG Banda Aceh 01 · Armada Reefer Aceh 02</h2>
+            <h2 class="card-title-compact">Dapur SPPG Banda Aceh 01 · Armada Reefer Aceh 02</h2>
             <p class="section-desc">Wajib verifikasi fisik reusable ice gel &amp; suhu serah terima sebelum menandai keberangkatan aman.</p>
           </div>
           ${getHitlStatusBadge(a3Run.hitl_status)}
@@ -1582,7 +1628,7 @@ function renderColdChain() {
               <input type="checkbox" id="iceA3-${esc(a3Run.id)}">
               <span><strong>Verifikasi Reusable Ice Gel (Wajib)</strong>: 8 pcs terpasang utuh di styrofoam box.</span>
             </label>
-            <div class="form-row-2" style="gap:8px;">
+            <div class="form-row-2 gap-8">
               <input type="number" id="tempA3-${esc(a3Run.id)}" class="form-input mono-text" value="-1.2" step="0.1" aria-label="Suhu Serah Terima (°C)">
               <select id="modeA3-${esc(a3Run.id)}" class="form-input" aria-label="Zona Muatan">
                 <option value="CHILLED">Chilled (-2..0°C)</option>
@@ -1594,18 +1640,18 @@ function renderColdChain() {
               <button type="button" class="btn btn-danger btn-sm" data-hitl-a3="ESCALATE" data-run-id="${esc(a3Run.id)}">Retur / Dispute</button>
             </div>
           </div>`
-          : `<div style="margin-top:12px;font-size:13px;color:var(--text-secondary);">Status: ${esc(a3Run.hitl_status)}${a3Run.reviewed_by_name ? ` · Diverifikasi oleh ${esc(a3Run.reviewed_by_name)}` : ''}</div>`
+          : `<div class="status-note-sm">Status: ${esc(a3Run.hitl_status)}${a3Run.reviewed_by_name ? ` · Diverifikasi oleh ${esc(a3Run.reviewed_by_name)}` : ''}</div>`
         }
       `;
     } else {
       hitlBox.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+        <div class="card-head-row-center">
           <div>
             <span class="mono-eyebrow">AGEN 3 HITL · SERAH TERIMA WAJIB</span>
-            <h2 style="margin:4px 0;">Menunggu Audit Rute &amp; Suhu Pagi</h2>
+            <h2 class="card-title-compact">Menunggu Audit Rute &amp; Suhu Pagi</h2>
             <p class="section-desc">Jalankan Agen 3 untuk memvalidasi ambang suhu baku Chilled (-2°C..0°C) &amp; IQF (-18°C..-20°C) dan menyusun urutan rute 05.00 WIB.</p>
           </div>
-          ${['logistics', 'admin'].includes(APP.user?.role) ? `<button type="button" class="btn btn-primary" data-trigger-event="COLD_CHAIN_CHECK">Jalankan Agen 3</button>` : `<span class="badge badge-info">Khusus Logistik / Admin</span>`}
+          ${can('run_a3') ? `<button type="button" class="btn btn-primary" data-trigger-event="COLD_CHAIN_CHECK">Jalankan Agen 3</button>` : `<span class="badge badge-info">Khusus Logistik / Admin</span>`}
         </div>
       `;
     }
@@ -1626,7 +1672,7 @@ function renderColdChain() {
           { name: '3. Dapur SPPG Aceh Besar (Darussalam)', slot: '05.55 WIB · Antrean' }
         ];
     routeList.innerHTML = items
-      .map((r) => `<li class="morning-route-row"><span>${esc(r.name)}</span><span class="mono-text" style="font-size:12.5px;color:var(--marine-primary);">${esc(r.slot)}</span></li>`)
+      .map((r) => `<li class="morning-route-row"><span>${esc(r.name)}</span><span class="mono-text route-slot-time">${esc(r.slot)}</span></li>`)
       .join('');
   }
 
@@ -1721,14 +1767,14 @@ function renderBilling() {
   if (box) {
     const a2Pending = APP.agentRuns.find((r) => r.agent_name === 'billing_efaktur_audit' && String(r.hitl_status).startsWith('MENUNGGU_'));
     const escInv = APP.invoices.find((i) => i.payment_status === 'ESKALASI_CFO');
-    const canActCfo = ['cfo', 'admin'].includes(APP.user?.role);
+    const canActCfo = can('approve_a2');
 
     if (a2Pending) {
       const p = a2Pending.payload_json || {};
       box.innerHTML = `
         <div class="billing-escalation-banner">
           <div>
-            <span class="mono-eyebrow" style="color:var(--warning-text);">AGEN 2 HITL · ${p.eskalasi_cfo ? 'ESKALASI_CFO' : 'MENUNGGU_VERIFIKASI_CFO'} (${esc(p.invoice_id || a2Pending.id)})</span>
+            <span class="mono-eyebrow eyebrow-warn">AGEN 2 HITL · ${p.eskalasi_cfo ? 'ESKALASI_CFO' : 'MENUNGGU_VERIFIKASI_CFO'} (${esc(p.invoice_id || a2Pending.id)})</span>
             <h3>${p.eskalasi_cfo ? `Selisih Timbangan Aktual Terdeteksi pada ${esc(p.order_id)}` : `Draf e-Faktur Siap Verifikasi CFO (${esc(p.order_id)})`}</h3>
             <p>Total deterministik ${fmtRp(p.total_tagihan_rp)} (termasuk pajak ${fmtRp(p.pajak_rp)}). Menunggu persetujuan CFO sebelum e-Faktur diterbitkan.</p>
           </div>
@@ -1744,7 +1790,7 @@ function renderBilling() {
       box.innerHTML = `
         <div class="billing-escalation-banner">
           <div>
-            <span class="mono-eyebrow" style="color:var(--warning-text);">AGEN 2 HITL · ESKALASI_CFO (${esc(escInv.invoice_code)})</span>
+            <span class="mono-eyebrow eyebrow-warn">AGEN 2 HITL · ESKALASI_CFO (${esc(escInv.invoice_code)})</span>
             <h3>Tagihan ${esc(escInv.mitra_name)} Membutuhkan Verifikasi CFO</h3>
             <p>Nominal ${fmtRp(escInv.total_rp)} ditahan sementara hingga penyesuaian selisih timbangan / komplain diselesaikan CFO.</p>
           </div>
@@ -1755,12 +1801,12 @@ function renderBilling() {
       `;
     } else {
       box.innerHTML = `
-        <div class="section-card" style="margin-bottom:0;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+        <div class="section-card billing-idle-bar">
           <div>
             <span class="mono-eyebrow">AGEN 2 · BILLING &amp; AUDIT-READY</span>
-            <p class="section-desc" style="margin-top:4px;">Jalankan Agen 2 untuk menyusun draf e-Faktur (PPh Final 0,5% / PKP 11%) dan uji eskalasi selisih timbangan otomatis.</p>
+            <p class="section-desc">Jalankan Agen 2 untuk menyusun draf e-Faktur (PPh Final 0,5% / PKP 11%) dan uji eskalasi selisih timbangan otomatis.</p>
           </div>
-          ${['cfo', 'logistics', 'admin'].includes(APP.user?.role)
+          ${can('run_a2')
             ? `<div class="hitl-actions">
                 <label for="billingTaxRegimeSelect" class="sr-only">Pilih rezim pajak e-Faktur</label>
                 <select id="billingTaxRegimeSelect" class="tax-regime-select">
@@ -1800,7 +1846,7 @@ function renderBilling() {
                 : i.payment_status === 'LUNAS'
                   ? 'badge-success'
                   : 'badge-info';
-              const canPay = !isFrozen && i.payment_status === 'MENUNGGU_PEMBAYARAN' && ['chef_sppg', 'cfo', 'admin'].includes(APP.user?.role);
+              const canPay = !isFrozen && i.payment_status === 'MENUNGGU_PEMBAYARAN' && can('pay_invoice');
               return `
                 <tr>
                   <td class="mono-text">${esc(i.invoice_code)}</td>
@@ -1904,7 +1950,7 @@ function renderHubAndEsg() {
   // Escalation Tickets List (from Agent 4 AI Concierge)
   const escList = document.getElementById('escalationTicketsList');
   if (escList) {
-    const canResolve = ['admin', 'cfo'].includes(APP.user?.role);
+    const canResolve = can('resolve_escalation');
     escList.innerHTML =
       APP.escalationTickets.length === 0
         ? `<div class="state-box">Belum ada tiket eskalasi dari Tanya Siree AI pada sesi ini.</div>`
@@ -2066,12 +2112,12 @@ function openEfakturOnly(invoiceId) {
   document.getElementById('docModalTitle').textContent = `Cetak e-Faktur B2B (${inv.invoice_code})`;
   document.getElementById('docModalSub').textContent = 'PT Siree Maritim Aceh · PPS Kutaraja Lampulo, Banda Aceh';
   document.getElementById('docPaperContent').innerHTML = `
-    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #123B4A;padding-bottom:12px;">
+    <div class="doc-header-band">
       <div>
         <h3>E-FAKTUR PAJAK B2B SIREE</h3>
         <p>PT Siree Maritim Aceh · NPWP: 01.928.410.7-101.000<br>PPS Kutaraja Lampulo, Kec. Kuta Alam, Kota Banda Aceh</p>
       </div>
-      <div style="text-align:right;">
+      <div class="doc-meta-right">
         <strong class="mono-text">${esc(inv.invoice_code)}</strong>
         <div>Status: <strong>${esc(inv.payment_status.replace(/_/g, ' '))}</strong></div>
         <div>Jatuh Tempo: ${esc(inv.due_date)}</div>
@@ -2082,12 +2128,12 @@ function openEfakturOnly(invoiceId) {
       <strong>Ref Pesanan:</strong> <span class="mono-text">${esc(inv.order_code || inv.order_id)}</span><br>
       <strong>Skema Pajak:</strong> ${esc(inv.tax_regime)}
     </div>
-    <div style="padding:14px;background:#F2F6F4;border-radius:8px;display:flex;flex-direction:column;gap:6px;">
-      <div style="display:flex;justify-content:space-between;"><span>Dasar Pengenaan Pajak (Subtotal)</span><strong class="tabular-num">${fmtRp(inv.subtotal_rp)}</strong></div>
-      <div style="display:flex;justify-content:space-between;"><span>Pajak (${esc(inv.tax_regime)})</span><strong class="tabular-num">${fmtRp(inv.tax_rp)}</strong></div>
-      <div style="display:flex;justify-content:space-between;font-size:1.15rem;border-top:1px solid #DCE6E8;padding-top:8px;"><span>TOTAL TAGIHAN</span><strong class="tabular-num">${fmtRp(inv.total_rp)}</strong></div>
+    <div class="doc-summary-box">
+      <div class="doc-summary-row"><span>Dasar Pengenaan Pajak (Subtotal)</span><strong class="tabular-num">${fmtRp(inv.subtotal_rp)}</strong></div>
+      <div class="doc-summary-row"><span>Pajak (${esc(inv.tax_regime)})</span><strong class="tabular-num">${fmtRp(inv.tax_rp)}</strong></div>
+      <div class="doc-summary-total"><span>TOTAL TAGIHAN</span><strong class="tabular-num">${fmtRp(inv.total_rp)}</strong></div>
     </div>
-    <p style="font-size:0.84rem;color:#5C6D73;">Diverifikasi deterministik oleh Siree Central Orchestrator &amp; Gerbang HITL CFO (${esc(inv.verified_by_cfo || 'Menunggu Verifikasi CFO')}).</p>
+    <p class="doc-footnote">Diverifikasi deterministik oleh Siree Central Orchestrator &amp; Gerbang HITL CFO (${esc(inv.verified_by_cfo || 'Menunggu Verifikasi CFO')}).</p>
   `;
   openOverlay('documentModal');
 }
@@ -2165,7 +2211,7 @@ async function sendConciergeMessage(rawText) {
 
     if (loadingBubble) {
       loadingBubble.innerHTML = `
-        <span class="agent-source-badge" style="width:fit-content;">${r.perlu_admin_manusia ? 'ESKALASI ADMIN MANUSIA' : 'AGENT 4 · SIREE AI'}</span>
+        <span class="agent-source-badge badge-fit">${r.perlu_admin_manusia ? 'ESKALASI ADMIN MANUSIA' : 'AGENT 4 · SIREE AI'}</span>
         <p>${esc(r.jawaban_teks)}</p>
         ${escalationHtml}
         ${navHtml ? `<div class="chat-nav-links">${navHtml}</div>` : ''}
@@ -2194,12 +2240,12 @@ async function openAuditPack(invoiceId) {
     document.getElementById('docModalTitle').textContent = `SPPG Audit Pack & e-Faktur (${ap.invoice.invoice_code})`;
     document.getElementById('docModalSub').textContent = `${ap.hub.companyName}, ${ap.hub.hubName}`;
     document.getElementById('docPaperContent').innerHTML = `
-      <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:2px solid #123B4A;padding-bottom:12px;">
+      <div class="doc-header-band">
         <div>
           <h3>${esc(ap.hub.companyName)}</h3>
           <p>${esc(ap.hub.address)}<br>NPWP: ${esc(ap.hub.npwp)}</p>
         </div>
-        <div style="text-align:right;">
+        <div class="doc-meta-right">
           <div class="mono-text"><strong>${esc(ap.invoice.invoice_code)}</strong></div>
           <div>Status: <strong>${esc(ap.invoice.payment_status)}</strong></div>
           <div>Metode: ${esc(ap.invoice.payment_method)}</div>
@@ -2222,14 +2268,14 @@ async function openAuditPack(invoiceId) {
           </tbody>
         </table>
       </div>
-      <div style="text-align:right;">
+      <div class="doc-totals-right mt-12">
         <div>Subtotal: <strong class="tabular-num">${fmtRp(ap.invoice.subtotal_rp)}</strong></div>
         <div>Pajak (${esc(ap.invoice.tax_regime)}): <strong class="tabular-num">${fmtRp(ap.invoice.tax_rp)}</strong></div>
-        <div style="font-size:1.15rem;margin-top:4px;">Total Tagihan: <strong class="tabular-num">${fmtRp(ap.invoice.total_rp)}</strong></div>
+        <div class="doc-total-lg">Total Tagihan: <strong class="tabular-num">${fmtRp(ap.invoice.total_rp)}</strong></div>
       </div>
-      <div>
+      <div class="mt-12">
         <strong>Kelengkapan Audit SPPG / MBG:</strong>
-        <div class="audit-checklist-grid" style="margin-top:8px;">
+        <div class="audit-checklist-grid mt-8">
           <span class="check-chip">[OK] Surat Pesanan (${esc(ap.order?.order_code || '-')})</span>
           <span class="check-chip">[OK] Berat Bersih Aktual (${fmtKg(ap.order?.actual_received_kg || ap.order?.total_net_yield_kg || 0)})</span>
           <span class="check-chip">[OK] Uji Mutu SNI 2729:2021 (${ap.qc_sni_records?.[0]?.sni_organoleptic_score || '8.5'})</span>
@@ -2248,18 +2294,18 @@ function openEsgCertificate() {
   document.getElementById('docModalTitle').textContent = 'Sertifikat Dapur Hijau (Green Kitchen Siree)';
   document.getElementById('docModalSub').textContent = 'Verifikasi Dampak Keberlanjutan PPS Kutaraja Lampulo';
   document.getElementById('docPaperContent').innerHTML = `
-    <div style="border-bottom:2px solid #0F766E;padding-bottom:12px;">
+    <div class="doc-header-band-teal">
       <h3>SERTIFIKAT DAMPAK ZERO WASTE &amp; GREEN KITCHEN</h3>
       <p>Diterbitkan oleh PT Siree Maritim Aceh untuk <strong>${esc(APP.user?.mitra_name || 'Mitra Siree Banda Aceh')}</strong></p>
     </div>
     <p>Berdasarkan transaksi fillet ikan Ready-to-Cook (100% net yield) sebesar <strong>${fmtKg(kg)}</strong>, dapur mitra telah berkontribusi pada:</p>
-    <ul style="padding-left:20px;display:flex;flex-direction:column;gap:6px;">
+    <ul class="doc-impact-list">
       <li><strong>${fmtKg(kg)}</strong> limbah organik kepala, tulang, dan jeroan ikan dialihkan dari TPA menuju peternak maggot BSF Aceh Besar.</li>
       <li><strong>${Math.round(kg * 12.5).toLocaleString('id-ID')} liter</strong> air bersih dihemat dari proses pencucian dapur.</li>
       <li><strong>${(Math.round(kg * 1.42 * 10) / 10).toLocaleString('id-ID')} kg CO2e</strong> reduksi emisi rantai dingin.</li>
       <li><strong>${(Math.round(((kg * 10) / 60) * 10) / 10).toLocaleString('id-ID')} jam kerja</strong> persiapan dapur dihemat.</li>
     </ul>
-    <p style="font-size:0.85rem;color:#5C6D73;">Dihitung oleh Deterministic Guardrails Engine Siree. The Flow of Trust, Connecting the Ocean to Every Kitchen.</p>
+    <p class="doc-footnote">Dihitung oleh Deterministic Guardrails Engine Siree. The Flow of Trust, Connecting the Ocean to Every Kitchen.</p>
   `;
   openOverlay('documentModal');
 }
@@ -2510,10 +2556,13 @@ function initEvents() {
     });
   });
 
-  // Global search (live filtering)
+  // Global search (debounced 180ms + selective active-view render)
+  const onDebouncedSearch = debounce((val) => {
+    APP.searchQuery = val;
+    renderActiveView();
+  }, 180);
   document.getElementById('globalSearchInput').addEventListener('input', (e) => {
-    APP.searchQuery = e.target.value.trim();
-    renderAllViews();
+    onDebouncedSearch(e.target.value.trim());
   });
 
   // Stepper dismiss

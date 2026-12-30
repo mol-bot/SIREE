@@ -2788,12 +2788,233 @@ button:disabled, input:disabled, select:disabled {
 /* ==========================================================================
    DYNAMIC APP TEMPLATES (CONTRACTS, COLD-CHAIN, BILLING, CART, CHAT, HITL)
    ========================================================================== */
+.mt-8 {
+  margin-top: 8px;
+}
+
+.mt-10 {
+  margin-top: 10px;
+}
+
+.mt-12 {
+  margin-top: 12px;
+}
+
 .mt-16 {
   margin-top: 16px;
 }
 
+.my-10-6 {
+  margin: 10px 0 6px;
+}
+
+.gap-8 {
+  gap: 8px;
+}
+
 .badge-fit {
   width: fit-content;
+}
+
+.alert-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+
+.a1-head-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.a1-title {
+  margin: 0;
+  font-size: 21px;
+  color: var(--deep-ocean);
+}
+
+.a1-empty-title {
+  margin: 6px 0 8px;
+  color: var(--deep-ocean);
+}
+
+.meta-mono-sm {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.catalog-list-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.catalog-spot-strike {
+  display: block;
+  text-decoration: line-through;
+  color: var(--text-secondary);
+}
+
+.card-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.card-head-row-center {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.card-title-compact {
+  margin: 4px 0;
+  color: var(--deep-ocean);
+}
+
+.contract-title {
+  margin: 3px 0;
+  font-size: 16px;
+  color: var(--deep-ocean);
+}
+
+.route-slot-time {
+  font-size: 12.5px;
+  color: var(--marine-primary);
+}
+
+.eyebrow-warn {
+  color: var(--warning-text);
+}
+
+.billing-idle-bar {
+  margin-bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.status-note-sm {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Native accessible progress bars (zero inline width styles) */
+.siree-progress {
+  width: 100%;
+  height: 6px;
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--border-default);
+  overflow: hidden;
+  display: block;
+}
+
+.siree-progress-md {
+  height: 7px;
+  background: rgba(18, 59, 74, 0.14);
+}
+
+.siree-progress-lg {
+  height: 10px;
+  background: rgba(18, 59, 74, 0.14);
+}
+
+.siree-progress::-webkit-progress-bar {
+  background: transparent;
+  border-radius: var(--radius-pill);
+}
+
+.siree-progress::-webkit-progress-value {
+  background: var(--ocean-teal);
+  border-radius: var(--radius-pill);
+}
+
+.siree-progress::-moz-progress-bar {
+  background: var(--ocean-teal);
+  border-radius: var(--radius-pill);
+}
+
+.siree-progress.is-warn::-webkit-progress-value {
+  background: var(--quota-warn);
+}
+
+.siree-progress.is-warn::-moz-progress-bar {
+  background: var(--quota-warn);
+}
+
+/* Document Modal & Print Paper Templates */
+.doc-header-band {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  border-bottom: 2px solid var(--deep-ocean);
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+}
+
+.doc-header-band-teal {
+  border-bottom: 2px solid var(--ocean-teal);
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+}
+
+.doc-meta-right,
+.doc-totals-right {
+  text-align: right;
+}
+
+.doc-summary-box {
+  padding: 14px;
+  background: var(--salt-mist);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.doc-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.doc-summary-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 17px;
+  border-top: 1px solid var(--border-default);
+  padding-top: 8px;
+}
+
+.doc-total-lg {
+  font-size: 17px;
+  margin-top: 4px;
+}
+
+.doc-impact-list {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.doc-footnote {
+  font-size: 13px;
+  color: var(--text-secondary);
 }
 
 .dot-danger {

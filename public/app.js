@@ -67,6 +67,7 @@ const APP = {
   photoModeByProduct: {},
   cart: {},
   overview: null,
+  mitraList: [],
   products: [],
   contracts: [],
   orders: [],
@@ -187,6 +188,7 @@ async function performRegister(e) {
     email: document.getElementById('regEmail').value.trim(),
     district: document.getElementById('regDistrict').value.trim(),
     address: document.getElementById('regAddress').value.trim(),
+    npwp: document.getElementById('regNpwp')?.value.trim() || '',
     password: document.getElementById('regPassword').value
   };
   try {
@@ -369,9 +371,12 @@ function renderHomeShowcase() {
 // --- DATA FETCHING ---
 async function refreshAllData() {
   if (!APP.token) return;
+  const retryBanner = document.getElementById('globalRetryBanner');
+  const retryText = document.getElementById('globalRetryText');
   try {
-    const [ov, prod, contr, ord, inv, cc, inb, wst, runs, escTickets, pubCfg] = await Promise.all([
+    const [ov, mitraRes, prod, contr, ord, inv, cc, inb, wst, runs, escTickets, pubCfg] = await Promise.all([
       apiFetch('/api/overview'),
+      apiFetch('/api/mitra').catch(() => ({ mitra: [] })),
       apiFetch('/api/products'),
       apiFetch('/api/contracts'),
       apiFetch('/api/orders'),
@@ -385,6 +390,7 @@ async function refreshAllData() {
     ]);
 
     APP.overview = ov;
+    APP.mitraList = mitraRes.mitra || [];
     APP.products = prod.products || [];
     APP.contracts = contr.contracts || [];
     APP.orders = ord.orders || [];
@@ -396,6 +402,8 @@ async function refreshAllData() {
     APP.escalationTickets = escTickets.tickets || [];
     APP.publicConfig = pubCfg;
 
+    if (retryBanner) retryBanner.hidden = true;
+
     const totalStock = APP.products.reduce((s, p) => s + Number(p.cold_storage_stock_kg || 0), 0);
     const stockEl = document.getElementById('hubStockHeaderText');
     if (stockEl) stockEl.textContent = `Lampulo: ${fmtKg(totalStock)}`;
@@ -404,6 +412,8 @@ async function refreshAllData() {
     populateContractProductOptions();
     renderAllViews();
   } catch (err) {
+    if (retryText) retryText.textContent = `Gagal memuat data dari server Siree (${err.message}).`;
+    if (retryBanner) retryBanner.hidden = false;
     showToast(`Gagal memuat data: ${err.message}`, true);
   }
 }
@@ -1060,15 +1070,20 @@ function renderOverview() {
       ? a1Latest.payload_json.rekomendasi_item.reduce((sum, it) => sum + Number(it.qty_kg_net_yield || 0), 0)
       : Math.round(avgKg * 1.12);
 
-    const chartLabels = orderLabels.length >= 2 ? [...orderLabels, 'Proy. A1'] : ['H-5', 'H-4', 'H-3', 'H-2', 'H-1', 'Proy. A1'];
-    const actualSeries = orderValues.length >= 2 ? [...orderValues, Math.round(avgKg)] : [42, 48, 45, 52, Math.round(avgKg), Math.round(avgKg)];
+    const isSimulatedBaseline = orderValues.length < 2;
+    const chartLabels = !isSimulatedBaseline ? [...orderLabels, 'Proy. A1'] : ['H-5', 'H-4', 'H-3', 'H-2', 'H-1', 'Proy. A1'];
+    const actualSeries = !isSimulatedBaseline ? [...orderValues, Math.round(avgKg)] : [42, 48, 45, 52, Math.round(avgKg), Math.round(avgKg)];
     const projSeries = actualSeries.map((v, idx) =>
       idx === actualSeries.length - 1 ? a1ProjectedKg : Math.round(v * 0.96 + avgKg * 0.08)
     );
 
     window.SireeMotion.renderAnimatedCurveChart(chartSlot, {
-      eyebrow: 'AGEN 1 · DATA RIIL PESANAN & PROYEKSI RESTOCK',
-      title: 'Volume Pesanan Fillet (Net Yield) & Proyeksi Kebutuhan Agen 1',
+      eyebrow: isSimulatedBaseline
+        ? 'AGEN 1 · BASELINE SIMULASI & PROYEKSI RESTOCK'
+        : 'AGEN 1 · DATA RIIL PESANAN & PROYEKSI RESTOCK',
+      title: isSimulatedBaseline
+        ? 'Volume Pesanan Fillet (Net Yield) & Proyeksi Kebutuhan Agen 1 (Baseline Simulasi)'
+        : 'Volume Pesanan Fillet (Net Yield) & Proyeksi Kebutuhan Agen 1',
       labels: chartLabels,
       formatY: (v) => `${Math.round(v)} kg`,
       formatTooltip: (v, series) => `${series}: ${Math.round(v)} kg`,
@@ -1121,6 +1136,13 @@ function renderOverview() {
     if (filteredOrders.length === 0) {
       tbody.innerHTML = `<tr><td colspan="6" class="table-empty">Tidak ada pesanan yang cocok dengan pencarian Anda.</td></tr>`;
     } else {
+      const ORDER_NEXT_STATUS = {
+        CONFIRMED: { status: 'PROCESSING', label: 'Proses Fillet' },
+        PROCESSING: { status: 'PACKED_QC', label: 'Tandai QC Siap' },
+        PACKED_QC: { status: 'IN_TRANSIT', label: 'Berangkatkan' }
+      };
+      const isOpsStaff = ['logistics', 'admin'].includes(APP.user?.role);
+      const canComplainRole = ['chef_sppg', 'admin'].includes(APP.user?.role);
       tbody.innerHTML = filteredOrders
         .slice(0, 8)
         .map((o) => {
@@ -1133,6 +1155,9 @@ function renderOverview() {
           const canConfirmPod =
             ['CONFIRMED', 'IN_TRANSIT', 'READY_FOR_PICKUP'].includes(o.status) &&
             ['chef_sppg', 'logistics', 'admin'].includes(APP.user?.role);
+          const nextStep = isOpsStaff ? ORDER_NEXT_STATUS[o.status] : null;
+          const canComplain =
+            canComplainRole && ['IN_TRANSIT', 'READY_FOR_PICKUP', 'DITERIMA_DAPUR'].includes(o.status);
           return `
             <tr>
               <td class="mono-text">${esc(o.order_code)}</td>
@@ -1141,11 +1166,12 @@ function renderOverview() {
               <td class="num-col">${fmtRp(o.total_price_rp)}</td>
               <td><span class="status-badge ${badgeClass}">${esc(o.status)}</span></td>
               <td>
-                ${
-                  canConfirmPod
-                    ? `<button type="button" class="btn btn-secondary btn-sm" data-confirm-pod="${esc(o.id)}" data-qty="${esc(o.total_net_yield_kg)}">Terima POD</button>`
-                    : `<span class="mono-text">${esc(o.batch_code || '-')}</span>`
-                }
+                <div class="hitl-actions">
+                  ${nextStep ? `<button type="button" class="btn btn-tertiary btn-sm" data-advance-order="${esc(o.id)}" data-next-status="${esc(nextStep.status)}">${esc(nextStep.label)}</button>` : ''}
+                  ${canConfirmPod ? `<button type="button" class="btn btn-secondary btn-sm" data-confirm-pod="${esc(o.id)}" data-qty="${esc(o.total_net_yield_kg)}">Terima POD</button>` : ''}
+                  ${canComplain ? `<button type="button" class="btn btn-tertiary btn-sm" data-open-complaint="${esc(o.id)}">Komplain</button>` : ''}
+                  ${!nextStep && !canConfirmPod && !canComplain ? `<span class="mono-text">${esc(o.batch_code || '-')}</span>` : ''}
+                </div>
               </td>
             </tr>`;
         })
@@ -1278,6 +1304,10 @@ function renderCatalog() {
             ${
               canOrder
                 ? `
+                <div class="catalog-qty-row">
+                  <label for="qty-${esc(p.id)}">Jumlah pesan (kg)</label>
+                  <input type="number" id="qty-${esc(p.id)}" class="catalog-qty-input tabular-num" value="10" min="5" step="5">
+                </div>
                 <div class="catalog-card-actions">
                   <button type="button" class="btn btn-soft-reorder btn-sm" data-smart-reorder="${esc(p.id)}">Smart Reorder (25 kg)</button>
                   <button type="button" class="btn btn-primary btn-sm" data-add-cart="${esc(p.id)}">+ Keranjang</button>
@@ -1347,6 +1377,42 @@ function updateContractPreview() {
 }
 
 function renderContracts() {
+  const creditSlot = document.getElementById('mitraCreditSummarySlot');
+  if (creditSlot) {
+    const activeMitra =
+      APP.mitraList.find((m) => m.id === APP.user?.mitra_id) ||
+      APP.mitraList[0] ||
+      null;
+    if (activeMitra) {
+      const topLabel = activeMitra.credit_verified && Number(activeMitra.top_days) > 0
+        ? `TOP ${activeMitra.top_days} Hari (Terverifikasi CFO)`
+        : 'Bayar Langsung (Belum Verifikasi TOP)';
+      creditSlot.innerHTML = `
+        <div class="credit-summary-strip">
+          <div class="credit-summary-item">
+            <span>Profil Mitra &amp; NPWP</span>
+            <strong>${esc(activeMitra.name)}</strong>
+            <span class="mono-text">NPWP: ${esc(activeMitra.npwp || 'Belum diisi')}</span>
+          </div>
+          <div class="credit-summary-item">
+            <span>Status Kredit &amp; Termin</span>
+            <strong>${esc(topLabel)}</strong>
+          </div>
+          <div class="credit-summary-item">
+            <span>Plafon Kredit Mitra</span>
+            <strong class="tabular-num">${fmtRp(activeMitra.credit_limit_rp || 0)}</strong>
+          </div>
+          <div class="credit-summary-item">
+            <span>Pemakaian Kredit Aktif</span>
+            <strong class="tabular-num">${fmtRp(activeMitra.credit_used_rp || 0)}</strong>
+          </div>
+        </div>
+      `;
+    } else {
+      creditSlot.innerHTML = '';
+    }
+  }
+
   const highlightSlot = document.getElementById('activeContractHighlightSlot');
   if (highlightSlot) {
     const primary = APP.contracts[0];
@@ -1532,6 +1598,7 @@ function renderColdChain() {
     const iqfLogs = APP.coldChainLogs.filter((l) => l.mode === 'FROZEN_IQF').slice(0, 7).reverse();
     const chlLogs = APP.coldChainLogs.filter((l) => l.mode === 'CHILLED').slice(0, 7).reverse();
 
+    const isColdBaselineSim = iqfLogs.length < 2 || chlLogs.length < 2;
     const iqfBase = iqfLogs.length >= 2 ? iqfLogs.map((l) => Number(l.temperature_c)) : [-19.2, -18.8, -18.6, -19.0, -18.7, -19.1, iqfLogs[0] ? Number(iqfLogs[0].temperature_c) : -18.9];
     const chlBase = chlLogs.length >= 2 ? chlLogs.map((l) => Number(l.temperature_c)) : [-1.4, -1.2, -0.9, -1.1, -0.8, -1.3, chlLogs[0] ? Number(chlLogs[0].temperature_c) : -1.2];
     const pointCount = Math.max(iqfBase.length, chlBase.length, 4);
@@ -1553,8 +1620,12 @@ function renderColdChain() {
     });
 
     window.SireeMotion.renderAnimatedCurveChart(ccChart, {
-      eyebrow: `TELEMETRI SENSOR · ${APP.coldChainLogs.length} LOG DATABASE AKTIF`,
-      title: 'Kurva Suhu Cold-Storage IQF & Chilled Cooler PPS Lampulo',
+      eyebrow: isColdBaselineSim
+        ? `TELEMETRI SENSOR · ${APP.coldChainLogs.length} LOG DB (BASELINE SIMULASI)`
+        : `TELEMETRI SENSOR · ${APP.coldChainLogs.length} LOG DATABASE AKTIF`,
+      title: isColdBaselineSim
+        ? 'Kurva Suhu Cold-Storage IQF & Chilled Cooler PPS Lampulo (Baseline Simulasi)'
+        : 'Kurva Suhu Cold-Storage IQF & Chilled Cooler PPS Lampulo',
       labels,
       min: chartMin,
       max: chartMax,
@@ -1653,6 +1724,11 @@ function renderBilling() {
           </div>
           ${['cfo', 'logistics', 'admin'].includes(APP.user?.role)
             ? `<div class="hitl-actions">
+                <label for="billingTaxRegimeSelect" class="sr-only">Pilih rezim pajak e-Faktur</label>
+                <select id="billingTaxRegimeSelect" class="tax-regime-select">
+                  <option value="PPH_FINAL_05">PPh Final 0,5% (UMKM)</option>
+                  <option value="PPH_BADAN_PKP">PPN PKP 11%</option>
+                </select>
                 <button type="button" class="btn btn-primary btn-sm" id="runAgent2NormalBtnDyn">Jalankan Agen 2 (POD Normal)</button>
                 <button type="button" class="btn btn-secondary btn-sm" id="runAgent2DiscrepancyBtnDyn">Uji Selisih Timbangan</button>
               </div>`
@@ -1679,13 +1755,14 @@ function renderBilling() {
         ? `<tr><td colspan="7" class="table-empty">Tidak ada faktur untuk filter yang dipilih.</td></tr>`
         : list
             .map((i) => {
-              const stClass =
-                i.payment_status === 'LUNAS'
+              const linkedOrder = APP.orders.find((o) => o.id === i.order_id || o.order_code === i.order_code);
+              const isFrozen = linkedOrder?.status === 'DISPUTED' || i.payment_status === 'ESKALASI_CFO';
+              const stClass = isFrozen
+                ? 'badge-warning'
+                : i.payment_status === 'LUNAS'
                   ? 'badge-success'
-                  : i.payment_status === 'ESKALASI_CFO'
-                    ? 'badge-warning'
-                    : 'badge-info';
-              const canPay = i.payment_status === 'MENUNGGU_PEMBAYARAN' && ['chef_sppg', 'cfo', 'admin'].includes(APP.user?.role);
+                  : 'badge-info';
+              const canPay = !isFrozen && i.payment_status === 'MENUNGGU_PEMBAYARAN' && ['chef_sppg', 'cfo', 'admin'].includes(APP.user?.role);
               return `
                 <tr>
                   <td class="mono-text">${esc(i.invoice_code)}</td>
@@ -1693,10 +1770,11 @@ function renderBilling() {
                   <td class="num-col">${fmtRp(i.subtotal_rp)}</td>
                   <td class="num-col">${fmtRp(i.tax_rp)}</td>
                   <td class="num-col"><strong>${fmtRp(i.total_rp)}</strong></td>
-                  <td><span class="status-badge ${stClass}">${esc(i.payment_status.replace(/_/g, ' '))}</span></td>
+                  <td><span class="status-badge ${stClass}">${esc(isFrozen && linkedOrder?.status === 'DISPUTED' ? 'DITAHAN (DISPUTED)' : i.payment_status.replace(/_/g, ' '))}</span></td>
                   <td>
                     <div class="hitl-actions">
                       ${canPay ? `<button type="button" class="btn btn-primary btn-sm" data-open-pay="${esc(i.id)}">Bayar Tagihan</button>` : ''}
+                      ${isFrozen ? `<button type="button" class="btn btn-secondary btn-sm" disabled title="Pembayaran dibekukan hingga resolusi CFO">Dibekukan (CFO)</button>` : ''}
                       <button type="button" class="btn btn-secondary btn-sm" data-open-efaktur="${esc(i.id)}">Cetak e-Faktur</button>
                       <button type="button" class="btn btn-tertiary btn-sm" data-open-audit="${esc(i.id)}">Audit Pack</button>
                     </div>
@@ -1859,7 +1937,11 @@ function renderCart() {
         <div class="cart-item-card">
           <div>
             <strong>${esc(p.name)}</strong>
-            <div class="mono-text">${fmtKg(qty)} x ${fmtRp(p.price_lock_rp)}</div>
+            <div class="mono-text">${fmtKg(qty)} x ${fmtRp(p.price_lock_rp)} = ${fmtRp(sub)}</div>
+            <div class="cart-qty-stepper">
+              <button type="button" class="cart-qty-btn" data-cart-delta="-5" data-cart-id="${esc(prodId)}" aria-label="Kurangi 5 kg ${esc(p.name)}">-5</button>
+              <button type="button" class="cart-qty-btn" data-cart-delta="5" data-cart-id="${esc(prodId)}" aria-label="Tambah 5 kg ${esc(p.name)}">+5</button>
+            </div>
           </div>
           <button type="button" class="btn btn-tertiary btn-sm" data-remove-cart="${esc(prodId)}">Hapus</button>
         </div>`;
@@ -1879,6 +1961,11 @@ async function submitCartOrder() {
     return;
   }
 
+  const submitBtn = document.getElementById('submitOrderBtn');
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Mengirim Pesanan...';
+  }
   try {
     const res = await apiFetch('/api/orders', {
       method: 'POST',
@@ -1895,6 +1982,11 @@ async function submitCartOrder() {
     switchView('overview');
   } catch (err) {
     showToast(err.message, true);
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Kirim Pesanan Terverifikasi';
+    }
   }
 }
 
@@ -1930,7 +2022,7 @@ function openEfakturOnly(invoiceId) {
   openOverlay('documentModal');
 }
 
-function openComplaintModal() {
+function openComplaintModal(preselectOrderId = null) {
   const sel = document.getElementById('complaintOrderSelect');
   if (!sel) return;
   if (APP.orders.length === 0) {
@@ -1940,6 +2032,7 @@ function openComplaintModal() {
   sel.innerHTML = APP.orders
     .map((o) => `<option value="${esc(o.id)}">${esc(o.order_code)} · ${esc(o.mitra_name)} (${fmtKg(o.total_net_yield_kg)})</option>`)
     .join('');
+  if (preselectOrderId) sel.value = preselectOrderId;
   openOverlay('complaintModal');
 }
 
@@ -2441,6 +2534,8 @@ function initEvents() {
   document.getElementById('cancelComplaintBtn')?.addEventListener('click', () => closeOverlay('complaintModal'));
   document.getElementById('complaintForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
     const orderId = document.getElementById('complaintOrderSelect').value;
     const cat = document.getElementById('complaintCategorySelect').value;
     const notes = document.getElementById('complaintNotesInput').value.trim();
@@ -2455,6 +2550,8 @@ function initEvents() {
       await refreshAllData();
     } catch (err) {
       showToast(err.message, true);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
   });
 
@@ -2463,6 +2560,8 @@ function initEvents() {
   document.getElementById('contractQuotaInput').addEventListener('input', updateContractPreview);
   document.getElementById('contractForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
     try {
       const res = await apiFetch('/api/contracts', {
         method: 'POST',
@@ -2476,12 +2575,16 @@ function initEvents() {
       await refreshAllData();
     } catch (err) {
       showToast(err.message, true);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
   });
 
   // Cold Chain Log Form
   document.getElementById('coldChainLogForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
     try {
       const res = await apiFetch('/api/cold-chain/logs', {
         method: 'POST',
@@ -2502,6 +2605,8 @@ function initEvents() {
       await refreshAllData();
     } catch (err) {
       showToast(err.message, true);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
   });
 
@@ -2513,6 +2618,8 @@ function initEvents() {
   // Inbound QC SNI Form
   document.getElementById('inboundQcForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const submitBtn = document.getElementById('inboundQcSubmitBtn');
+    if (submitBtn) submitBtn.disabled = true;
     try {
       const res = await apiFetch('/api/hub/inbound', {
         method: 'POST',
@@ -2537,6 +2644,8 @@ function initEvents() {
         resBox.textContent = `HTTP 422 UNPROCESSABLE · ${err.message}`;
       }
       showToast(err.message, true);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
   });
 
@@ -2584,6 +2693,12 @@ function initEvents() {
   document.getElementById('cancelColdLogFormBtn')?.addEventListener('click', () => {
     const f = document.getElementById('coldChainLogForm');
     if (f) f.hidden = true;
+  });
+
+  // Global Error Retry button (R-27)
+  document.getElementById('retryLoadDataBtn')?.addEventListener('click', () => {
+    showToast('Mencoba memuat ulang data dari server Siree...');
+    refreshAllData();
   });
 
   // Overview Open Chat button
@@ -2681,16 +2796,18 @@ function initEvents() {
       return;
     }
     if (e.target.closest('#runAgent2NormalBtnDyn')) {
-      triggerAgent('ORDER_DELIVERED', { tax_regime: 'PPH_FINAL_05' });
+      const taxRegime = document.getElementById('billingTaxRegimeSelect')?.value || 'PPH_FINAL_05';
+      triggerAgent('ORDER_DELIVERED', { tax_regime: taxRegime });
       return;
     }
     if (e.target.closest('#runAgent2DiscrepancyBtnDyn')) {
+      const taxRegime = document.getElementById('billingTaxRegimeSelect')?.value || 'PPH_FINAL_05';
       const targetOrder = APP.orders[0];
       const lessKg = targetOrder ? Math.max(1, Number(targetOrder.total_net_yield_kg) - 1.5) : 28.5;
       triggerAgent('ORDER_DELIVERED', {
         order_id: targetOrder?.id,
         actual_received_kg: lessKg,
-        tax_regime: 'PPH_FINAL_05'
+        tax_regime: taxRegime
       });
       return;
     }
@@ -2792,10 +2909,50 @@ function initEvents() {
       return;
     }
 
+    const cartDeltaBtn = e.target.closest('[data-cart-delta]');
+    if (cartDeltaBtn) {
+      const id = cartDeltaBtn.dataset.cartId;
+      const delta = Number(cartDeltaBtn.dataset.cartDelta) || 0;
+      const next = (Number(APP.cart[id]) || 0) + delta;
+      if (next <= 0) {
+        delete APP.cart[id];
+      } else {
+        APP.cart[id] = next;
+      }
+      renderCart();
+      return;
+    }
+
     const remCart = e.target.closest('[data-remove-cart]');
     if (remCart) {
       delete APP.cart[remCart.dataset.removeCart];
       renderCart();
+      return;
+    }
+
+    const openCompBtn = e.target.closest('[data-open-complaint]');
+    if (openCompBtn) {
+      openComplaintModal(openCompBtn.dataset.openComplaint);
+      return;
+    }
+
+    const advOrderBtn = e.target.closest('[data-advance-order]');
+    if (advOrderBtn) {
+      const orderId = advOrderBtn.dataset.advanceOrder;
+      const nextStatus = advOrderBtn.dataset.nextStatus;
+      advOrderBtn.disabled = true;
+      try {
+        await apiFetch(`/api/orders/${encodeURIComponent(orderId)}/status`, {
+          method: 'PUT',
+          body: JSON.stringify({ status: nextStatus })
+        });
+        showToast(`Status pesanan diperbarui ke ${nextStatus}.`);
+        await refreshAllData();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        advOrderBtn.disabled = false;
+      }
       return;
     }
 

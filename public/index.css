@@ -399,6 +399,10 @@ button:disabled, input:disabled, select:disabled {
 .utility-role-btn {
   font-weight: 600;
   color: var(--deep-ocean);
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
 }
 
 .utility-role-btn:hover,
@@ -3245,6 +3249,20 @@ button:disabled, input:disabled, select:disabled {
   .utility-pickup-btn,
   .utility-location-btn {
     display: none;
+  }
+
+  .utility-bar-inner {
+    flex-wrap: nowrap;
+  }
+
+  .utility-left {
+    min-width: 0;
+    flex: 1;
+    gap: 8px;
+  }
+
+  .utility-role-btn {
+    max-width: 100%;
   }
 
   .main-header-inner {

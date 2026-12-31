@@ -141,7 +141,7 @@ router.post('/auth/register', authRateLimiter, async (req, res, next) => {
       district: parsed.data.district,
       pic_name: parsed.data.picName,
       whatsapp: parsed.data.whatsapp,
-      npwp: null,
+      npwp: parsed.data.npwp ? parsed.data.npwp.trim() : null,
       credit_verified: false,
       top_days: 0,
       credit_limit_rp: 30000000,
@@ -178,7 +178,14 @@ router.post('/auth/register', authRateLimiter, async (req, res, next) => {
         role: newUser.role,
         mitra_id: newUser.mitra_id,
         mitra_name: newUser.mitra_name,
-        phone: newUser.phone
+        phone: newUser.phone,
+        npwp: newMitra.npwp
+      },
+      mitra: {
+        id: newMitra.id,
+        name: newMitra.name,
+        type: newMitra.type,
+        npwp: newMitra.npwp
       }
     });
   } catch (err) {
@@ -236,13 +243,13 @@ router.get('/overview', async (req, res, next) => {
     );
     const anomaliesCount = coldChainLogs.filter((l) => l.is_anomaly).length;
     const pendingHitlCount = agentRuns.filter((r) => String(r.hitl_status).startsWith('MENUNGGU_')).length;
-    const esg = calculateEsgImpact(totalVolumeKg + 420);
+    const esg = calculateEsgImpact(totalVolumeKg);
 
     return res.json({
       success: true,
       hub: repo.getHubInfo(),
       kpis: {
-        total_volume_fillet_kg: totalVolumeKg + 420,
+        total_volume_fillet_kg: totalVolumeKg,
         cold_storage_stock_kg: totalColdStorageKg,
         active_contracts_count: contracts.filter((c) => c.status === 'ACTIVE' || c.status === 'TOPUP_REQUESTED').length,
         total_savings_rp: totalSavingsRp,
@@ -602,6 +609,26 @@ router.post('/invoices/:id/pay', requireRoles('chef_sppg', 'cfo', 'admin'), asyn
       return res.status(403).json({ success: false, error: 'Akses pembayaran faktur mitra lain ditolak.' });
     }
 
+    const linkedOrder = invoice.order_id ? await repo.getOrderById(invoice.order_id) : null;
+    if (invoice.payment_status === 'LUNAS') {
+      return res.status(409).json({
+        success: false,
+        error: `Faktur ${invoice.invoice_code} sudah berstatus LUNAS dan tidak dapat dibayar ulang.`
+      });
+    }
+    if (invoice.payment_status === 'ESKALASI_CFO') {
+      return res.status(409).json({
+        success: false,
+        error: `Pembayaran faktur ${invoice.invoice_code} dibekukan karena sedang menunggu resolusi eskalasi CFO.`
+      });
+    }
+    if (linkedOrder && linkedOrder.status === 'DISPUTED') {
+      return res.status(409).json({
+        success: false,
+        error: `Pembayaran faktur ${invoice.invoice_code} ditahan karena pesanan terkait (${linkedOrder.order_code}) sedang berstatus DISPUTED.`
+      });
+    }
+
     const updated = await repo.upsertInvoice({
       ...invoice,
       payment_status: 'LUNAS',
@@ -810,7 +837,11 @@ router.get('/esg', async (req, res, next) => {
       return res.status(scope.errorStatus).json({ success: false, error: scope.error });
     }
     const orders = await repo.listOrders({ mitraId: scope.mitraId });
-    const volumeKg = Number(req.query.volume_kg) || orders.reduce((s, o) => s + Number(o.total_net_yield_kg || 0), 0) + 420;
+    const parsedQueryVolume =
+      req.query.volume_kg !== undefined && req.query.volume_kg !== '' ? Number(req.query.volume_kg) : NaN;
+    const volumeKg = Number.isFinite(parsedQueryVolume) && parsedQueryVolume >= 0
+      ? parsedQueryVolume
+      : orders.reduce((s, o) => s + Number(o.total_net_yield_kg || 0), 0);
     const impact = calculateEsgImpact(volumeKg);
     const wasteLogs = await repo.listWasteLogs();
     res.json({

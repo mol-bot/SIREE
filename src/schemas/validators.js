@@ -15,6 +15,7 @@ const registerSchema = z.object({
   picName: z.string().trim().min(2, 'Nama PIC wajib diisi'),
   email: z.string().trim().email('Format email tidak valid'),
   whatsapp: z.string().trim().min(8, 'Nomor WhatsApp tidak valid'),
+  npwp: z.string().trim().max(32, 'Format NPWP maksimal 32 karakter').optional().nullable(),
   address: z.string().trim().min(8, 'Alamat dapur/loading dock minimal 8 karakter'),
   district: z.string().trim().default('Banda Aceh'),
   password: z.string().min(8, 'Kata sandi minimal 8 karakter')

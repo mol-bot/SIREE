@@ -63,6 +63,11 @@ const APP = {
   searchQuery: '',
   catalogFilter: 'all',
   catalogViewMode: 'grid',
+  sortState: {
+    catalog: { key: '', dir: 'none' },
+    orders: { key: '', dir: 'none' },
+    invoices: { key: '', dir: 'none' }
+  },
   invoiceFilter: 'all',
   photoModeByProduct: {},
   cart: (() => {
@@ -552,6 +557,7 @@ async function refreshAllData() {
     syncPublicConfigChrome();
     syncHomeDynamicPrices();
     populateContractProductOptions();
+    document.querySelectorAll('[aria-busy="true"]').forEach((el) => el.setAttribute('aria-busy', 'false'));
     renderActiveView();
   } catch (err) {
     if (retryText) retryText.textContent = `Gagal memuat data dari server Siree (${err.message}).`;
@@ -1275,13 +1281,17 @@ function renderOverview() {
 
   // Recent Orders Table
   const q = APP.searchQuery.toLowerCase();
-  const filteredOrders = APP.orders.filter(
-    (o) =>
-      !q ||
-      String(o.order_code).toLowerCase().includes(q) ||
-      String(o.mitra_name).toLowerCase().includes(q) ||
-      String(o.status).toLowerCase().includes(q)
+  const filteredOrders = sortRecords(
+    APP.orders.filter(
+      (o) =>
+        !q ||
+        String(o.order_code).toLowerCase().includes(q) ||
+        String(o.mitra_name).toLowerCase().includes(q) ||
+        String(o.status).toLowerCase().includes(q)
+    ),
+    APP.sortState.orders
   );
+  syncSortHeaders('orders');
   const tbody = document.getElementById('overviewOrdersTbody');
   if (tbody) {
     if (filteredOrders.length === 0) {
@@ -1353,6 +1363,10 @@ function renderCatalog() {
   const canOrder = can('order');
 
   if (APP.catalogViewMode === 'list') {
+    const sortedList = sortRecords(list, APP.sortState.catalog);
+    const catSort = APP.sortState.catalog;
+    const ariaSortFor = (k) => (catSort.key === k ? catSort.dir : 'none');
+    const indFor = (k) => (catSort.key === k ? (catSort.dir === 'ascending' ? '▲' : '▼') : '↕');
     container.className = '';
     container.innerHTML = `
       <div class="table-wrap">
@@ -1361,14 +1375,14 @@ function renderCatalog() {
             <tr>
               <th>SKU &amp; Komoditas</th>
               <th>Zona</th>
-              <th class="num-col">SNI</th>
-              <th class="num-col">Stok Batch</th>
-              <th class="num-col">Harga Lock vs Spot</th>
+              <th class="num-col" aria-sort="${ariaSortFor('sni_score')}"><button type="button" class="table-sort-btn" data-sort-table="catalog" data-sort-key="sni_score">SNI <span class="sort-ind" aria-hidden="true">${indFor('sni_score')}</span></button></th>
+              <th class="num-col" aria-sort="${ariaSortFor('cold_storage_stock_kg')}"><button type="button" class="table-sort-btn" data-sort-table="catalog" data-sort-key="cold_storage_stock_kg">Stok Batch <span class="sort-ind" aria-hidden="true">${indFor('cold_storage_stock_kg')}</span></button></th>
+              <th class="num-col" aria-sort="${ariaSortFor('price_lock_rp')}"><button type="button" class="table-sort-btn" data-sort-table="catalog" data-sort-key="price_lock_rp">Harga Lock vs Spot <span class="sort-ind" aria-hidden="true">${indFor('price_lock_rp')}</span></button></th>
               <th>Aksi Cepat</th>
             </tr>
           </thead>
           <tbody>
-            ${list
+            ${sortedList
               .map((p) => {
                 const mode = APP.photoModeByProduct[p.id] || 'fillet';
                 const imgSrc = mode === 'whole' ? p.img_whole : p.img_fillet;
@@ -1890,14 +1904,18 @@ function renderBilling() {
   }
 
   const q = APP.searchQuery.toLowerCase();
-  const list = APP.invoices.filter((i) => {
-    const matchStatus = APP.invoiceFilter === 'all' || i.payment_status === APP.invoiceFilter;
-    const matchQ =
-      !q ||
-      String(i.invoice_code).toLowerCase().includes(q) ||
-      String(i.mitra_name).toLowerCase().includes(q);
-    return matchStatus && matchQ;
-  });
+  const list = sortRecords(
+    APP.invoices.filter((i) => {
+      const matchStatus = APP.invoiceFilter === 'all' || i.payment_status === APP.invoiceFilter;
+      const matchQ =
+        !q ||
+        String(i.invoice_code).toLowerCase().includes(q) ||
+        String(i.mitra_name).toLowerCase().includes(q);
+      return matchStatus && matchQ;
+    }),
+    APP.sortState.invoices
+  );
+  syncSortHeaders('invoices');
 
   const tbody = document.getElementById('invoicesTableBody');
   if (tbody) {
@@ -2439,6 +2457,33 @@ function closeMobileSidebar() {
   }
   if (backdrop) backdrop.classList.remove('active');
   document.getElementById('mobileMenuBtn')?.setAttribute('aria-expanded', 'false');
+}
+
+function sortRecords(items, sortCfg) {
+  if (!sortCfg || !sortCfg.key || sortCfg.dir === 'none') return items;
+  const dir = sortCfg.dir === 'ascending' ? 1 : -1;
+  return [...items].sort((a, b) => {
+    const va = a[sortCfg.key];
+    const vb = b[sortCfg.key];
+    const na = Number(va);
+    const nb = Number(vb);
+    if (!Number.isNaN(na) && !Number.isNaN(nb) && va !== '' && vb !== '') {
+      return (na - nb) * dir;
+    }
+    return String(va || '').localeCompare(String(vb || ''), 'id') * dir;
+  });
+}
+
+function syncSortHeaders(tableName) {
+  const cfg = APP.sortState[tableName];
+  if (!cfg) return;
+  document.querySelectorAll(`[data-sort-table="${tableName}"]`).forEach((btn) => {
+    const th = btn.closest('th');
+    const isMatch = btn.dataset.sortKey === cfg.key && cfg.dir !== 'none';
+    if (th) th.setAttribute('aria-sort', isMatch ? cfg.dir : 'none');
+    const ind = btn.querySelector('.sort-ind');
+    if (ind) ind.textContent = isMatch ? (cfg.dir === 'ascending' ? '▲' : '▼') : '↕';
+  });
 }
 
 // --- EVENT WIRING ---
@@ -3102,6 +3147,25 @@ function initEvents() {
       renderCart();
       openOverlay('cartOverlay');
       showToast('Smart Reorder 25 kg ditambahkan ke keranjang pengadaan.');
+      return;
+    }
+
+    const sortBtn = e.target.closest('[data-sort-table]');
+    if (sortBtn) {
+      const tbl = sortBtn.dataset.sortTable;
+      const key = sortBtn.dataset.sortKey;
+      const cfg = APP.sortState[tbl];
+      if (cfg) {
+        if (cfg.key !== key) {
+          cfg.key = key;
+          cfg.dir = 'ascending';
+        } else {
+          cfg.dir = cfg.dir === 'ascending' ? 'descending' : 'ascending';
+        }
+        if (tbl === 'catalog') renderCatalog();
+        else if (tbl === 'orders') renderOverview();
+        else if (tbl === 'invoices') renderBilling();
+      }
       return;
     }
 

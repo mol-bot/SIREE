@@ -530,19 +530,19 @@
             <stop offset="100%" stop-color="${color}" stop-opacity="0.01"/>
           </linearGradient>
         `;
-        seriesSvg += `<path class="chart-area-fill" d="${areaD}" fill="url(#${uid}-area-${sIdx})"/>`;
+        seriesSvg += `<path class="chart-area-fill" data-series-idx="${sIdx}" d="${areaD}" fill="url(#${uid}-area-${sIdx})"/>`;
       }
 
       const dashAttr = s.dashed ? 'stroke-dasharray="6 5"' : '';
       seriesSvg += `
-        <path class="chart-curve-line ${s.dashed ? 'is-dashed' : ''}" d="${lineD}" stroke="${color}" stroke-width="${s.strokeWidth || 2.5}" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="100" ${dashAttr}/>
+        <path class="chart-curve-line ${s.dashed ? 'is-dashed' : ''}" data-series-idx="${sIdx}" d="${lineD}" stroke="${color}" stroke-width="${s.strokeWidth || 2.5}" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="100" ${dashAttr}/>
       `;
 
       pts.forEach((pt) => {
         const tipVal = config.formatTooltip ? config.formatTooltip(pt.v, s.name, labels[pt.idx]) : `${s.name}: ${pt.v}`;
         dotsSvg += `
-          <g class="chart-point-group" tabindex="0" role="button" aria-label="${labels[pt.idx]} - ${tipVal}" data-tip-label="${labels[pt.idx]}" data-tip-series="${s.name}" data-tip-value="${tipVal}" data-tip-color="${color}" data-tip-x="${pt.x.toFixed(1)}" data-tip-y="${pt.y.toFixed(1)}">
-            <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="12" fill="transparent"/>
+          <g class="chart-point-group" data-series-idx="${sIdx}" tabindex="0" role="button" aria-label="${labels[pt.idx]} - ${tipVal}" data-tip-label="${labels[pt.idx]}" data-tip-series="${s.name}" data-tip-value="${tipVal}" data-tip-color="${color}" data-tip-x="${pt.x.toFixed(1)}" data-tip-y="${pt.y.toFixed(1)}">
+            <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="22" fill="transparent"/>
             <circle class="chart-point-dot" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4.2" fill="#FFFFFF" stroke="${color}" stroke-width="2.4"/>
           </g>
         `;
@@ -551,14 +551,26 @@
 
     const legendHtml = config.series
       .map(
-        (s) => `
-        <span class="chart-legend-item">
-          <span class="chart-legend-swatch${s.dashed ? ' dashed' : ''}" style="--swatch-color:${s.color || '#155B78'}"></span>
+        (s, sIdx) => `
+        <button type="button" class="chart-legend-item" data-toggle-series="${sIdx}" aria-pressed="true">
+          <span class="chart-legend-swatch${s.dashed ? ' dashed' : ''}" style="--swatch-color:${s.color || '#155B78'}" aria-hidden="true"></span>
           <span>${s.name}</span>
-        </span>
+        </button>
       `
       )
       .join('');
+
+    const srSummaryText = config.series
+      .map((s) => {
+        const nums = s.values.map(Number).filter((n) => !Number.isNaN(n));
+        if (nums.length === 0) return '';
+        const latest = nums[nums.length - 1];
+        const minV = Math.min(...nums);
+        const maxV = Math.max(...nums);
+        return `${s.name}: nilai terbaru ${formatY(latest)}, rentang ${formatY(minV)} hingga ${formatY(maxV)}.`;
+      })
+      .filter(Boolean)
+      .join(' ');
 
     container.innerHTML = `
       <div class="siree-curve-chart-shell">
@@ -567,8 +579,9 @@
             ${config.eyebrow ? `<span class="mono-eyebrow">${config.eyebrow}</span>` : ''}
             ${config.title ? `<h3 class="chart-card-title">${config.title}</h3>` : ''}
           </div>
-          <div class="chart-legend">${legendHtml}</div>
+          <div class="chart-legend" role="group" aria-label="Filter seri grafik">${legendHtml}</div>
         </div>
+        <p class="sr-only">${srSummaryText}</p>
         <div class="siree-curve-chart-stage">
           <svg class="siree-curve-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${config.title || 'Grafik Siree'}">
             <defs>${defsSvg}</defs>
@@ -612,6 +625,20 @@
       g.addEventListener('focus', () => showTip(g));
       g.addEventListener('pointerleave', hideTip);
       g.addEventListener('blur', hideTip);
+    });
+
+    container.querySelectorAll('[data-toggle-series]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = btn.dataset.toggleSeries;
+        const currentlyOn = btn.getAttribute('aria-pressed') !== 'false';
+        const nextOn = !currentlyOn;
+        btn.setAttribute('aria-pressed', String(nextOn));
+        btn.classList.toggle('is-muted', !nextOn);
+        container.querySelectorAll(`[data-series-idx="${idx}"]`).forEach((node) => {
+          node.classList.toggle('is-hidden-series', !nextOn);
+        });
+        hideTip();
+      });
     });
 
     requestAnimationFrame(() => {

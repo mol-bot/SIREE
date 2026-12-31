@@ -710,8 +710,12 @@
               </div>
               <button type="button" class="link-action-btn" data-jump-view="catalog">Mode Tabel B2B</button>
             </div>
-            <div id="homeShowcaseGrid" class="home-sku-grid">
-              <div class="state-box">Memuat katalog siap kirim PPS Kutaraja Lampulo...</div>
+            <div id="homeShowcaseGrid" class="home-sku-grid" aria-busy="true">
+              <div class="skeleton-card" aria-hidden="true"></div>
+              <div class="skeleton-card" aria-hidden="true"></div>
+              <div class="skeleton-card" aria-hidden="true"></div>
+              <div class="skeleton-card" aria-hidden="true"></div>
+              <span class="sr-only">Memuat katalog siap kirim PPS Kutaraja Lampulo</span>
             </div>
           </section>
 
@@ -740,8 +744,12 @@
             <div id="overviewAlertSlot"></div>
 
             <!-- 4 Hairline KPIs -->
-            <div class="kpi-grid" id="overviewKpiGrid">
-              <div class="state-box">Memuat ringkasan operasional dari server Siree...</div>
+            <div class="kpi-grid" id="overviewKpiGrid" aria-busy="true">
+              <div class="skeleton-stack"><div class="skeleton-line w-60"></div><div class="skeleton-line h-lg w-40"></div></div>
+              <div class="skeleton-stack"><div class="skeleton-line w-60"></div><div class="skeleton-line h-lg w-40"></div></div>
+              <div class="skeleton-stack"><div class="skeleton-line w-60"></div><div class="skeleton-line h-lg w-40"></div></div>
+              <div class="skeleton-stack"><div class="skeleton-line w-60"></div><div class="skeleton-line h-lg w-40"></div></div>
+              <span class="sr-only">Memuat ringkasan operasional dari server Siree</span>
             </div>
 
             <!-- Persistent 5-Step Central Orchestrator Stepper -->
@@ -763,8 +771,13 @@
 
             <!-- Main Split: Agen 1 HITL Table + Right Stack Agen 2 & 3 Soft Blocks -->
             <div class="overview-agent-grid">
-              <div class="ops-block overview-a1-card" id="overviewAgent1Card">
-                <div class="state-box">Memuat antrean draf restock Agen 1...</div>
+              <div class="ops-block overview-a1-card" id="overviewAgent1Card" aria-busy="true">
+                <div class="skeleton-stack">
+                  <div class="skeleton-line w-40"></div>
+                  <div class="skeleton-line h-lg w-60"></div>
+                  <div class="skeleton-line"></div>
+                </div>
+                <span class="sr-only">Memuat antrean draf restock Agen 1</span>
               </div>
 
               <div class="overview-right-stack">
@@ -829,14 +842,14 @@
                     <tr>
                       <th>Kode Order</th>
                       <th>Mitra &amp; Metode</th>
-                      <th class="num-col">Net Yield</th>
-                      <th class="num-col">Total (IDR)</th>
+                      <th class="num-col" aria-sort="none"><button type="button" class="table-sort-btn" data-sort-table="orders" data-sort-key="total_net_yield_kg">Net Yield <span class="sort-ind" aria-hidden="true"></span></button></th>
+                      <th class="num-col" aria-sort="none"><button type="button" class="table-sort-btn" data-sort-table="orders" data-sort-key="total_rp">Total (IDR) <span class="sort-ind" aria-hidden="true"></span></button></th>
                       <th>Status</th>
                       <th>Aksi</th>
                     </tr>
                   </thead>
                   <tbody id="overviewOrdersTbody">
-                    <tr><td colspan="6" class="table-empty">Memuat pesanan...</td></tr>
+                    <tr><td colspan="6"><div class="skeleton-line"></div><span class="sr-only">Memuat pesanan</span></td></tr>
                   </tbody>
                 </table>
               </div>
@@ -859,8 +872,11 @@
               </div>
             </div>
 
-            <div id="catalogGrid" class="catalog-grid dense-b2b">
-              <div class="state-box">Memuat katalog ikan siap masak PPS Kutaraja Lampulo...</div>
+            <div id="catalogGrid" class="catalog-grid dense-b2b" aria-busy="true">
+              <div class="skeleton-card" aria-hidden="true"></div>
+              <div class="skeleton-card" aria-hidden="true"></div>
+              <div class="skeleton-card" aria-hidden="true"></div>
+              <span class="sr-only">Memuat katalog ikan siap masak PPS Kutaraja Lampulo</span>
             </div>
           </section>
 
@@ -1061,8 +1077,9 @@
 
           <!-- VIEW 5: E-FAKTUR & AUDIT SPPG -->
           <section id="view-billing" class="view-section" aria-label="e-Faktur dan Audit SPPG" hidden>
-            <div id="billingHitlContainer" class="billing-hitl-wrap">
-              <div class="state-box">Memuat antrean verifikasi e-Faktur Agen 2...</div>
+            <div id="billingHitlContainer" class="billing-hitl-wrap" aria-busy="true">
+              <div class="skeleton-stack"><div class="skeleton-line w-40"></div><div class="skeleton-line h-lg w-60"></div></div>
+              <span class="sr-only">Memuat antrean verifikasi e-Faktur Agen 2</span>
             </div>
 
             <div class="ops-block">
@@ -1086,13 +1103,13 @@
                       <th>Unit / Dapur</th>
                       <th class="num-col">Subtotal</th>
                       <th class="num-col">Pajak</th>
-                      <th class="num-col">Total Tagihan</th>
-                      <th>Status</th>
+                      <th class="num-col" aria-sort="none"><button type="button" class="table-sort-btn" data-sort-table="invoices" data-sort-key="total_rp">Total Tagihan <span class="sort-ind" aria-hidden="true"></span></button></th>
+                      <th aria-sort="none"><button type="button" class="table-sort-btn" data-sort-table="invoices" data-sort-key="payment_status">Status <span class="sort-ind" aria-hidden="true"></span></button></th>
                       <th>Aksi</th>
                     </tr>
                   </thead>
                   <tbody id="invoicesTableBody">
-                    <tr><td colspan="7" class="table-empty">Memuat daftar faktur...</td></tr>
+                    <tr><td colspan="7"><div class="skeleton-line"></div><span class="sr-only">Memuat daftar faktur</span></td></tr>
                   </tbody>
                 </table>
               </div>

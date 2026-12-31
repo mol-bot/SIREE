@@ -69,12 +69,15 @@
         <form id="loginForm" class="auth-form" novalidate>
           <div class="form-row-2">
             <div class="form-group">
-              <label for="loginEmail">Email Terdaftar</label>
+              <label for="loginEmail">Email Terdaftar <span class="req-mark" aria-hidden="true">*</span></label>
               <input type="email" id="loginEmail" class="form-input" placeholder="nama@mitra.id" autocomplete="username" required>
             </div>
             <div class="form-group">
-              <label for="loginPassword">Kata Sandi</label>
-              <input type="password" id="loginPassword" class="form-input" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
+              <label for="loginPassword">Kata Sandi <span class="req-mark" aria-hidden="true">*</span></label>
+              <div class="password-input-wrap">
+                <input type="password" id="loginPassword" class="form-input" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
+                <button type="button" class="password-toggle-btn" data-toggle-password="loginPassword" aria-pressed="false" aria-label="Tampilkan kata sandi">Tampil</button>
+              </div>
             </div>
           </div>
           <div id="loginErrorBox" class="inline-error" role="alert" hidden></div>
@@ -86,7 +89,7 @@
         <form id="registerForm" class="auth-form" novalidate>
           <div class="form-row-2">
             <div class="form-group">
-              <label for="regMitraName">Nama Dapur SPPG / Hotel / Restoran</label>
+              <label for="regMitraName">Nama Dapur SPPG / Hotel / Restoran <span class="req-mark" aria-hidden="true">*</span></label>
               <input type="text" id="regMitraName" class="form-input" placeholder="Contoh: Restoran Pesisir Ulee Lheue" required>
             </div>
             <div class="form-group">
@@ -101,27 +104,27 @@
           </div>
           <div class="form-row-2">
             <div class="form-group">
-              <label for="regPicName">Nama Executive Chef / PIC</label>
+              <label for="regPicName">Nama Executive Chef / PIC <span class="req-mark" aria-hidden="true">*</span></label>
               <input type="text" id="regPicName" class="form-input" placeholder="Nama penanggung jawab" required>
             </div>
             <div class="form-group">
-              <label for="regWhatsapp">Nomor WhatsApp PIC</label>
+              <label for="regWhatsapp">Nomor WhatsApp PIC <span class="req-mark" aria-hidden="true">*</span></label>
               <input type="tel" id="regWhatsapp" class="form-input" placeholder="0812-XXXX-XXXX" autocomplete="tel" required>
             </div>
           </div>
           <div class="form-row-2">
             <div class="form-group">
-              <label for="regEmail">Email Resmi</label>
+              <label for="regEmail">Email Resmi <span class="req-mark" aria-hidden="true">*</span></label>
               <input type="email" id="regEmail" class="form-input" placeholder="pic@dapuranda.id" autocomplete="email" required>
             </div>
             <div class="form-group">
-              <label for="regDistrict">Kecamatan / Wilayah</label>
+              <label for="regDistrict">Kecamatan / Wilayah <span class="req-mark" aria-hidden="true">*</span></label>
               <input type="text" id="regDistrict" class="form-input" placeholder="Syiah Kuala, Banda Aceh" value="Banda Aceh" required>
             </div>
           </div>
           <div class="form-row-2">
             <div class="form-group">
-              <label for="regAddress">Alamat Lengkap Loading Dock</label>
+              <label for="regAddress">Alamat Lengkap Loading Dock <span class="req-mark" aria-hidden="true">*</span></label>
               <input type="text" id="regAddress" class="form-input" placeholder="Jl. Teuku Nyak Arief, Banda Aceh" required>
             </div>
             <div class="form-group">
@@ -130,8 +133,11 @@
             </div>
           </div>
           <div class="form-group">
-            <label for="regPassword">Buat Kata Sandi (Minimal 8 Karakter)</label>
-            <input type="password" id="regPassword" class="form-input" placeholder="Minimal 8 karakter" minlength="8" autocomplete="new-password" required>
+            <label for="regPassword">Buat Kata Sandi (Minimal 8 Karakter) <span class="req-mark" aria-hidden="true">*</span></label>
+            <div class="password-input-wrap">
+              <input type="password" id="regPassword" class="form-input" placeholder="Minimal 8 karakter" minlength="8" autocomplete="new-password" required>
+              <button type="button" class="password-toggle-btn" data-toggle-password="regPassword" aria-pressed="false" aria-label="Tampilkan kata sandi">Tampil</button>
+            </div>
           </div>
           <div id="registerErrorBox" class="inline-error" role="alert" hidden></div>
           <button type="submit" class="btn btn-primary btn-full" id="registerSubmitBtn">Daftarkan Mitra &amp; Masuk</button>
@@ -235,7 +241,7 @@
             </select>
           </div>
           <div class="form-group">
-            <label for="complaintNotesInput">Uraian &amp; Bukti Lapangan</label>
+            <label for="complaintNotesInput">Uraian &amp; Bukti Lapangan <span class="req-mark" aria-hidden="true">*</span></label>
             <input type="text" id="complaintNotesInput" class="form-input" placeholder="Contoh: Timbangan aktual kurang 1,5 kg saat bongkar muat dapur" required>
           </div>
         </div>
@@ -316,7 +322,7 @@
       <div class="slim-utility-bar" role="region" aria-label="Utilitas akun dan lokasi pengiriman">
         <div class="shell-container utility-bar-inner">
           <div class="utility-left">
-            <button type="button" class="utility-role-btn" id="utilityRoleBtn">
+            <button type="button" class="utility-role-btn" id="utilityRoleBtn" title="Halo! Masuk atau Ganti Peran (Chef · SPPG · CFO)">
               <span id="utilityRoleText">Halo! Masuk atau Ganti Peran (Chef · SPPG · CFO)</span>
             </button>
             <span class="portal-stock-chip" id="hubStatusPill">
@@ -325,7 +331,7 @@
             </span>
             <div class="popover-anchor">
               <button type="button" class="utility-location-btn" id="locationTriggerBtn" aria-expanded="false" aria-controls="locationPopover">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
                 <span id="activeLocationLabel">Banda Aceh &amp; Aceh Besar</span>
               </button>
               <div id="locationPopover" class="popover-panel popover-left" hidden>
@@ -360,7 +366,7 @@
             <div class="utility-icon-actions">
               <div class="popover-anchor">
                 <button type="button" class="utility-icon-btn" id="notifTriggerBtn" aria-label="Notifikasi AI HITL dan sensor suhu" aria-expanded="false" aria-controls="notifPopover">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
                   <span class="notif-dot-pulse" id="notifDotPulse" hidden></span>
                   <span class="notif-count-pill" id="notifCountBadge" hidden>0</span>
                 </button>
@@ -376,7 +382,7 @@
               </div>
 
               <button type="button" class="utility-icon-btn" id="openCartBtn" aria-label="Buka keranjang pesanan B2B">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
                 <span class="cart-badge-count tabular-num" id="cartHeaderQty">0</span>
               </button>
             </div>
@@ -389,7 +395,7 @@
         <div class="shell-container main-header-inner">
           <div class="header-brand-group">
             <button type="button" class="icon-btn mobile-menu-trigger" id="mobileMenuBtn" aria-label="Buka menu navigasi" aria-controls="mobileDrawer" aria-expanded="false">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
             </button>
 
             <a href="#home" class="siree-brand-link" data-nav="home" aria-label="Siree Beranda B2B Seafood">
@@ -400,7 +406,7 @@
             <div class="popover-anchor commodity-dropdown-wrap">
               <button type="button" class="commodity-trigger-btn" id="commodityMenuBtn" aria-expanded="false" aria-controls="commodityPopover">
                 <span>Komoditas</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </button>
               <div id="commodityPopover" class="popover-panel popover-left" hidden>
                 <div class="popover-head">
@@ -595,10 +601,10 @@
             <!-- Manual Controls: Previous, Next, Pause/Play (Bottom Right) -->
             <div class="hero-slider-controls">
               <button type="button" class="hero-ctrl-btn" id="heroSlidePrevBtn" aria-label="Slide sebelumnya">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
               </button>
               <button type="button" class="hero-ctrl-btn" id="heroSlideNextBtn" aria-label="Slide berikutnya">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
               </button>
               <button type="button" class="hero-ctrl-btn" id="heroSlidePauseBtn" aria-label="Jeda rotasi otomatis slide" aria-pressed="false">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
@@ -912,7 +918,7 @@
                   </div>
                   <div class="form-row-2">
                     <div class="form-group">
-                      <label for="contractQuotaInput">Plafon Kuota (kg)</label>
+                      <label for="contractQuotaInput">Plafon Kuota (kg) <span class="req-mark" aria-hidden="true">*</span></label>
                       <input type="number" id="contractQuotaInput" class="form-input tabular-num" value="900" min="50" step="50" required>
                     </div>
                     <div class="form-group">
@@ -1002,7 +1008,7 @@
               <form id="coldChainLogForm" class="stack-form inline-collapsible-form" hidden>
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label for="ccUnitName">Nama Unit / Armada</label>
+                    <label for="ccUnitName">Nama Unit / Armada <span class="req-mark" aria-hidden="true">*</span></label>
                     <input type="text" id="ccUnitName" class="form-input" placeholder="Contoh: Armada Reefer 02 / Hub Cold-Room A" required>
                   </div>
                   <div class="form-group">
@@ -1015,7 +1021,7 @@
                 </div>
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label for="ccTempInput">Suhu Sensor (°C)</label>
+                    <label for="ccTempInput">Suhu Sensor (°C) <span class="req-mark" aria-hidden="true">*</span></label>
                     <input type="number" id="ccTempInput" class="form-input mono-text" step="0.1" value="-18.8" required>
                   </div>
                   <div class="form-group">
@@ -1111,11 +1117,11 @@
                 <form id="inboundQcForm" class="stack-form">
                   <div class="form-row-2">
                     <div class="form-group">
-                      <label for="inbSourceTpi">Kapal / Nelayan TPI</label>
+                      <label for="inbSourceTpi">Kapal / Nelayan TPI <span class="req-mark" aria-hidden="true">*</span></label>
                       <input type="text" id="inbSourceTpi" class="form-input" value="KM Harapan Lampulo (PPS Kutaraja)" required>
                     </div>
                     <div class="form-group">
-                      <label for="inbSniScore">Skor Organoleptik SNI (1-9)</label>
+                      <label for="inbSniScore">Skor Organoleptik SNI (1-9) <span class="req-mark" aria-hidden="true">*</span></label>
                       <input type="number" id="inbSniScore" class="form-input mono-text" value="8.6" min="1" max="9" step="0.1" required>
                     </div>
                   </div>
@@ -1170,11 +1176,11 @@
                 <form id="wasteLogForm" class="stack-form">
                   <div class="form-row-2">
                     <div class="form-group">
-                      <label for="inbRawKg">Berat Ikan Utuh (kg)</label>
+                      <label for="inbRawKg">Berat Ikan Utuh (kg) <span class="req-mark" aria-hidden="true">*</span></label>
                       <input type="number" id="inbRawKg" class="form-input tabular-num" value="100" min="5" required>
                     </div>
                     <div class="form-group">
-                      <label for="inbFilletKg">Berat Fillet Bersih (kg)</label>
+                      <label for="inbFilletKg">Berat Fillet Bersih (kg) <span class="req-mark" aria-hidden="true">*</span></label>
                       <input type="number" id="inbFilletKg" class="form-input tabular-num" value="52" min="2" required>
                     </div>
                   </div>
@@ -1183,20 +1189,20 @@
                   </div>
                   <div class="form-row-3">
                     <div class="form-group">
-                      <label for="wasteBatchInput">Kode Batch</label>
+                      <label for="wasteBatchInput">Kode Batch <span class="req-mark" aria-hidden="true">*</span></label>
                       <input type="text" id="wasteBatchInput" class="form-input mono-text" value="BATCH-LMP-0421" required>
                     </div>
                     <div class="form-group">
-                      <label for="wasteWeightInput">Limbah BSF (kg)</label>
+                      <label for="wasteWeightInput">Limbah BSF (kg) <span class="req-mark" aria-hidden="true">*</span></label>
                       <input type="number" id="wasteWeightInput" class="form-input tabular-num" value="48" min="1" required>
                     </div>
                     <div class="form-group">
-                      <label for="wasteRevenueInput">Nilai Sirkular (Rp)</label>
+                      <label for="wasteRevenueInput">Nilai Sirkular (Rp) <span class="req-mark" aria-hidden="true">*</span></label>
                       <input type="number" id="wasteRevenueInput" class="form-input tabular-num" value="144000" min="0" step="5000" required>
                     </div>
                   </div>
                   <div class="form-group">
-                    <label for="wastePartnerInput">Mitra Penampung Maggot BSF / Pakan</label>
+                    <label for="wastePartnerInput">Mitra Penampung Maggot BSF / Pakan <span class="req-mark" aria-hidden="true">*</span></label>
                     <input type="text" id="wastePartnerInput" class="form-input" value="Peternakan Maggot BSF Krueng Barona Jaya (Aceh Besar)" required>
                   </div>
                   <button type="submit" class="btn btn-secondary btn-full" id="wasteSubmitBtn">Catat Penyerahan Limbah ke Maggot BSF</button>
@@ -1245,11 +1251,11 @@
 
         <div class="slim-footer-center">
           <a id="footerWaLink" href="https://wa.me/628116800001" target="_blank" rel="noopener noreferrer" class="footer-contact-link">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
             <span class="mono-text" id="footerWaDisplay">+62 811-6800-001 (WhatsApp)</span>
           </a>
           <a href="mailto:halo@siree.id" class="footer-contact-link">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
             <span class="mono-text">halo@siree.id</span>
           </a>
         </div>

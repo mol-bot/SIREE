@@ -157,6 +157,7 @@ function showToast(msg, isError = false, options = {}) {
   if (!stack) return;
   const el = document.createElement('div');
   el.className = `toast-item${isError ? ' error' : ''}`;
+  if (isError) el.setAttribute('role', 'alert');
   const textSpan = document.createElement('span');
   textSpan.textContent = msg;
   el.appendChild(textSpan);
@@ -170,6 +171,17 @@ function showToast(msg, isError = false, options = {}) {
       el.remove();
     });
     el.appendChild(actBtn);
+  }
+  if (isError) {
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'toast-close-btn';
+    closeBtn.setAttribute('aria-label', 'Tutup notifikasi error');
+    closeBtn.textContent = 'Tutup';
+    closeBtn.addEventListener('click', () => el.remove());
+    el.appendChild(closeBtn);
+    stack.appendChild(el);
+    return;
   }
   stack.appendChild(el);
   const timeoutMs = options.actionLabel ? 6500 : 4200;
@@ -308,8 +320,11 @@ function updateUserChrome() {
     .toUpperCase();
   const roleLabel = ROLE_LABELS[APP.user.role] || APP.user.role;
   const utilRole = document.getElementById('utilityRoleText');
+  const utilBtn = document.getElementById('utilityRoleBtn');
   if (utilRole) {
-    utilRole.textContent = `Halo! Peran Aktif: ${roleLabel} (${APP.user.full_name}) · Ganti Peran`;
+    const fullRoleText = `Halo! Peran Aktif: ${roleLabel} (${APP.user.full_name}) · Ganti Peran`;
+    utilRole.textContent = fullRoleText;
+    if (utilBtn) utilBtn.title = fullRoleText;
   }
   const mobAvatar = document.getElementById('mobileUserAvatar');
   const mobName = document.getElementById('mobileUserName');
@@ -1381,8 +1396,9 @@ function renderCatalog() {
                         <button type="button" class="btn btn-tertiary btn-sm" data-toggle-photo="${esc(p.id)}">${mode === 'whole' ? 'Fillet' : 'Utuh'}</button>
                         ${
                           canOrder
-                            ? `<button type="button" class="btn btn-secondary btn-sm" data-smart-reorder="${esc(p.id)}">Smart Reorder</button>
-                               <button type="button" class="btn btn-primary btn-sm" data-add-cart="${esc(p.id)}">+ 15 kg</button>`
+                            ? `<input type="number" id="qty-${esc(p.id)}" class="catalog-qty-input tabular-num" value="10" min="5" step="5" aria-label="Jumlah pesan ${esc(p.name)} dalam kg">
+                               <button type="button" class="btn btn-secondary btn-sm" data-smart-reorder="${esc(p.id)}">Smart Reorder</button>
+                               <button type="button" class="btn btn-primary btn-sm" data-add-cart="${esc(p.id)}">+ Keranjang</button>`
                             : ''
                         }
                       </div>
@@ -2427,6 +2443,81 @@ function closeMobileSidebar() {
 
 // --- EVENT WIRING ---
 function initEvents() {
+  // Password visibility toggles (accessible show/hide)
+  document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.togglePassword;
+      const input = document.getElementById(targetId);
+      if (!input) return;
+      const isShowing = input.type === 'text';
+      input.type = isShowing ? 'password' : 'text';
+      btn.setAttribute('aria-pressed', String(!isShowing));
+      btn.setAttribute('aria-label', isShowing ? 'Tampilkan kata sandi' : 'Sembunyikan kata sandi');
+      btn.textContent = isShowing ? 'Tampil' : 'Sembunyi';
+    });
+  });
+
+  // Inline on-blur & clear-on-fix validation across all forms (aria-describedby + aria-invalid)
+  function validateSingleField(field) {
+    if (!field || !field.id || field.readOnly || field.disabled) return true;
+    const val = String(field.value || '').trim();
+    let msg = '';
+    if (field.required && !val) {
+      msg = 'Kolom ini wajib diisi.';
+    } else if (val && field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+      msg = 'Masukkan alamat email yang valid (contoh: nama@mitra.id).';
+    } else if (val && field.minLength > 0 && val.length < field.minLength) {
+      msg = `Minimal ${field.minLength} karakter.`;
+    } else if (val && field.type === 'number') {
+      const num = Number(val);
+      if (Number.isNaN(num)) {
+        msg = 'Masukkan angka yang valid.';
+      } else if (field.min !== '' && num < Number(field.min)) {
+        msg = `Nilai minimal adalah ${field.min}.`;
+      } else if (field.max !== '' && num > Number(field.max)) {
+        msg = `Nilai maksimal adalah ${field.max}.`;
+      }
+    }
+
+    const errId = `fieldErr-${field.id}`;
+    let errEl = document.getElementById(errId);
+    const parentGroup = field.closest('.form-group');
+    if (msg) {
+      if (!errEl && parentGroup) {
+        errEl = document.createElement('span');
+        errEl.id = errId;
+        errEl.className = 'field-error-msg';
+        errEl.setAttribute('role', 'alert');
+        parentGroup.appendChild(errEl);
+      }
+      if (errEl) errEl.textContent = msg;
+      field.setAttribute('aria-invalid', 'true');
+      field.setAttribute('aria-describedby', errId);
+      return false;
+    }
+    if (errEl) errEl.remove();
+    field.removeAttribute('aria-invalid');
+    if (field.getAttribute('aria-describedby') === errId) {
+      field.removeAttribute('aria-describedby');
+    }
+    return true;
+  }
+
+  document.querySelectorAll('form .form-input[id]').forEach((field) => {
+    if (field.id === 'globalSearchInput' || field.id === 'aiChatInput') return;
+    field.addEventListener('blur', () => {
+      if (String(field.value || '').trim() !== '' || field.dataset.touched === '1') {
+        validateSingleField(field);
+      }
+    });
+    field.addEventListener('input', () => {
+      field.dataset.touched = '1';
+      if (field.getAttribute('aria-invalid') === 'true') {
+        validateSingleField(field);
+      }
+    });
+  });
+
   // Auth tabs
   document.querySelectorAll('[data-authtab]').forEach((btn) => {
     btn.addEventListener('click', () => {

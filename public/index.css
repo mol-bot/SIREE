@@ -43,12 +43,22 @@
   --quota-warn: #b85116;
 
   --danger-text: #8f2929;
+  --danger-hover: #732020;
   --danger-bg: #fdecec;
   --danger-border: #f3c2c2;
 
   --info-text: #155b78;
   --info-bg: #eaf3f6;
   --info-border: #c0dce4;
+
+  --disabled-bg: #edf4f6;
+  --disabled-text: #4b5d63;
+  --disabled-input-bg: #f5f8f9;
+  --soft-reorder-hover: #cbe3ec;
+  --wa-green: #1b5c40;
+  --wa-green-hover: #144731;
+  --hero-accent-light: #d7f2f5;
+  --footer-bg: #123b4a;
 
   /* Agreed Three-Role Typography */
   --font-display: 'Ortica Linear', 'Newsreader', Georgia, serif;
@@ -130,17 +140,23 @@ button:disabled, input:disabled, select:disabled {
 
 .btn:disabled,
 .btn[aria-disabled="true"] {
-  background: #edf4f6;
-  color: #4b5d63;
-  border-color: #789098;
+  background: var(--disabled-bg);
+  color: var(--disabled-text);
+  border-color: var(--border-input);
   box-shadow: none;
 }
 
 input:disabled,
 select:disabled {
-  background: #f5f8f9;
-  color: #4b5d63;
-  border-color: #789098;
+  background: var(--disabled-input-bg);
+  color: var(--disabled-text);
+  border-color: var(--border-input);
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--marine-primary);
+  cursor: pointer;
 }
 
 :focus-visible {
@@ -314,7 +330,7 @@ select:disabled {
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: #732020;
+  background: var(--danger-hover);
 }
 
 .btn-soft-reorder {
@@ -323,7 +339,7 @@ select:disabled {
 }
 
 .btn-soft-reorder:hover:not(:disabled) {
-  background: #cbe3ec;
+  background: var(--soft-reorder-hover);
 }
 
 .icon-btn {
@@ -832,7 +848,7 @@ select:disabled {
 }
 
 .hero-slide-teal {
-  background: linear-gradient(125deg, #123b4a 0%, #155b78 65%, #0f766e 100%);
+  background: linear-gradient(125deg, var(--deep-ocean) 0%, var(--marine-primary) 65%, var(--ocean-teal) 100%);
 }
 
 .hero-slide-copy {
@@ -956,7 +972,7 @@ select:disabled {
 
 .hero-spec-row .mono-text {
   font-size: 11px;
-  color: #d7f2f5;
+  color: var(--hero-accent-light);
 }
 
 .hero-spec-row strong {
@@ -1015,7 +1031,7 @@ select:disabled {
 }
 
 .hero-ctrl-btn:hover {
-  background: #ffffff;
+  background: var(--text-inverse);
   transform: scale(1.05);
 }
 
@@ -1586,6 +1602,7 @@ select:disabled {
   padding: 14px 12px 14px 0;
   border-bottom: 1px solid var(--border-default);
   vertical-align: middle;
+  overflow-wrap: anywhere;
 }
 
 .siree-table tbody tr:hover {
@@ -1946,6 +1963,64 @@ select:disabled {
   outline-offset: 2px;
 }
 
+.form-input[readonly] {
+  background: var(--bg-workspace);
+  border-style: dashed;
+  border-color: var(--border-input);
+  color: var(--deep-ocean);
+  font-weight: 600;
+  cursor: default;
+}
+
+.form-input[aria-invalid="true"] {
+  border-color: var(--danger-text);
+  background: var(--danger-bg);
+}
+
+.field-error-msg {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--danger-text);
+}
+
+.req-mark {
+  color: var(--danger-text);
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrap .form-input {
+  padding-right: 84px;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  color: var(--deep-ocean);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.password-toggle-btn:hover {
+  background: var(--callout-ice);
+  border-color: var(--marine-primary);
+}
+
 .field-help {
   font-size: 12px;
   color: var(--text-secondary);
@@ -2222,11 +2297,11 @@ select:disabled {
 }
 
 /* ==========================================================================
-   SLIM DEEP OCEAN FOOTER (#123b4a - Varian B)
+   SLIM DEEP OCEAN FOOTER (Varian B)
    ========================================================================== */
 .siree-slim-footer {
-  background: #123b4a;
-  color: #ffffff;
+  background: var(--footer-bg);
+  color: var(--text-inverse);
   padding: 26px 0;
   font-size: 13px;
   margin-top: auto;
@@ -2259,7 +2334,7 @@ select:disabled {
 .footer-wordmark {
   font-family: var(--font-wordmark);
   font-size: 18px;
-  color: #ffffff;
+  color: var(--text-inverse);
 }
 
 .footer-copyright {
@@ -2288,7 +2363,7 @@ select:disabled {
 }
 
 .footer-quick-link:hover {
-  color: #ffffff;
+  color: var(--text-inverse);
   text-decoration: underline;
 }
 
@@ -2830,6 +2905,22 @@ select:disabled {
 }
 
 .toast-action-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.toast-close-btn {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--text-inverse);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  min-height: 28px;
+  flex-shrink: 0;
+}
+
+.toast-close-btn:hover {
   background: rgba(255, 255, 255, 0.28);
 }
 
@@ -3435,14 +3526,14 @@ select:disabled {
 }
 
 .btn-wa-escalate {
-  background: #1b5c40;
-  color: #ffffff;
-  border-color: #1b5c40;
+  background: var(--wa-green);
+  color: var(--text-inverse);
+  border-color: var(--wa-green);
 }
 
 .btn-wa-escalate:hover {
-  background: #144731;
-  color: #ffffff;
+  background: var(--wa-green-hover);
+  color: var(--text-inverse);
 }
 
 /* HITL Cards & Stepper Detail */
@@ -3467,6 +3558,19 @@ select:disabled {
   margin: 0;
   font-size: 14px;
   color: var(--text-body);
+  max-width: 68ch;
+  overflow-wrap: anywhere;
+}
+
+.section-desc,
+.ops-page-subtitle {
+  max-width: 68ch;
+}
+
+.simple-list-item,
+.hitl-card,
+.chat-bubble {
+  overflow-wrap: anywhere;
 }
 
 .hitl-detail-box {
@@ -3789,13 +3893,18 @@ select:disabled {
 
   .table-wrap {
     background:
-      linear-gradient(to right, #ffffff 30%, rgba(255, 255, 255, 0)) left center,
-      linear-gradient(to left, #ffffff 30%, rgba(255, 255, 255, 0)) right center,
+      linear-gradient(to right, var(--bg-surface) 30%, rgba(255, 255, 255, 0)) left center,
+      linear-gradient(to left, var(--bg-surface) 30%, rgba(255, 255, 255, 0)) right center,
       radial-gradient(farthest-side at 0 50%, rgba(18, 59, 74, 0.16), rgba(18, 59, 74, 0)) left center,
       radial-gradient(farthest-side at 100% 50%, rgba(18, 59, 74, 0.16), rgba(18, 59, 74, 0)) right center;
     background-repeat: no-repeat;
     background-size: 28px 100%, 28px 100%, 12px 100%, 12px 100%;
     background-attachment: local, local, scroll, scroll;
+  }
+
+  .password-toggle-btn {
+    min-height: 40px;
+    padding: 0 12px;
   }
 
   .table-wrap::before {

@@ -27,9 +27,6 @@
     const track = shell.querySelector('.hero-slider-track');
     const slides = Array.from(shell.querySelectorAll('.hero-slide'));
     const dots = Array.from(shell.querySelectorAll('[data-hero-slide-to]'));
-    const prevBtn = shell.querySelector('#heroSlidePrevBtn');
-    const nextBtn = shell.querySelector('#heroSlideNextBtn');
-    const pauseBtn = shell.querySelector('#heroSlidePauseBtn');
     const progressFill = shell.querySelector('.hero-slider-progress-fill');
 
     if (!track || slides.length === 0) return null;
@@ -42,8 +39,12 @@
       hoverOrFocusPaused: false,
       timerId: null,
       pointerDown: false,
+      pointerId: null,
       dragStartX: 0,
-      dragDeltaX: 0
+      dragDeltaX: 0,
+      dragStartTime: 0,
+      suppressClickUntil: 0,
+      lastWheelAt: 0
     };
 
     const isEffectivelyPaused = () => state.manualPaused || state.hoverOrFocusPaused || prefersReducedMotion();
@@ -60,16 +61,6 @@
       void progressFill.offsetWidth;
       progressFill.style.transition = `transform ${intervalMs}ms linear`;
       progressFill.style.transform = 'scaleX(1)';
-    }
-
-    function syncPauseButton() {
-      if (!pauseBtn) return;
-      const paused = state.manualPaused;
-      pauseBtn.setAttribute('aria-pressed', String(paused));
-      pauseBtn.setAttribute('aria-label', paused ? 'Lanjutkan rotasi otomatis slide' : 'Jeda rotasi otomatis slide');
-      pauseBtn.innerHTML = paused
-        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>'
-        : '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
     }
 
     function renderSlide(animate = true) {
@@ -123,13 +114,8 @@
 
     function togglePause() {
       state.manualPaused = !state.manualPaused;
-      syncPauseButton();
       restartTimer();
     }
-
-    prevBtn?.addEventListener('click', () => goTo(state.index - 1, true));
-    nextBtn?.addEventListener('click', () => goTo(state.index + 1, true));
-    pauseBtn?.addEventListener('click', () => togglePause());
 
     dots.forEach((dot) => {
       dot.addEventListener('click', () => {
@@ -145,6 +131,9 @@
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
         goTo(state.index + 1, true);
+      } else if (e.key === ' ' && e.target === shell) {
+        e.preventDefault();
+        togglePause();
       }
     });
 
@@ -167,15 +156,22 @@
       }
     });
 
-    // Manual horizontal swipe/drag on touch & pointer devices
+    // Direct-on-image horizontal drag, flick & touch swipe with pointer capture
     const viewport = shell.querySelector('.hero-slider-viewport') || shell;
     viewport.addEventListener('pointerdown', (e) => {
+      if (e.button && e.button !== 0) return;
       if (e.target.closest('button, a')) return;
       state.pointerDown = true;
+      state.pointerId = e.pointerId;
       state.dragStartX = e.clientX;
       state.dragDeltaX = 0;
+      state.dragStartTime = Date.now();
+      shell.classList.add('is-dragging');
       track.style.transition = 'none';
       clearTimer();
+      try {
+        viewport.setPointerCapture(e.pointerId);
+      } catch (_) {}
     });
 
     viewport.addEventListener('pointermove', (e) => {
@@ -189,10 +185,24 @@
     const finishDrag = () => {
       if (!state.pointerDown) return;
       state.pointerDown = false;
-      const threshold = 48;
-      if (state.dragDeltaX <= -threshold) {
+      shell.classList.remove('is-dragging');
+      if (state.pointerId !== null) {
+        try {
+          viewport.releasePointerCapture(state.pointerId);
+        } catch (_) {}
+        state.pointerId = null;
+      }
+      const width = viewport.clientWidth || 1;
+      const elapsed = Date.now() - state.dragStartTime;
+      const distanceThreshold = Math.max(40, width * 0.14);
+      const isQuickFlick = Math.abs(state.dragDeltaX) >= 24 && elapsed < 260;
+
+      if (Math.abs(state.dragDeltaX) > 10) {
+        state.suppressClickUntil = Date.now() + 250;
+      }
+      if (state.dragDeltaX <= -distanceThreshold || (isQuickFlick && state.dragDeltaX < 0)) {
         goTo(state.index + 1, true);
-      } else if (state.dragDeltaX >= threshold) {
+      } else if (state.dragDeltaX >= distanceThreshold || (isQuickFlick && state.dragDeltaX > 0)) {
         goTo(state.index - 1, true);
       } else {
         renderSlide(true);
@@ -203,9 +213,27 @@
 
     viewport.addEventListener('pointerup', finishDrag);
     viewport.addEventListener('pointercancel', finishDrag);
-    viewport.addEventListener('pointerleave', () => {
-      if (state.pointerDown) finishDrag();
-    });
+    viewport.addEventListener('click', (e) => {
+      if (Date.now() < state.suppressClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+
+    // Horizontal trackpad / mouse-wheel swipe directly on hero image
+    viewport.addEventListener(
+      'wheel',
+      (e) => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 22) return;
+        const now = Date.now();
+        if (now - state.lastWheelAt < 480) return;
+        e.preventDefault();
+        state.lastWheelAt = now;
+        if (e.deltaX > 0) goTo(state.index + 1, true);
+        else goTo(state.index - 1, true);
+      },
+      { passive: false }
+    );
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
@@ -215,7 +243,6 @@
       }
     });
 
-    syncPauseButton();
     renderSlide(false);
     restartTimer();
 

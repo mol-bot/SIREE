@@ -805,6 +805,11 @@ input[type="range"] {
   overflow: hidden;
   width: 100%;
   touch-action: pan-y;
+  cursor: grab;
+}
+
+.hero-slider-shell.is-dragging .hero-slider-viewport {
+  cursor: grabbing;
 }
 
 .hero-slider-track {
@@ -831,6 +836,8 @@ input[type="range"] {
   height: 100%;
   object-fit: cover;
   object-position: center 30%;
+  pointer-events: none;
+  -webkit-user-drag: none;
 }
 
 .hero-slide-scrim {
@@ -930,6 +937,8 @@ input[type="range"] {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
 }
 
 .hero-triptych-cap {
@@ -980,11 +989,11 @@ input[type="range"] {
   font-weight: 600;
 }
 
-/* Hero Slider Controls (Bottom Center Dots + Bottom Right Prev/Next/Pause + Timer Bar) */
+/* Hero Slider Pagination Dots & Auto-Timer Bar */
 .hero-slider-dots {
   position: absolute;
   left: 50%;
-  bottom: 22px;
+  bottom: 20px;
   transform: translateX(-50%);
   z-index: 5;
   display: flex;
@@ -1005,34 +1014,6 @@ input[type="range"] {
 .hero-dot-btn.active {
   width: 24px;
   background: var(--text-inverse);
-}
-
-.hero-slider-controls {
-  position: absolute;
-  right: 22px;
-  bottom: 18px;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.hero-ctrl-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(255, 255, 255, 0.94);
-  color: var(--deep-ocean);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background var(--dur-fast) var(--ease-out-expo), transform var(--dur-fast) var(--ease-out-expo);
-}
-
-.hero-ctrl-btn:hover {
-  background: var(--text-inverse);
-  transform: scale(1.05);
 }
 
 .hero-slider-progress {
@@ -3867,7 +3848,6 @@ input[type="range"] {
   .btn,
   .pill-filter,
   .view-toggle-btn,
-  .hero-ctrl-btn,
   .mobile-nav-link,
   .photo-toggle-btn,
   .chat-starter-chip {
@@ -3890,11 +3870,6 @@ input[type="range"] {
     padding: 8px 14px;
   }
 
-  .hero-ctrl-btn {
-    width: 44px;
-    height: 44px;
-  }
-
   .hero-dot-btn {
     width: 44px;
     height: 44px;
@@ -3914,7 +3889,7 @@ input[type="range"] {
   }
 
   .hero-slide-copy {
-    padding: 28px 22px 84px;
+    padding: 28px 22px 68px;
   }
 
   .hero-display-title {
@@ -3922,15 +3897,10 @@ input[type="range"] {
   }
 
   .hero-slider-dots {
-    left: 14px;
-    transform: none;
-    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 10px;
     gap: 0;
-  }
-
-  .hero-slider-controls {
-    right: 16px;
-    bottom: 16px;
   }
 
   .commodity-tile-grid,

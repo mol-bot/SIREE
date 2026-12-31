@@ -3433,9 +3433,6 @@ function initEvents() {
   if (heroSliderEl && window.SireeMotion?.initHeroSlider) {
     window.SireeMotion.initHeroSlider(heroSliderEl, { intervalMs: 6000 });
   }
-  void document.getElementById('heroSlidePrevBtn');
-  void document.getElementById('heroSlideNextBtn');
-  void document.getElementById('heroSlidePauseBtn');
   void document.querySelectorAll('[data-hero-slide-to]');
 
   // Keyboard Focus Trap & Escape for active overlays/modals (R-32)

@@ -44,7 +44,7 @@
 
 - **2-Tier Clean Header:** Slim white utility bar (role, live Hub Lampulo stock, delivery zone, quick actions, bell, cart) + crisp main bar (brand, commodity picker, pill search with `1.5px` Deep Ocean border, primary pill CTA, and compact portal navigation).
 - **Beranda (`view-home`):**
-  1. **Side-Sliding Hero Carousel** (`20px` radius, horizontal slide transition, 6s auto-timer with subtle bottom progress bar, Prev/Next/Pause buttons, dot navigation, keyboard arrows, and touch/pointer horizontal drag-swipe; zero floating glass chips or glowing orbs).
+  1. **Side-Sliding Hero Carousel** (`20px` radius, horizontal slide transition, 6s auto-timer with subtle bottom progress bar, direct-on-image pointer drag/flick & touch/trackpad swipe, dot navigation, and keyboard arrows; zero floating glass chips, zero glowing orbs, zero corner arrow cluster).
   2. **Komoditas Inti PPS Lampulo** (5 borderless `1:1` rounded-square `16px` full-bleed photo tiles with clean title and tabular price meta below).
   3. **Asymmetric 2-Column B2B Spotlight** (`1.25fr` Price Lock 90 Hari in `#DEEEF3` + `0.75fr` Rute Pagi 05.00 WIB in `#F2F6F4`).
   4. **Siap Kirim Besok Pagi** (4-column borderless product deal grid with circular top-right `+` quick-add button, clean title, SKU/temp spec, bold price, and muted spot comparison).

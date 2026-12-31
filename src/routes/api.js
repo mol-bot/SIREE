@@ -442,6 +442,10 @@ router.post('/orders', requireRoles('chef_sppg', 'admin'), async (req, res, next
     }
 
     const computedItems = [];
+    const stockDeductions = [];
+    const contractUsages = [];
+    const plannedStockByProduct = new Map();
+    const plannedContractUsed = new Map();
     let totalWeightKg = 0;
     let totalPriceRp = 0;
     let totalSavingsRp = 0;
@@ -451,23 +455,36 @@ router.post('/orders', requireRoles('chef_sppg', 'admin'), async (req, res, next
       if (!product) {
         return res.status(404).json({ success: false, error: `Produk ${item.product_id} tidak ditemukan` });
       }
-      if (Number(product.cold_storage_stock_kg) < item.qty_kg) {
+      const cumulativeQty = (plannedStockByProduct.get(product.id) || 0) + item.qty_kg;
+      if (Number(product.cold_storage_stock_kg) < cumulativeQty) {
         return res.status(409).json({
           success: false,
           error: `Stok Cold Storage Lampulo untuk ${product.name} tidak mencukupi (tersedia ${product.cold_storage_stock_kg} kg).`
         });
       }
+      plannedStockByProduct.set(product.id, cumulativeQty);
 
       const activeContract = await repo.getActiveContract(mitra.id, product.id);
+      const effectiveContract = activeContract
+        ? {
+            ...activeContract,
+            used_kg: Number(activeContract.used_kg || 0) + (plannedContractUsed.get(activeContract.id) || 0)
+          }
+        : null;
+
       const calc = calculatePriceLockLineItem({
         qtyKg: item.qty_kg,
         spotPriceRp: product.catalog_price_rp,
-        contract: activeContract
+        contract: effectiveContract
       });
 
-      await repo.adjustProductStock(product.id, -calc.qty_kg);
+      stockDeductions.push({ product_id: product.id, qty_kg: calc.qty_kg });
       if (activeContract && calc.locked_qty_kg > 0) {
-        await repo.updateContractUsage(activeContract.id, calc.locked_qty_kg);
+        plannedContractUsed.set(
+          activeContract.id,
+          (plannedContractUsed.get(activeContract.id) || 0) + calc.locked_qty_kg
+        );
+        contractUsages.push({ contract_id: activeContract.id, added_kg: calc.locked_qty_kg });
       }
 
       totalWeightKg += calc.qty_kg;
@@ -492,26 +509,30 @@ router.post('/orders', requireRoles('chef_sppg', 'admin'), async (req, res, next
     const orderCode = `SR-2026-${numSuffix}`;
     const now = new Date().toISOString();
 
-    const order = await repo.createOrder({
-      id: `ORD-${orderCode}`,
-      order_code: orderCode,
-      mitra_id: mitra.id,
-      mitra_name: mitra.name,
-      source: 'MANUAL',
-      fulfillment_type: parsed.data.fulfillment_type,
-      status: parsed.data.fulfillment_type === 'DIRECT_PICKUP' ? 'READY_FOR_PICKUP' : 'CONFIRMED',
-      delivery_slot:
-        parsed.data.fulfillment_type === 'DIRECT_PICKUP'
-          ? `${parsed.data.delivery_slot} (Direct On-Site Pickup PPS Lampulo)`
-          : parsed.data.delivery_slot,
-      total_net_yield_kg: totalWeightKg,
-      actual_received_kg: null,
-      total_price_rp: totalPriceRp,
-      batch_code: `BATCH-LMP-${numSuffix}`,
-      items: computedItems,
-      approved_by: req.user.full_name,
-      approved_at: now,
-      created_at: now
+    const order = await repo.createOrderAtomic({
+      order: {
+        id: `ORD-${orderCode}`,
+        order_code: orderCode,
+        mitra_id: mitra.id,
+        mitra_name: mitra.name,
+        source: 'MANUAL',
+        fulfillment_type: parsed.data.fulfillment_type,
+        status: parsed.data.fulfillment_type === 'DIRECT_PICKUP' ? 'READY_FOR_PICKUP' : 'CONFIRMED',
+        delivery_slot:
+          parsed.data.fulfillment_type === 'DIRECT_PICKUP'
+            ? `${parsed.data.delivery_slot} (Direct On-Site Pickup PPS Lampulo)`
+            : parsed.data.delivery_slot,
+        total_net_yield_kg: totalWeightKg,
+        actual_received_kg: null,
+        total_price_rp: totalPriceRp,
+        batch_code: `BATCH-LMP-${numSuffix}`,
+        items: computedItems,
+        approved_by: req.user.full_name,
+        approved_at: now,
+        created_at: now
+      },
+      stockDeductions,
+      contractUsages
     });
 
     const invoicePreview = calculateInvoiceDeterministic({

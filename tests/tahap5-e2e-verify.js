@@ -1,6 +1,8 @@
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 const app = require('../server');
-const { resetMemoryStore } = require('../src/db/database');
+const { resetMemoryStore, repo } = require('../src/db/database');
 
 async function login(base, email, password) {
   const res = await fetch(`${base}/api/auth/login`, {
@@ -154,6 +156,131 @@ async function runE2E() {
     });
     assert.strictEqual(badSniRes.status, 422, 'Skor SNI < 7 wajib ditolak HTTP 422');
     console.log('6) [PASS] Guardrail SNI 2729:2021 menolak batch dengan skor organoleptik 6.2 (HTTP 422).');
+
+    // 7. Regresi P0 #1: vercel.json valid JSON & route statis mencocokkan /motion.js
+    const vercelCfg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8'));
+    const staticRoute = (vercelCfg.routes || []).find((r) => r.dest === '/public/$1');
+    assert.ok(staticRoute, 'Route statis /public/$1 harus ada di vercel.json');
+    assert.ok(new RegExp(`^${staticRoute.src}$`).test('/motion.js'), 'Route statis vercel.json wajib mencocokkan /motion.js');
+    console.log('7) [PASS] P0 #1 vercel.json valid dan melayani /motion.js.');
+
+    // 8. Regresi P0 #5: POST /api/auth/register menyimpan dan mengembalikan npwp mitra
+    const regNpwp = '09.881.220.4-101.000';
+    const regRes = await fetch(`${base}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mitraName: 'Katering Pesisir Banda Aceh',
+        mitraType: 'CATERING',
+        picName: 'Bpk. Rizki Maulana',
+        email: 'rizki.pesisir@katering-bna.id',
+        whatsapp: '081269009988',
+        npwp: regNpwp,
+        address: 'Jl. Iskandar Muda No. 21, Banda Aceh',
+        district: 'Banda Aceh',
+        password: 'KateringBna#2026!'
+      })
+    });
+    const regData = await regRes.json();
+    assert.strictEqual(regRes.status, 201, 'Registrasi mitra baru dengan NPWP harus berhasil HTTP 201');
+    assert.strictEqual(regData.mitra.npwp, regNpwp, 'Respons registrasi harus mengembalikan npwp');
+    const mitraSelfRes = await fetch(`${base}/api/mitra`, {
+      headers: { Authorization: `Bearer ${regData.token}` }
+    });
+    const mitraSelfData = await mitraSelfRes.json();
+    assert.strictEqual(mitraSelfRes.status, 200);
+    assert.strictEqual(mitraSelfData.mitra[0].npwp, regNpwp, 'GET /api/mitra harus menyimpan npwp mitra');
+    console.log('8) [PASS] P0 #5 Registrasi mitra menyimpan & mengembalikan NPWP.');
+
+    // 9. Regresi P0 #4: POST /api/invoices/:id/pay wajib 409 untuk LUNAS, ESKALASI_CFO, dan order DISPUTED
+    const repayLunasRes = await fetch(`${base}/api/invoices/${issuedInv.id}/pay`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${chefToken}` },
+      body: JSON.stringify({ payment_method: 'VA Bank Syariah Indonesia (BSI)' })
+    });
+    assert.strictEqual(repayLunasRes.status, 409, 'Faktur LUNAS tidak boleh dibayar ulang (HTTP 409)');
+
+    const escalatedInv = await repo.upsertInvoice({
+      ...issuedInv,
+      id: 'INV-TEST-ESKALASI-01',
+      invoice_code: 'INV-SR-2026-ESC01',
+      payment_status: 'ESKALASI_CFO',
+      eskalasi_cfo: true,
+      paid_at: null
+    });
+    const payEscRes = await fetch(`${base}/api/invoices/${escalatedInv.id}/pay`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${chefToken}` },
+      body: JSON.stringify({ payment_method: 'VA Bank Syariah Indonesia (BSI)' })
+    });
+    assert.strictEqual(payEscRes.status, 409, 'Faktur ESKALASI_CFO wajib ditolak HTTP 409');
+
+    await repo.updateOrderStatus(createdOrder.id, { status: 'DISPUTED' });
+    const disputedOrderInv = await repo.upsertInvoice({
+      ...issuedInv,
+      id: 'INV-TEST-DISPUTED-01',
+      invoice_code: 'INV-SR-2026-DSP01',
+      order_id: createdOrder.id,
+      payment_status: 'MENUNGGU_PEMBAYARAN',
+      eskalasi_cfo: false,
+      paid_at: null
+    });
+    const payDisputedRes = await fetch(`${base}/api/invoices/${disputedOrderInv.id}/pay`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${chefToken}` },
+      body: JSON.stringify({ payment_method: 'VA Bank Syariah Indonesia (BSI)' })
+    });
+    assert.strictEqual(payDisputedRes.status, 409, 'Faktur untuk order DISPUTED wajib ditolak HTTP 409');
+    console.log('9) [PASS] P0 #4 Guard backend menolak bayar faktur LUNAS, ESKALASI_CFO, dan DISPUTED (HTTP 409).');
+
+    // 10. Regresi P0 #6: GET /api/overview dan GET /api/esg menghitung volume riil tanpa offset + 420
+    const ordersResp = await (await fetch(`${base}/api/orders`, {
+      headers: { Authorization: `Bearer ${chefToken}` }
+    })).json();
+    const expectedRealVolume = ordersResp.orders.reduce((s, o) => s + Number(o.total_net_yield_kg || 0), 0);
+    const overviewResp = await (await fetch(`${base}/api/overview`, {
+      headers: { Authorization: `Bearer ${chefToken}` }
+    })).json();
+    const esgResp = await (await fetch(`${base}/api/esg`, {
+      headers: { Authorization: `Bearer ${chefToken}` }
+    })).json();
+    assert.strictEqual(overviewResp.kpis.total_volume_fillet_kg, expectedRealVolume, 'KPI volume overview harus murni dari order riil tanpa +420');
+    assert.strictEqual(esgResp.esg.volume_fillet_kg, expectedRealVolume, 'Volume ESG harus murni dari order riil tanpa +420');
+    console.log(`10) [PASS] P0 #6 Overview & ESG memakai volume riil (${expectedRealVolume} kg) tanpa offset +420.`);
+
+    // 11. Regresi P0 #3: POST /api/orders multi-item atomik (item ke-2 melebihi stok -> item ke-1 tidak berkurang)
+    const prodBefore1 = await repo.getProductById('tongkol-iqf');
+    const prodBefore2 = await repo.getProductById('tongkol-chilled');
+    const atomicFailRes = await fetch(`${base}/api/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${chefToken}` },
+      body: JSON.stringify({
+        fulfillment_type: 'COLD_CHAIN_DELIVERY',
+        delivery_slot: 'Besok Pagi (05:00 - 06:00 WIB)',
+        items: [
+          { product_id: 'tongkol-iqf', qty_kg: 10 },
+          { product_id: 'tongkol-chilled', qty_kg: Number(prodBefore2.cold_storage_stock_kg) + 50 }
+        ]
+      })
+    });
+    assert.strictEqual(atomicFailRes.status, 409, 'Order dengan item ke-2 melebihi stok wajib ditolak HTTP 409');
+    const prodAfter1 = await repo.getProductById('tongkol-iqf');
+    assert.strictEqual(
+      prodAfter1.cold_storage_stock_kg,
+      prodBefore1.cold_storage_stock_kg,
+      'Stok item ke-1 tidak boleh berkurang ketika item ke-2 gagal validasi stok'
+    );
+    console.log('11) [PASS] P0 #3 Order multi-item atomik mencegah mutasi parsial saat item ke-2 kurang stok.');
+
+    // 12. Regresi P0 #2 & #3: database.js bebas silent .catch(() => {}) dan migrasi 002 tersedia
+    const dbSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'db', 'database.js'), 'utf8');
+    assert.ok(!dbSource.includes('.catch(() => {})'), 'src/db/database.js tidak boleh mengandung .catch(() => {})');
+    const migration002 = fs.readFileSync(
+      path.join(__dirname, '..', 'supabase', 'migrations', '002_siree_auth_persistence.sql'),
+      'utf8'
+    );
+    assert.ok(migration002.includes('CREATE TABLE IF NOT EXISTS public.app_users'), 'Migrasi 002 wajib mendefinisikan public.app_users');
+    console.log('12) [PASS] P0 #2 & #3 src/db/database.js bebas silent catch dan migrasi 002_siree_auth_persistence.sql valid.');
 
     console.log('\n=== SEMUA PENGUJIAN END-TO-END TAHAP 5 LULUS 100% ===');
   } finally {

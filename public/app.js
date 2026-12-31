@@ -90,7 +90,7 @@ const APP = {
   wasteLogs: [],
   agentRuns: [],
   escalationTickets: [],
-  publicConfig: { admin_wa_number: '628116800001' },
+  publicConfig: { admin_wa_number: '6282260362389' },
   activePayInvoiceId: null,
   hasAnimatedImpact: false
 };
@@ -401,13 +401,13 @@ function renderContextualHeadActions() {
 
 // --- PUBLIC CONFIG & FOOTER WA SYNC ---
 function syncPublicConfigChrome() {
-  const waNum = String(APP.publicConfig?.admin_wa_number || '628116800001').replace(/\D/g, '');
+  const waNum = String(APP.publicConfig?.admin_wa_number || '6282260362389').replace(/\D/g, '');
   const waLink = document.getElementById('footerWaLink');
   const waDisplay = document.getElementById('footerWaDisplay');
   if (waLink) waLink.href = `https://wa.me/${waNum}`;
   if (waDisplay) {
     const formatted = waNum.startsWith('62')
-      ? `+62 ${waNum.slice(2, 5)}-${waNum.slice(5, 9)}-${waNum.slice(9)}`
+      ? `+62 ${waNum.slice(2, 5)} ${waNum.slice(5, 9)} ${waNum.slice(9)}`
       : `+${waNum}`;
     waDisplay.textContent = `${formatted} (WhatsApp)`;
   }
@@ -448,7 +448,7 @@ async function loadPublicBootstrap() {
   try {
     const [prodRes, cfgRes] = await Promise.all([
       fetch('/api/products').then((r) => r.json()).catch(() => ({ products: [] })),
-      fetch('/api/config/public').then((r) => r.json()).catch(() => ({ admin_wa_number: '628116800001' }))
+      fetch('/api/config/public').then((r) => r.json()).catch(() => ({ admin_wa_number: '6282260362389' }))
     ]);
     if (Array.isArray(prodRes.products) && prodRes.products.length > 0) {
       APP.products = prodRes.products;
@@ -529,7 +529,7 @@ async function refreshAllData() {
       apiFetch('/api/hub/waste'),
       apiFetch('/api/orchestrator/runs'),
       apiFetch('/api/escalations'),
-      fetch('/api/config/public').then((r) => r.json()).catch(() => ({ admin_wa_number: '628116800001' }))
+      fetch('/api/config/public').then((r) => r.json()).catch(() => ({ admin_wa_number: '6282260362389' }))
     ]);
 
     APP.overview = ov;

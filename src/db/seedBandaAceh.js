@@ -609,7 +609,7 @@ function buildSeedUsers() {
       role: 'admin',
       mitra_id: null,
       mitra_name: 'Modern Processing Hub PPS Kutaraja Lampulo',
-      phone: '0811-6800-001'
+      phone: '0822-6036-2389'
     }
   ];
 }

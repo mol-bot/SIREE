@@ -22,8 +22,8 @@ if (nodeEnv === 'production' && (!process.env.JWT_SECRET || jwtSecret === DEFAUL
 }
 
 function sanitizeWaNumber(raw) {
-  const digits = String(raw || '628116800001').replace(/\D/g, '');
-  return digits.length >= 10 ? digits : '628116800001';
+  const digits = String(raw || '6282260362389').replace(/\D/g, '');
+  return digits.length >= 10 ? digits : '6282260362389';
 }
 
 const env = {
@@ -49,7 +49,7 @@ const env = {
   LLM_TIMEOUT_MS: parseInt(process.env.LLM_TIMEOUT_MS || '12000', 10),
   AGENT_CACHE_TTL_MS: parseInt(process.env.AGENT_CACHE_TTL_MS || '300000', 10),
   NEXT_PUBLIC_ADMIN_WA_NUMBER: sanitizeWaNumber(
-    process.env.NEXT_PUBLIC_ADMIN_WA_NUMBER || process.env.ADMIN_WA_NUMBER || '628116800001'
+    process.env.NEXT_PUBLIC_ADMIN_WA_NUMBER || process.env.ADMIN_WA_NUMBER || '6282260362389'
   )
 };
 

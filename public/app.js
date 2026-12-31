@@ -52,7 +52,7 @@ const VIEW_META = {
   hub: {
     breadcrumb: 'OPERASIONAL / LAMPULO',
     title: 'Processing Hub PPS Lampulo & Dampak ESG',
-    subtitle: 'Penerimaan ikan TPI Lampulo, Hard-Block QC SNI < 7.0 (HTTP 422), kontrol rendemen fillet 45%-58%, serta log Zero Waste Maggot BSF Aceh Besar.'
+    subtitle: 'Penerimaan ikan TPI Lampulo, tolak otomatis QC SNI < 7.0, kontrol rendemen fillet 45%-58%, serta log Zero Waste Maggot BSF Aceh Besar.'
   }
 };
 
@@ -1014,15 +1014,15 @@ function renderOverview() {
   const latestRun = APP.agentRuns[0];
   if (stepperMeta && stepperTrack) {
     if (latestRun) {
-      const modeTag = latestRun.execution_mode === 'llm_verified' ? 'Gemini Verified' : 'Deterministic Fallback';
-      stepperMeta.textContent = `${latestRun.id} · ${modeTag} · Zod Validated`;
+      const modeTag = latestRun.execution_mode === 'llm_verified' ? 'Gemini Terverifikasi' : 'Guardrail Lokal';
+      stepperMeta.textContent = `${latestRun.id} · ${modeTag} · Tervalidasi`;
       const steps = Array.isArray(latestRun.execution_steps_json) && latestRun.execution_steps_json.length > 0
         ? latestRun.execution_steps_json
         : [
             { title: 'Orchestrator Routing', status: 'completed' },
             { title: 'Context Fetch DB', status: 'completed' },
             { title: 'Guardrail Deterministik', status: 'completed' },
-            { title: 'Validasi Skema Zod', status: 'completed' },
+            { title: 'Validasi Skema Data', status: 'completed' },
             { title: `HITL: ${latestRun.hitl_status}`, status: String(latestRun.hitl_status).startsWith('MENUNGGU_') ? 'waiting_hitl' : 'completed' }
           ];
       stepperTrack.innerHTML = steps
@@ -1036,7 +1036,7 @@ function renderOverview() {
         )
         .join('');
     } else {
-      stepperMeta.textContent = 'Zod Validated · Cache TTL 5m';
+      stepperMeta.textContent = 'Tervalidasi Guardrail · Cache 5 Menit';
     }
   }
 
@@ -1979,16 +1979,17 @@ function renderHubAndEsg() {
       ? `<div class="state-box">Belum ada log eksekusi Central Orchestrator pada sesi ini.</div>`
       : APP.agentRuns
           .slice(0, 6)
-          .map(
-            (r) => `
+          .map((r) => {
+            const modeLabel = r.execution_mode === 'llm_verified' ? 'Gemini Terverifikasi' : 'Guardrail Lokal';
+            return `
           <div class="simple-list-item">
             <div>
               <strong class="mono-text">${esc(r.id)}</strong> · ${esc(r.agent_label || r.agent_name)}
-              <div>Event: ${esc(r.trigger_event)} · Mode: ${esc(r.execution_mode)}</div>
+              <div>Pemicu: ${esc(r.trigger_event)} · Mode: ${esc(modeLabel)}</div>
             </div>
             ${getHitlStatusBadge(r.hitl_status)}
-          </div>`
-          )
+          </div>`;
+          })
           .join('');
 }
 
@@ -2025,6 +2026,7 @@ function renderCart() {
       );
       let lineSubtotal = qty * p.price_lock_rp;
       let lineSavings = Math.max(0, (Number(p.catalog_price_rp) - Number(p.price_lock_rp)) * qty);
+      let formulaText = `${fmtKg(qty)} x ${fmtRp(p.price_lock_rp)} = ${fmtRp(lineSubtotal)}`;
       if (activeContract) {
         const remQuota = Math.max(0, Number(activeContract.quota_kg) - Number(activeContract.used_kg));
         if (qty > remQuota) {
@@ -2032,6 +2034,10 @@ function renderCart() {
           const spotQty = qty - lockedQty;
           lineSubtotal = lockedQty * Number(activeContract.locked_price_rp) + spotQty * Number(p.catalog_price_rp);
           lineSavings = Math.max(0, (Number(p.catalog_price_rp) - Number(activeContract.locked_price_rp)) * lockedQty);
+          formulaText =
+            lockedQty > 0
+              ? `${fmtKg(lockedQty)} x ${fmtRp(activeContract.locked_price_rp)} + ${fmtKg(spotQty)} spot x ${fmtRp(p.catalog_price_rp)} = ${fmtRp(lineSubtotal)}`
+              : `${fmtKg(spotQty)} spot x ${fmtRp(p.catalog_price_rp)} = ${fmtRp(lineSubtotal)}`;
           overflowNotices.push(`${p.name}: ${fmtKg(spotQty)} melebihi sisa kuota kontrak (${fmtKg(remQuota)}) sehingga memakai tarif spot.`);
         }
       }
@@ -2041,7 +2047,7 @@ function renderCart() {
         <div class="cart-item-card">
           <div>
             <strong>${esc(p.name)}</strong>
-            <div class="mono-text">${fmtKg(qty)} x ${fmtRp(p.price_lock_rp)} = ${fmtRp(lineSubtotal)}</div>
+            <div class="mono-text">${formulaText}</div>
             <div class="cart-qty-stepper">
               <button type="button" class="cart-qty-btn" data-cart-delta="-5" data-cart-id="${esc(prodId)}" aria-label="Kurangi 5 kg ${esc(p.name)}">-5</button>
               <button type="button" class="cart-qty-btn" data-cart-delta="5" data-cart-id="${esc(prodId)}" aria-label="Tambah 5 kg ${esc(p.name)}">+5</button>
@@ -2742,14 +2748,14 @@ function initEvents() {
       });
       if (resBox) {
         resBox.className = 'http-console-box ok mono-text';
-        resBox.textContent = `HTTP 200 OK · BATCH ${res.batch.batch_code} LOLOS QC (SNI ${res.sni_check.score} >= 7.0) · Rendemen ${res.yield_evaluation.actual_yield_pct}%.`;
+        resBox.textContent = `LOLOS QC · Batch ${res.batch.batch_code} memenuhi standar SNI ${res.sni_check.score} (>= 7.0) · Rendemen ${res.yield_evaluation.actual_yield_pct}%.`;
       }
       showToast(`Batch ${res.batch.batch_code} LOLOS SNI (${res.sni_check.score}).`);
       await refreshAllData();
     } catch (err) {
       if (resBox) {
         resBox.className = 'http-console-box err mono-text';
-        resBox.textContent = `HTTP 422 UNPROCESSABLE · ${err.message}`;
+        resBox.textContent = `DITOLAK GUARDRAIL SNI · ${err.message}`;
       }
       showToast(err.message, true);
     } finally {
@@ -2757,7 +2763,7 @@ function initEvents() {
     }
   });
 
-  // Simulasi SNI 8.6 & SNI 6.4 (422) quick buttons (Figma 2:1748)
+  // Simulasi SNI 8.6 & SNI 6.4 quick buttons (Figma 2:1748)
   document.getElementById('simSniPassBtn')?.addEventListener('click', () => {
     const inp = document.getElementById('inbSniScore');
     if (inp) inp.value = '8.6';
@@ -2771,7 +2777,7 @@ function initEvents() {
     if (inp) inp.value = '6.4';
     if (resBox) {
       resBox.className = 'http-console-box err mono-text';
-      resBox.textContent = 'HTTP 422 SIMULASI: Skor SNI 6.4 (< 7.0) DITOLAK oleh Guardrail SNI 2729:2021. Klik validasi untuk uji blokir server.';
+      resBox.textContent = 'SIMULASI TOLAK SNI: Skor SNI 6.4 (< 7.0) akan ditolak oleh Guardrail SNI 2729:2021. Klik validasi untuk uji blokir server.';
     }
   });
 

@@ -122,7 +122,21 @@ a[href], button:not(:disabled), select:not(:disabled), summary, label[for], inpu
 
 button:disabled, input:disabled, select:disabled {
   cursor: not-allowed;
-  opacity: 0.56;
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  background: #edf4f6;
+  color: #4b5d63;
+  border-color: #789098;
+  box-shadow: none;
+}
+
+input:disabled,
+select:disabled {
+  background: #f5f8f9;
+  color: #4b5d63;
+  border-color: #789098;
 }
 
 :focus-visible {
@@ -268,13 +282,15 @@ button:disabled, input:disabled, select:disabled {
 }
 
 .btn-tertiary {
-  background: transparent;
-  color: var(--text-body);
+  background: var(--bg-subtle);
+  color: var(--deep-ocean);
+  border-color: var(--border-default);
 }
 
 .btn-tertiary:hover:not(:disabled) {
-  background: var(--bg-subtle);
+  background: var(--callout-ice);
   color: var(--deep-ocean);
+  border-color: var(--marine-primary);
 }
 
 .btn-danger {
@@ -566,7 +582,9 @@ button:disabled, input:disabled, select:disabled {
 }
 
 .figma-search-pill:focus-within {
-  box-shadow: 0 0 0 3px rgba(21, 91, 120, 0.16);
+  border-color: var(--marine-primary);
+  outline: 2px solid var(--marine-primary);
+  outline-offset: 2px;
 }
 
 .search-leading-icon {
@@ -923,7 +941,7 @@ button:disabled, input:disabled, select:disabled {
 
 .hero-spec-row .mono-text {
   font-size: 11px;
-  color: var(--sea-glass);
+  color: #d7f2f5;
 }
 
 .hero-spec-row strong {
@@ -1612,6 +1630,7 @@ button:disabled, input:disabled, select:disabled {
 .status-badge {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   padding: 3px 10px;
   border-radius: 6px;
   font-family: var(--font-mono);
@@ -1901,8 +1920,8 @@ button:disabled, input:disabled, select:disabled {
 
 .form-input:focus {
   border-color: var(--marine-primary);
-  box-shadow: 0 0 0 3px rgba(21, 91, 120, 0.14);
-  outline: none;
+  outline: 2px solid var(--marine-primary);
+  outline-offset: 2px;
 }
 
 .field-help {
@@ -3615,13 +3634,14 @@ button:disabled, input:disabled, select:disabled {
   .hero-dot-btn {
     width: 44px;
     height: 44px;
-    padding: 18px 14px;
+    padding: 18px;
     background-clip: content-box;
   }
 
   .hero-dot-btn.active {
     width: 44px;
-    padding: 18px 8px;
+    padding: 18px 10px;
+    background-clip: content-box;
   }
 
   .hero-slide {

@@ -649,6 +649,15 @@ const repo = {
       };
     }
 
+    if (order.mitra_id && Number(order.total_price_rp || 0) > 0) {
+      const mIdx = memoryStore.mitra.findIndex((m) => m.id === order.mitra_id);
+      if (mIdx !== -1) {
+        memoryStore.mitra[mIdx].credit_used_rp = Math.round(
+          Number(memoryStore.mitra[mIdx].credit_used_rp || 0) + Number(order.total_price_rp)
+        );
+      }
+    }
+
     memoryStore.orders.unshift(clone(order));
     return clone(order);
   },
@@ -699,6 +708,15 @@ const repo = {
                  END
              WHERE id = $2`,
             [usage.added_kg, usage.contract_id]
+          );
+        }
+
+        if (order.mitra_id && Number(order.total_price_rp || 0) > 0) {
+          await client.query(
+            `UPDATE public.mitra
+             SET credit_used_rp = credit_used_rp + $1
+             WHERE id = $2`,
+            [Math.round(Number(order.total_price_rp)), order.mitra_id]
           );
         }
 
@@ -774,6 +792,15 @@ const repo = {
       }
     }
 
+    if (order.mitra_id && Number(order.total_price_rp || 0) > 0) {
+      const mIdx = memoryStore.mitra.findIndex((m) => m.id === order.mitra_id);
+      if (mIdx !== -1) {
+        memoryStore.mitra[mIdx].credit_used_rp = Math.round(
+          Number(memoryStore.mitra[mIdx].credit_used_rp || 0) + Number(order.total_price_rp)
+        );
+      }
+    }
+
     memoryStore.orders.unshift(clone(order));
     return clone(order);
   },
@@ -814,6 +841,15 @@ const repo = {
   async cancelOrderAtomic(orderId) {
     if (isPg()) {
       return withPgTransaction(async (client) => {
+        if (order.mitra_id && Number(order.total_price_rp || 0) > 0) {
+          await client.query(
+            `UPDATE public.mitra
+             SET credit_used_rp = credit_used_rp + $1
+             WHERE id = $2`,
+            [Math.round(Number(order.total_price_rp)), order.mitra_id]
+          );
+        }
+
         const orderRes = await client.query(
           `SELECT * FROM public.orders WHERE id = $1 OR order_code = $1 FOR UPDATE`,
           [orderId]
@@ -1113,6 +1149,80 @@ const repo = {
 
     memoryStore.inbound_batches.unshift(clone(batch));
     return clone(batch);
+  },
+
+  async createInboundBatchWithRestock({ batch, fishType, storageMode, addedKg }) {
+    const qtyToAdd = round2(Number(addedKg || 0));
+
+    if (isPg()) {
+      return withPgTransaction(async (client) => {
+        const batchRes = await client.query(
+          `INSERT INTO public.inbound_batches (
+             id, batch_code, source_tpi, fish_type, raw_weight_kg, net_fillet_kg,
+             actual_yield_pct, sni_organoleptic_score, storage_mode, qc_status, received_at
+           )
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+           RETURNING *`,
+          [
+            batch.id,
+            batch.batch_code,
+            batch.source_tpi,
+            batch.fish_type,
+            batch.raw_weight_kg,
+            batch.net_fillet_kg,
+            batch.actual_yield_pct,
+            batch.sni_organoleptic_score,
+            batch.storage_mode,
+            batch.qc_status,
+            batch.received_at
+          ]
+        );
+
+        let updatedProduct = null;
+        if (qtyToAdd > 0) {
+          const prodRes = await client.query(
+            `UPDATE public.products
+             SET cold_storage_stock_kg = ROUND((cold_storage_stock_kg + $1)::numeric, 2),
+                 updated_at = NOW()
+             WHERE id = (
+               SELECT id FROM public.products
+               WHERE fish_type = $2 AND category = $3
+               ORDER BY id ASC
+               LIMIT 1
+             )
+             RETURNING *`,
+            [qtyToAdd, fishType, storageMode]
+          );
+          if (prodRes.rows[0]) {
+            updatedProduct = normalizeProductRow(prodRes.rows[0]);
+          }
+        }
+
+        return {
+          batch: normalizeInboundRow(batchRes.rows[0]),
+          updatedProduct
+        };
+      });
+    }
+
+    memoryStore.inbound_batches.unshift(clone(batch));
+    let updatedProduct = null;
+    if (qtyToAdd > 0) {
+      const pIdx = memoryStore.products.findIndex(
+        (p) => p.fish_type === fishType && p.category === storageMode
+      );
+      if (pIdx !== -1) {
+        memoryStore.products[pIdx].cold_storage_stock_kg = round2(
+          Number(memoryStore.products[pIdx].cold_storage_stock_kg) + qtyToAdd
+        );
+        updatedProduct = clone(memoryStore.products[pIdx]);
+      }
+    }
+
+    return {
+      batch: clone(batch),
+      updatedProduct
+    };
   },
 
   async listWasteLogs() {

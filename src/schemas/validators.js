@@ -76,14 +76,19 @@ const coldChainLogSchema = z.object({
   notes: z.string().trim().max(500).optional().default('')
 });
 
-const inboundBatchSchema = z.object({
-  source_tpi: z.string().trim().min(3).default('TPI PPS Kutaraja Lampulo, Banda Aceh'),
-  fish_type: z.enum(['TONGKOL', 'KAKAP_MERAH', 'TENGGIRI', 'KERAPU']),
-  raw_weight_kg: z.number().positive().max(10000),
-  net_fillet_kg: z.number().positive().max(10000),
-  sni_organoleptic_score: z.number().min(1).max(9),
-  storage_mode: z.enum(['Chilled', 'IQF'])
-});
+const inboundBatchSchema = z
+  .object({
+    source_tpi: z.string().trim().min(3).default('TPI PPS Kutaraja Lampulo, Banda Aceh'),
+    fish_type: z.enum(['TONGKOL', 'KAKAP_MERAH', 'TENGGIRI', 'KERAPU']),
+    raw_weight_kg: z.number().positive().max(10000),
+    net_fillet_kg: z.number().positive().max(10000),
+    sni_organoleptic_score: z.number().min(1).max(9),
+    storage_mode: z.enum(['Chilled', 'IQF'])
+  })
+  .refine((d) => d.net_fillet_kg <= d.raw_weight_kg, {
+    message: 'Berat fillet bersih tidak boleh melebihi berat ikan utuh',
+    path: ['net_fillet_kg']
+  });
 
 const wasteLogSchema = z.object({
   batch_code: z.string().trim().min(3),

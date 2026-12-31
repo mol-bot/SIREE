@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -32,6 +33,12 @@ const {
   resolveScopedMitraId
 } = require('../middleware/auth');
 const { authRateLimiter, orchestratorRateLimiter } = require('../middleware/security');
+
+function generateUniqueCode(prefix) {
+  const ts = Date.now().toString(36).toUpperCase().slice(-4);
+  const rand = crypto.randomBytes(3).toString('hex').toUpperCase();
+  return `${prefix}-${ts}${rand}`;
+}
 
 function signToken(user) {
   return jwt.sign(
@@ -129,9 +136,9 @@ router.post('/auth/register', authRateLimiter, async (req, res, next) => {
       });
     }
 
-    const suffix = Math.floor(100 + Math.random() * 900);
-    const mitraId = `MITRA-BNA-${suffix}`;
-    const userId = `USR-MITRA-${suffix}`;
+    const uniqueSuffix = generateUniqueCode('M').slice(2);
+    const mitraId = `MITRA-BNA-${uniqueSuffix}`;
+    const userId = `USR-MITRA-${uniqueSuffix}`;
 
     const newMitra = {
       id: mitraId,
@@ -322,11 +329,19 @@ router.post('/contracts', requireRoles('chef_sppg', 'cfo', 'admin'), async (req,
       return res.status(404).json({ success: false, error: 'Mitra atau produk tidak ditemukan' });
     }
 
+    const existingActiveContract = await repo.getActiveContract(mitra.id, product.id);
+    if (existingActiveContract) {
+      return res.status(409).json({
+        success: false,
+        error: `Mitra sudah memiliki kontrak aktif (${existingActiveContract.id}) untuk ${product.name}. Gunakan fitur Top-Up Kuota untuk menambah plafon.`
+      });
+    }
+
     const validUntilDate = new Date();
     validUntilDate.setMonth(validUntilDate.getMonth() + parsed.data.duration_months);
 
     const newContract = await repo.createContract({
-      id: `KONTRAK-PL-2026-${Math.floor(100 + Math.random() * 900)}`,
+      id: generateUniqueCode('KONTRAK-PL-2026'),
       mitra_id: mitra.id,
       mitra_name: mitra.name,
       product_id: product.id,
@@ -339,7 +354,8 @@ router.post('/contracts', requireRoles('chef_sppg', 'cfo', 'admin'), async (req,
       duration_months: parsed.data.duration_months,
       valid_until: validUntilDate.toISOString().slice(0, 10),
       status: 'ACTIVE',
-      topup_requested: false
+      topup_requested: false,
+      approved_by: req.user.full_name
     });
 
     const estimatedSavingsRp = (product.catalog_price_rp - product.price_lock_rp) * parsed.data.quota_kg;
@@ -506,8 +522,8 @@ router.post('/orders', requireRoles('chef_sppg', 'admin'), async (req, res, next
       });
     }
 
-    const numSuffix = Math.floor(1000 + Math.random() * 9000);
-    const orderCode = `SR-2026-${numSuffix}`;
+    const orderCode = generateUniqueCode('SR-2026');
+    const batchCode = generateUniqueCode('BATCH-LMP');
     const now = new Date().toISOString();
 
     const order = await repo.createOrderAtomic({
@@ -526,7 +542,7 @@ router.post('/orders', requireRoles('chef_sppg', 'admin'), async (req, res, next
         total_net_yield_kg: totalWeightKg,
         actual_received_kg: null,
         total_price_rp: totalPriceRp,
-        batch_code: `BATCH-LMP-${numSuffix}`,
+        batch_code: batchCode,
         items: computedItems,
         approved_by: req.user.full_name,
         approved_at: now,
@@ -725,6 +741,10 @@ router.post('/invoices/:id/pay', requireRoles('chef_sppg', 'cfo', 'admin'), asyn
       paid_at: new Date().toISOString()
     });
 
+    if (updated.mitra_id && Number(updated.total_rp || 0) > 0) {
+      await repo.adjustMitraCredit(updated.mitra_id, -Number(updated.total_rp));
+    }
+
     res.json({
       success: true,
       message: `Pembayaran faktur ${updated.invoice_code} berhasil diverifikasi LUNAS.`,
@@ -814,7 +834,7 @@ router.post('/cold-chain/logs', requireRoles('logistics', 'admin'), async (req, 
       ice_gel_verified: parsed.data.ice_gel_verified,
       handover_verified: parsed.data.handover_verified,
       order_id: parsed.data.order_id || null,
-      batch_code: parsed.data.batch_code || `BATCH-LMP-${Math.floor(421 + Math.random() * 500)}`,
+      batch_code: parsed.data.batch_code || generateUniqueCode('BATCH-LMP'),
       commodity_label: parsed.data.mode === 'CHILLED' ? 'Zona Chilled (-2°C s.d. 0°C)' : 'Zona IQF (-18°C s.d. -20°C)',
       net_yield_kg: 0,
       total_rp: 0,
@@ -864,27 +884,34 @@ router.post('/hub/inbound', requireRoles('admin'), async (req, res, next) => {
     }
 
     const yieldEval = evaluateActualYield(parsed.data.raw_weight_kg, parsed.data.net_fillet_kg);
-    const batchCode = `BATCH-LMP-${Math.floor(421 + Math.random() * 500)}`;
+    const batchCode = generateUniqueCode('BATCH-LMP');
 
-    const batch = await repo.createInboundBatch({
-      id: `INB-${Date.now().toString(36).toUpperCase()}`,
-      batch_code: batchCode,
-      source_tpi: parsed.data.source_tpi,
-      fish_type: parsed.data.fish_type,
-      raw_weight_kg: parsed.data.raw_weight_kg,
-      net_fillet_kg: parsed.data.net_fillet_kg,
-      actual_yield_pct: yieldEval.actual_yield_pct,
-      sni_organoleptic_score: sniCheck.score,
-      storage_mode: parsed.data.storage_mode,
-      qc_status: 'QC_PASSED',
-      received_at: new Date().toISOString()
+    const { batch, updatedProduct } = await repo.createInboundBatchWithRestock({
+      batch: {
+        id: generateUniqueCode('INB'),
+        batch_code: batchCode,
+        source_tpi: parsed.data.source_tpi,
+        fish_type: parsed.data.fish_type,
+        raw_weight_kg: parsed.data.raw_weight_kg,
+        net_fillet_kg: parsed.data.net_fillet_kg,
+        actual_yield_pct: yieldEval.actual_yield_pct,
+        sni_organoleptic_score: sniCheck.score,
+        storage_mode: parsed.data.storage_mode,
+        qc_status: 'QC_PASSED',
+        received_at: new Date().toISOString()
+      },
+      fishType: parsed.data.fish_type,
+      storageMode: parsed.data.storage_mode,
+      addedKg: parsed.data.net_fillet_kg
     });
 
     return res.status(201).json({
       success: true,
       batch,
       sni_check: sniCheck,
-      yield_evaluation: yieldEval
+      yield_evaluation: yieldEval,
+      updated_product_id: updatedProduct ? updatedProduct.id : null,
+      updated_product_stock_kg: updatedProduct ? updatedProduct.cold_storage_stock_kg : null
     });
   } catch (err) {
     next(err);

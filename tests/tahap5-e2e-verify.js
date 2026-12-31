@@ -27,13 +27,14 @@ async function runE2E() {
     const html = await (await fetch(`${base}/`)).text();
     const css = await (await fetch(`${base}/index.css`)).text();
     const js = await (await fetch(`${base}/app.js`)).text();
-    const logo = await fetch(`${base}/assets/siree-logo.jpg`);
+    const logo = await fetch(`${base}/assets/siree-logo.png`);
     assert.ok(html.includes('Portal Operasional Siree'));
     assert.ok(!html.includes('NaviWave'));
     assert.ok(css.includes('#123b4a') && css.includes('#0f766e'));
     assert.ok(js.includes('/api/orchestrator/run'));
     assert.strictEqual(logo.status, 200);
-    console.log('1) [PASS] Frontend Siree (HTML, CSS, JS, Logo) tersaji bersih dari public/.');
+    assert.strictEqual(fs.existsSync(path.join(__dirname, '..', 'public', 'assets', 'siree-logo.jpg')), false, 'Logo lama siree-logo.jpg wajib dihapus');
+    console.log('1) [PASS] Frontend Siree (HTML, CSS, JS, Logo Resmi siree-logo.png) tersaji bersih dari public/.');
 
     // 2. Login 4 Peran Nyata Banda Aceh
     const chefToken = await login(base, 'chef@sppg-bandaaceh.id', 'SireeChef#2026!');

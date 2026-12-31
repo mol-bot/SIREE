@@ -252,20 +252,15 @@
   }
 
   // --------------------------------------------------------------------------
-  // 2. SELF-DRAWING 4-LAYER SIREE WAVE LOGO SVG
+  // 2. OFFICIAL SIREE BRAND LOGO MARKUP (assets/siree.png -> siree-logo.webp/.png)
   // --------------------------------------------------------------------------
-  function getSelfDrawingLogoSvg(size = 34, tone = 'dark') {
-    const bg = tone === 'light' ? '#155B78' : '#123B4A';
-    const strokeMain = '#E6F2EE';
-    const strokeAccent = '#B0CEC4';
+  function getOfficialLogoMarkup(size = 34, tone = 'dark') {
+    const toneClass = tone === 'light' ? ' siree-brand-logo--light' : '';
     return `
-      <svg class="siree-logo-svg" width="${size}" height="${size}" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <rect width="40" height="40" rx="10" fill="${bg}"/>
-        <path class="siree-wave-path w1" d="M8 21.5C12.5 21.5 14.2 12 20.5 12C25.2 12 27.6 15.8 26.2 19.2" stroke="${strokeMain}" stroke-width="2.6" stroke-linecap="round" pathLength="100"/>
-        <path class="siree-wave-path w2" d="M9.5 24.5C14.8 24.5 16.5 16.8 21.2 16.8C24.5 16.8 26.8 20.4 31.8 20.2" stroke="${strokeMain}" stroke-width="2.3" stroke-linecap="round" pathLength="100"/>
-        <path class="siree-wave-path w3" d="M13 27.8C17.8 27.8 19.5 22.8 24.2 22.8C27.4 22.8 29.6 24.8 32.5 24.2" stroke="${strokeAccent}" stroke-width="2" stroke-linecap="round" pathLength="100"/>
-        <path class="siree-wave-path w4" d="M16.2 30.8C20.2 31.5 24.8 30.2 28.5 28.2" stroke="#86A99C" stroke-width="1.8" stroke-linecap="round" pathLength="100"/>
-      </svg>
+      <picture>
+        <source srcset="./assets/siree-logo.webp" type="image/webp">
+        <img class="siree-brand-logo${toneClass}" src="./assets/siree-logo.png" alt="" width="${size}" height="${size}" decoding="async">
+      </picture>
     `;
   }
 
@@ -301,39 +296,62 @@
   // --------------------------------------------------------------------------
   function getColdChainFlowSvg() {
     return `
-      <svg class="coldchain-flow-svg" viewBox="0 0 880 112" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram alur rantai dingin dari PPS Kutaraja Lampulo hingga Dapur Mitra 05.00 WIB">
+      <svg class="coldchain-flow-svg" viewBox="0 0 880 188" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram alur rantai dingin dari PPS Kutaraja Lampulo hingga Dapur Mitra 05.00 WIB">
         <defs>
-          <linearGradient id="sireeFlowGrad" x1="40" y1="54" x2="840" y2="54" gradientUnits="userSpaceOnUse">
+          <linearGradient id="sireeFlowGrad" x1="40" y1="114" x2="840" y2="114" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#123B4A"/>
             <stop offset="48%" stop-color="#0F766E"/>
             <stop offset="100%" stop-color="#286B80"/>
           </linearGradient>
+          <clipPath id="sireeFlowClip1"><circle cx="72" cy="32" r="28"/></clipPath>
+          <clipPath id="sireeFlowClip2"><circle cx="290" cy="32" r="28"/></clipPath>
+          <clipPath id="sireeFlowClip3"><circle cx="520" cy="32" r="28"/></clipPath>
+          <clipPath id="sireeFlowClip4"><circle cx="808" cy="32" r="28"/></clipPath>
         </defs>
-        <path class="flow-base-path" d="M72 52 C 175 52, 185 26, 290 26 C 395 26, 405 76, 520 76 C 635 76, 650 42, 808 42" stroke="#D6E0E3" stroke-width="2.5" stroke-linecap="round"/>
-        <path class="flow-draw-path" d="M72 52 C 175 52, 185 26, 290 26 C 395 26, 405 76, 520 76 C 635 76, 650 42, 808 42" stroke="url(#sireeFlowGrad)" stroke-width="3" stroke-linecap="round" pathLength="100"/>
 
-        <g class="flow-node" transform="translate(72, 52)">
+        <g class="flow-photos" aria-hidden="true">
+          <image href="./assets/flow-lampulo.jpg" x="44" y="4" width="56" height="56" preserveAspectRatio="xMidYMid slice" clip-path="url(#sireeFlowClip1)"/>
+          <circle cx="72" cy="32" r="28" stroke="#D6E0E3" stroke-width="2"/>
+          <image href="./assets/flow-qc.jpg" x="262" y="4" width="56" height="56" preserveAspectRatio="xMidYMid slice" clip-path="url(#sireeFlowClip2)"/>
+          <circle cx="290" cy="32" r="28" stroke="#D6E0E3" stroke-width="2"/>
+          <image href="./assets/flow-reefer.jpg" x="492" y="4" width="56" height="56" preserveAspectRatio="xMidYMid slice" clip-path="url(#sireeFlowClip3)"/>
+          <circle cx="520" cy="32" r="28" stroke="#D6E0E3" stroke-width="2"/>
+          <image href="./assets/flow-dapur.jpg" x="780" y="4" width="56" height="56" preserveAspectRatio="xMidYMid slice" clip-path="url(#sireeFlowClip4)"/>
+          <circle cx="808" cy="32" r="28" stroke="#D6E0E3" stroke-width="2"/>
+        </g>
+
+        <g class="flow-connectors" stroke="#D6E0E3" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 5">
+          <path d="M72 60 V 97"/>
+          <path d="M290 60 V 71"/>
+          <path d="M520 60 V 121"/>
+          <path d="M808 60 V 87"/>
+        </g>
+
+        <path class="flow-base-path" d="M72 108 C 175 108, 185 82, 290 82 C 395 82, 405 132, 520 132 C 635 132, 650 98, 808 98" stroke="#D6E0E3" stroke-width="2.5" stroke-linecap="round"/>
+        <path class="flow-draw-path" d="M72 108 C 175 108, 185 82, 290 82 C 395 82, 405 132, 520 132 C 635 132, 650 98, 808 98" stroke="url(#sireeFlowGrad)" stroke-width="3" stroke-linecap="round" pathLength="100"/>
+
+        <g class="flow-node" transform="translate(72, 108)">
           <circle r="11" fill="#FFFFFF" stroke="#123B4A" stroke-width="2.5"/>
           <circle r="4" fill="#0F766E"/>
           <text x="0" y="29" text-anchor="middle" class="flow-node-title">PPS Lampulo</text>
           <text x="0" y="44" text-anchor="middle" class="flow-node-meta">Inbound TPI</text>
         </g>
 
-        <g class="flow-node" transform="translate(290, 26)">
+        <g class="flow-node" transform="translate(290, 82)">
           <circle r="11" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
           <circle r="4" fill="#0F766E"/>
-          <text x="0" y="29" text-anchor="middle" class="flow-node-title">QC SNI >= 7.0</text>
+          <text x="0" y="29" text-anchor="middle" class="flow-node-title">QC SNI &gt;= 7.0</text>
           <text x="0" y="44" text-anchor="middle" class="flow-node-meta">Fillet 100% Net Yield</text>
         </g>
 
-        <g class="flow-node" transform="translate(520, 76)">
+        <g class="flow-node" transform="translate(520, 132)">
           <circle r="11" fill="#FFFFFF" stroke="#155B78" stroke-width="2.5"/>
           <circle r="4" fill="#155B78"/>
-          <text x="0" y="-20" text-anchor="middle" class="flow-node-title">Cold-Chain Reefer</text>
-          <text x="0" y="26" text-anchor="middle" class="flow-node-meta">IQF -18.5°C / Chilled -1.2°C</text>
+          <text x="0" y="29" text-anchor="middle" class="flow-node-title">Cold-Chain Reefer</text>
+          <text x="0" y="44" text-anchor="middle" class="flow-node-meta">IQF -18.5°C / Chilled -1.2°C</text>
         </g>
 
-        <g class="flow-node" transform="translate(808, 42)">
+        <g class="flow-node" transform="translate(808, 98)">
           <circle r="12" fill="#155B78" stroke="#DEEEF3" stroke-width="3"/>
           <path d="M-4 0.5 L-1 3.5 L4.5 -2.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           <text x="0" y="30" text-anchor="middle" class="flow-node-title">Dapur Mitra</text>
@@ -693,9 +711,10 @@
   // --------------------------------------------------------------------------
   function mountBrandMarks() {
     document.querySelectorAll('[data-siree-logo]').forEach((slot) => {
+      if (slot.querySelector('.siree-brand-logo')) return;
       const size = Number(slot.dataset.sireeLogo) || 34;
       const tone = slot.dataset.logoTone || 'dark';
-      slot.innerHTML = getSelfDrawingLogoSvg(size, tone);
+      slot.innerHTML = getOfficialLogoMarkup(size, tone);
     });
 
     document.querySelectorAll('[data-siree-chat-icon]').forEach((slot) => {
@@ -723,7 +742,7 @@
     initScrollReveal,
     animateCountUp,
     renderAnimatedCurveChart,
-    getSelfDrawingLogoSvg,
+    getOfficialLogoMarkup,
     getMaritimeChatIconSvg,
     getWaveMicroLoaderSvg,
     getColdChainFlowSvg,

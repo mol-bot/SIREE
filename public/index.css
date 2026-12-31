@@ -59,6 +59,7 @@
   --wa-green-hover: #144731;
   --hero-accent-light: #d7f2f5;
   --footer-bg: #123b4a;
+  --media-placeholder: #dce7e6;
 
   /* Agreed Three-Role Typography */
   --font-display: 'Ortica Linear', 'Newsreader', Georgia, serif;
@@ -1115,11 +1116,11 @@ input[type="range"] {
 
 .spotlight-card {
   border-radius: var(--radius-xl);
-  padding: 36px;
+  overflow: hidden;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 24px;
+  gap: 0;
 }
 
 .spotlight-ice {
@@ -1128,6 +1129,83 @@ input[type="range"] {
 
 .spotlight-mist {
   background: var(--salt-mist);
+}
+
+.spotlight-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 32px 34px;
+}
+
+.spotlight-media {
+  position: relative;
+  overflow: hidden;
+  background: var(--media-placeholder);
+}
+
+.brand-svg-slot,
+.brand-svg-slot picture {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.siree-brand-logo {
+  display: block;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.siree-brand-logo--light {
+  box-shadow: 0 0 0 1px rgba(215, 242, 245, 0.28);
+}
+
+.doc-brand-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.spotlight-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.spotlight-card--media-side {
+  flex-direction: row;
+}
+
+.spotlight-card--media-side .spotlight-media {
+  flex: 0 0 42%;
+}
+
+.spotlight-card--media-top {
+  flex-direction: column;
+}
+
+.spotlight-card--media-top .spotlight-media {
+  flex: 0 0 auto;
+  height: 156px;
+}
+
+.spotlight-card--media-top .spotlight-media img {
+  object-position: center 56%;
+}
+
+.spotlight-card--media-top .spotlight-body {
+  gap: 20px;
+  padding: 24px 26px 26px;
 }
 
 .spotlight-card h2 {
@@ -3918,6 +3996,16 @@ input[type="range"] {
     grid-template-columns: 1fr;
   }
 
+  .spotlight-card--media-side {
+    flex-direction: column;
+  }
+
+  .spotlight-card--media-side .spotlight-media {
+    flex: 0 0 auto;
+    height: 172px;
+    order: -1;
+  }
+
   .modal-overlay {
     padding: 12px;
   }
@@ -3984,8 +4072,9 @@ input[type="range"] {
     margin-bottom: 6px;
   }
 
-  .spotlight-card {
-    padding: 24px 22px;
+  .spotlight-body,
+  .spotlight-card--media-top .spotlight-body {
+    padding: 22px 20px 24px;
   }
 
   .kpi-grid {

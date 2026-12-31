@@ -92,7 +92,7 @@ function runUiAndSecurityAudit() {
   const requiredFeatures = [
     ['3-Tier Clean Figma Header', html.includes('slim-utility-bar') && html.includes('main-header-bar') && html.includes('portal-nav-bar')],
     ['Beranda B2B Seafood (2:5) & Hero Parallax', html.includes('view-home') && html.includes('hero-hub-fillet.jpg') && html.includes('data-parallax-stage')],
-    ['Self-Drawing Logo & Cold-Chain Flow SVG', motionJs.includes('getSelfDrawingLogoSvg') && motionJs.includes('getColdChainFlowSvg')],
+    ['Official Siree Logo & Cold-Chain Flow SVG', html.includes('siree-logo.png') && motionJs.includes('getOfficialLogoMarkup') && motionJs.includes('getColdChainFlowSvg')],
     ['3 Animated SVG Curve Charts', html.includes('overviewConsumptionChart') && html.includes('contractsPriceChart') && html.includes('coldChainTempChart')],
     ['Ringkasan 5-Step Stepper & Escalation Table (2:370)', html.includes('overviewStepperTrack') && html.includes('overviewEscalationsTbody')],
     ['Catalog Grid/Tabel B2B Toggle (2:714)', html.includes('catalogViewGridBtn') && html.includes('catalogViewListBtn')],

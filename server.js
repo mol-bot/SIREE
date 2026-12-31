@@ -26,7 +26,14 @@ app.use(express.urlencoded({ extended: true, limit: '512kb' }));
 app.use(
   express.static(PUBLIC_DIR, {
     dotfiles: 'deny',
-    index: 'index.html'
+    index: 'index.html',
+    setHeaders(res, filePath) {
+      if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+        res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
+      } else if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+    }
   })
 );
 

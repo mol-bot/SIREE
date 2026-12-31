@@ -2332,9 +2332,12 @@ async function openAuditPack(invoiceId) {
     document.getElementById('docModalSub').textContent = `${ap.hub.companyName}, ${ap.hub.hubName}`;
     document.getElementById('docPaperContent').innerHTML = `
       <div class="doc-header-band">
-        <div>
-          <h3>${esc(ap.hub.companyName)}</h3>
-          <p>${esc(ap.hub.address)}<br>NPWP: ${esc(ap.hub.npwp)}</p>
+        <div class="doc-brand-head">
+          <img class="siree-brand-logo siree-brand-logo--light" src="./assets/siree-logo.png" alt="Logo Siree" width="40" height="40">
+          <div>
+            <h3>${esc(ap.hub.companyName)}</h3>
+            <p>${esc(ap.hub.address)}<br>NPWP: ${esc(ap.hub.npwp)}</p>
+          </div>
         </div>
         <div class="doc-meta-right">
           <div class="mono-text"><strong>${esc(ap.invoice.invoice_code)}</strong></div>
@@ -2386,8 +2389,13 @@ function openEsgCertificate() {
   document.getElementById('docModalSub').textContent = 'Verifikasi Dampak Keberlanjutan PPS Kutaraja Lampulo';
   document.getElementById('docPaperContent').innerHTML = `
     <div class="doc-header-band-teal">
-      <h3>SERTIFIKAT DAMPAK ZERO WASTE &amp; GREEN KITCHEN</h3>
-      <p>Diterbitkan oleh PT Siree Maritim Aceh untuk <strong>${esc(APP.user?.mitra_name || 'Mitra Siree Banda Aceh')}</strong></p>
+      <div class="doc-brand-head">
+        <img class="siree-brand-logo siree-brand-logo--light" src="./assets/siree-logo.png" alt="Logo Siree" width="40" height="40">
+        <div>
+          <h3>SERTIFIKAT DAMPAK ZERO WASTE &amp; GREEN KITCHEN</h3>
+          <p>Diterbitkan oleh PT Siree Maritim Aceh untuk <strong>${esc(APP.user?.mitra_name || 'Mitra Siree Banda Aceh')}</strong></p>
+        </div>
+      </div>
     </div>
     <p>Berdasarkan transaksi fillet ikan Ready-to-Cook (100% net yield) sebesar <strong>${fmtKg(kg)}</strong>, dapur mitra telah berkontribusi pada:</p>
     <ul class="doc-impact-list">

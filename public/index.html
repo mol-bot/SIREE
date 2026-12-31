@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Siree | Platform Rantai Pasok Perikanan B2B &amp; Multi-Agent HITL</title>
+  <link rel="icon" type="image/png" href="./assets/siree-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -20,7 +21,7 @@
     <div class="modal-box auth-modal-box">
       <div class="modal-header auth-modal-head">
         <div class="auth-brand-row">
-          <span class="brand-svg-slot" data-siree-logo="40"></span>
+          <span class="brand-svg-slot" data-siree-logo="40"><picture><source srcset="./assets/siree-logo.webp" type="image/webp"><img class="siree-brand-logo" src="./assets/siree-logo.png" alt="" width="40" height="40" decoding="async"></picture></span>
           <div>
             <h2 id="authModalTitle">Portal Operasional Siree</h2>
             <p class="modal-sub">The Flow of Trust, PPS Kutaraja Lampulo, Banda Aceh</p>
@@ -260,7 +261,7 @@
   <aside class="mobile-drawer" id="mobileDrawer" aria-label="Menu navigasi mobile" aria-hidden="true">
     <div class="mobile-drawer-head">
       <div class="brand-lockup-inline">
-        <span class="brand-svg-slot" data-siree-logo="30"></span>
+        <span class="brand-svg-slot" data-siree-logo="30"><picture><source srcset="./assets/siree-logo.webp" type="image/webp"><img class="siree-brand-logo" src="./assets/siree-logo.png" alt="" width="30" height="30" decoding="async"></picture></span>
         <strong class="brand-wordmark-sm">Siree</strong>
       </div>
       <button type="button" class="icon-btn" id="closeMobileDrawerBtn" aria-label="Tutup menu navigasi">
@@ -399,7 +400,7 @@
             </button>
 
             <a href="#home" class="siree-brand-link" data-nav="home" aria-label="Siree Beranda B2B Seafood">
-              <span class="brand-svg-slot" data-siree-logo="32"></span>
+              <span class="brand-svg-slot" data-siree-logo="32"><picture><source srcset="./assets/siree-logo.webp" type="image/webp"><img class="siree-brand-logo" src="./assets/siree-logo.png" alt="" width="32" height="32" decoding="async"></picture></span>
               <span class="siree-wordmark">Siree</span>
             </a>
 
@@ -518,7 +519,7 @@
                 <article class="hero-slide hero-slide-photo is-active" aria-roledescription="slide" aria-label="Slide 1 dari 3">
                   <picture>
                     <source srcset="./assets/hero-hub-fillet.webp" type="image/webp">
-                    <img class="hero-slide-bg" src="./assets/hero-hub-fillet.jpg" alt="Fasilitas pengolahan fillet ikan laut higienis PPS Kutaraja Lampulo Siree" width="1280" height="400" fetchpriority="high">
+                    <img class="hero-slide-bg" src="./assets/hero-hub-fillet.jpg" alt="Nelayan mendorong gerobak berisi peti ikan segar di dermaga pelabuhan saat matahari terbit" width="1440" height="810" fetchpriority="high">
                   </picture>
                   <div class="hero-slide-scrim" aria-hidden="true"></div>
                   <div class="hero-slide-copy">
@@ -667,22 +668,38 @@
           <!-- ASYMMETRIC 2-COLUMN B2B SPOTLIGHT (Varian B Signature) -->
           <section class="home-section reveal-item" aria-label="Sorotan Layanan B2B Siree">
             <div class="spotlight-2col">
-              <div class="spotlight-card spotlight-ice">
-                <div>
-                  <h2>Kontrak Price Lock 90 Hari</h2>
-                  <p>Lindungi anggaran belanja dapur dari fluktuasi harga musiman Aceh dengan plafon kuota fleksibel dan persetujuan CFO terintegrasi.</p>
+              <div class="spotlight-card spotlight-ice spotlight-card--media-side">
+                <div class="spotlight-body">
+                  <div>
+                    <h2>Kontrak Price Lock 90 Hari</h2>
+                    <p>Lindungi anggaran belanja dapur dari fluktuasi harga musiman Aceh dengan plafon kuota fleksibel dan persetujuan CFO terintegrasi.</p>
+                  </div>
+                  <div>
+                    <button type="button" class="btn btn-deep" data-jump-view="contracts">Hitung Penghematan</button>
+                  </div>
                 </div>
-                <div>
-                  <button type="button" class="btn btn-deep" data-jump-view="contracts">Hitung Penghematan</button>
+                <div class="spotlight-media" aria-hidden="true">
+                  <picture>
+                    <source srcset="./assets/spotlight-price-lock.webp" type="image/webp">
+                    <img src="./assets/spotlight-price-lock.jpg" alt="" width="800" height="800" loading="lazy" decoding="async">
+                  </picture>
                 </div>
               </div>
-              <div class="spotlight-card spotlight-mist">
-                <div>
-                  <h2>Rute Pagi 05.00 WIB</h2>
-                  <p>Armada berpendingin dengan log suhu 4 jam sekali dan verifikasi fisik reusable ice gel sebelum berangkat.</p>
+              <div class="spotlight-card spotlight-mist spotlight-card--media-top">
+                <div class="spotlight-media" aria-hidden="true">
+                  <picture>
+                    <source srcset="./assets/spotlight-rute-pagi.webp" type="image/webp">
+                    <img src="./assets/spotlight-rute-pagi.jpg" alt="" width="960" height="390" loading="lazy" decoding="async">
+                  </picture>
                 </div>
-                <div>
-                  <button type="button" class="btn btn-primary" data-jump-view="coldchain">Pantau Cold-Chain</button>
+                <div class="spotlight-body">
+                  <div>
+                    <h2>Rute Pagi 05.00 WIB</h2>
+                    <p>Armada berpendingin dengan log suhu 4 jam sekali dan verifikasi fisik reusable ice gel sebelum berangkat.</p>
+                  </div>
+                  <div>
+                    <button type="button" class="btn btn-primary" data-jump-view="coldchain">Pantau Cold-Chain</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1247,7 +1264,7 @@
       <div class="shell-container slim-footer-inner">
         <div class="slim-footer-left">
           <a href="#home" class="footer-brand-link" data-nav="home">
-            <span class="brand-svg-slot" data-siree-logo="26" data-logo-tone="light"></span>
+            <span class="brand-svg-slot" data-siree-logo="26" data-logo-tone="light"><picture><source srcset="./assets/siree-logo.webp" type="image/webp"><img class="siree-brand-logo siree-brand-logo--light" src="./assets/siree-logo.png" alt="" width="26" height="26" loading="lazy" decoding="async"></picture></span>
             <strong class="footer-wordmark">Siree</strong>
           </a>
           <span class="footer-copyright">PPS Kutaraja Lampulo, Banda Aceh</span>
@@ -1351,7 +1368,7 @@
     <aside class="chat-drawer">
       <div class="modal-header">
         <div class="auth-brand-row">
-          <span class="brand-svg-slot" data-siree-logo="34"></span>
+          <span class="brand-svg-slot" data-siree-logo="34"><picture><source srcset="./assets/siree-logo.webp" type="image/webp"><img class="siree-brand-logo" src="./assets/siree-logo.png" alt="" width="34" height="34" loading="lazy" decoding="async"></picture></span>
           <div>
             <h2 id="aiChatTitle">Tanya Siree AI</h2>
             <p class="modal-sub">Agen 4 Concierge · Panduan &amp; Eskalasi Admin WA</p>

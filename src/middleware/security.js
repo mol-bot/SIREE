@@ -13,6 +13,20 @@ function securityHeaders(req, res, next) {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+  res.setHeader(
+    'Content-Security-Policy',
+    [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com data:",
+      "img-src 'self' data: blob:",
+      "connect-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "frame-ancestors 'self'"
+    ].join('; ')
+  );
   if (env.NODE_ENV === 'production') {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
@@ -51,8 +65,28 @@ const corsMiddleware = cors({
 function createRateLimiter({ windowMs, maxRequests, message }) {
   const hits = new Map();
 
+  function pruneExpired(now) {
+    for (const [entryKey, entryTimestamps] of hits.entries()) {
+      const fresh = entryTimestamps.filter((ts) => now - ts < windowMs);
+      if (fresh.length === 0) {
+        hits.delete(entryKey);
+      } else {
+        hits.set(entryKey, fresh);
+      }
+    }
+  }
+
+  const cleanupInterval = setInterval(() => pruneExpired(Date.now()), Math.max(windowMs, 60000));
+  if (typeof cleanupInterval.unref === 'function') {
+    cleanupInterval.unref();
+  }
+
   return (req, res, next) => {
     const now = Date.now();
+    if (hits.size > 1000) {
+      pruneExpired(now);
+    }
+
     const key = `${req.ip || req.socket?.remoteAddress || 'unknown'}:${req.baseUrl}`;
     const timestamps = (hits.get(key) || []).filter((ts) => now - ts < windowMs);
 

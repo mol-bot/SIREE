@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
+    "db:seed": "node scripts/seed-postgres.js",
     "build": "node --check server.js && node --check src/lib/deterministic.js && node --check src/lib/llmClient.js && node --check src/agents/orchestrator.js && node --check src/agents/conciergeAgent.js && node --check public/motion.js && node --check public/app.js",
     "test:backend": "node tests/tahap2-verify.js",
     "test:security": "node tests/tahap3-security-verify.js",

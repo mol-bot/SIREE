@@ -496,6 +496,7 @@ router.post('/orders', requireRoles('chef_sppg', 'admin'), async (req, res, next
         sku: product.sku,
         product_name: product.name,
         qty_kg: calc.qty_kg,
+        locked_qty_kg: calc.locked_qty_kg,
         actual_received_kg: null,
         unit_price_rp: calc.unit_price_rp,
         spot_price_rp: product.catalog_price_rp,
@@ -563,6 +564,21 @@ router.post('/orders', requireRoles('chef_sppg', 'admin'), async (req, res, next
   }
 });
 
+const ORDER_TRANSITIONS = Object.freeze({
+  DRAFT_AI: ['CONFIRMED', 'CANCELLED'],
+  CONFIRMED: ['PROCESSING', 'PACKED_QC', 'IN_TRANSIT', 'READY_FOR_PICKUP', 'DITERIMA_DAPUR', 'DISPUTED', 'CANCELLED'],
+  PROCESSING: ['PACKED_QC', 'IN_TRANSIT', 'DITERIMA_DAPUR', 'DISPUTED', 'CANCELLED'],
+  PACKED_QC: ['IN_TRANSIT', 'READY_FOR_PICKUP', 'DITERIMA_DAPUR', 'DISPUTED', 'CANCELLED'],
+  IN_TRANSIT: ['DITERIMA_DAPUR', 'DISPUTED'],
+  READY_FOR_PICKUP: ['DITERIMA_DAPUR', 'DISPUTED'],
+  DITERIMA_DAPUR: ['PAID_CLOSED', 'DISPUTED'],
+  DISPUTED: ['DITERIMA_DAPUR', 'PAID_CLOSED', 'CANCELLED'],
+  PAID_CLOSED: [],
+  CANCELLED: []
+});
+
+const LOGISTICS_ALLOWED_TARGET_STATUSES = ['PROCESSING', 'PACKED_QC', 'IN_TRANSIT', 'READY_FOR_PICKUP', 'DITERIMA_DAPUR'];
+
 router.put('/orders/:id/status', requireRoles('chef_sppg', 'logistics', 'admin'), async (req, res, next) => {
   try {
     const parsed = updateOrderStatusSchema.safeParse(req.body || {});
@@ -578,17 +594,69 @@ router.put('/orders/:id/status', requireRoles('chef_sppg', 'logistics', 'admin')
     if (!existing) {
       return res.status(404).json({ success: false, error: 'Pesanan tidak ditemukan' });
     }
+
+    const nextStatus = parsed.data.status;
     if (req.user.role === 'chef_sppg') {
       if (existing.mitra_id !== req.user.mitra_id) {
         return res.status(403).json({ success: false, error: 'Tidak dapat mengubah pesanan mitra lain.' });
       }
-      if (!['DITERIMA_DAPUR', 'DISPUTED'].includes(parsed.data.status)) {
-        return res.status(403).json({ success: false, error: 'Peran chef_sppg hanya dapat mengonfirmasi penerimaan (DITERIMA_DAPUR) atau komplain (DISPUTED).' });
+      if (!['DITERIMA_DAPUR', 'DISPUTED'].includes(nextStatus)) {
+        return res.status(403).json({
+          success: false,
+          error: 'Peran chef_sppg hanya dapat mengonfirmasi penerimaan (DITERIMA_DAPUR) atau komplain (DISPUTED).'
+        });
       }
     }
 
-    const updated = await repo.updateOrderStatus(req.params.id, parsed.data);
-    res.json({ success: true, order: updated });
+    if (req.user.role === 'logistics' && !LOGISTICS_ALLOWED_TARGET_STATUSES.includes(nextStatus)) {
+      return res.status(403).json({
+        success: false,
+        error: `Peran logistics tidak diizinkan mengubah status pesanan menjadi ${nextStatus}.`
+      });
+    }
+
+    if (existing.status === 'DISPUTED' && req.user.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        error: 'Resolusi pesanan berstatus DISPUTED hanya dapat dilakukan oleh peran admin.'
+      });
+    }
+
+    const allowedNext = ORDER_TRANSITIONS[existing.status] || [];
+    if (!allowedNext.includes(nextStatus)) {
+      return res.status(409).json({
+        success: false,
+        error:
+          allowedNext.length === 0
+            ? `Pesanan ${existing.order_code} sudah berada pada status final ${existing.status} dan tidak dapat diubah lagi.`
+            : `Transisi status dari ${existing.status} ke ${nextStatus} tidak diizinkan.`
+      });
+    }
+
+    let updated;
+    if (nextStatus === 'CANCELLED') {
+      updated = await repo.cancelOrderAtomic(existing.id);
+    } else {
+      updated = await repo.updateOrderStatus(existing.id, parsed.data);
+    }
+
+    let frozenInvoice = null;
+    if (nextStatus === 'DISPUTED') {
+      const linkedInvoice = await repo.getInvoiceByOrderId(updated.id);
+      if (linkedInvoice && linkedInvoice.payment_status !== 'LUNAS') {
+        frozenInvoice = await repo.upsertInvoice({
+          ...linkedInvoice,
+          payment_status: 'ESKALASI_CFO',
+          eskalasi_cfo: true
+        });
+      }
+    }
+
+    res.json({
+      success: true,
+      order: updated,
+      ...(frozenInvoice ? { frozen_invoice: frozenInvoice } : {})
+    });
   } catch (err) {
     next(err);
   }
@@ -711,6 +779,12 @@ router.get('/invoices/:id/audit-pack', requireRoles('chef_sppg', 'cfo', 'admin')
 router.get('/cold-chain/logs', async (req, res, next) => {
   try {
     const logs = await repo.listColdChainLogs();
+    if (req.user.role === 'chef_sppg') {
+      const mitraOrders = await repo.listOrders({ mitraId: req.user.mitra_id });
+      const ownOrderIds = new Set(mitraOrders.map((o) => o.id));
+      const scopedLogs = logs.filter((l) => !l.order_id || ownOrderIds.has(l.order_id));
+      return res.json({ success: true, logs: scopedLogs });
+    }
     res.json({ success: true, logs });
   } catch (err) {
     next(err);
@@ -821,6 +895,10 @@ router.get('/hub/waste', async (req, res, next) => {
   try {
     const logs = await repo.listWasteLogs();
     const totalWasteKg = logs.reduce((s, l) => s + Number(l.waste_weight_kg || 0), 0);
+    if (req.user.role === 'chef_sppg') {
+      const publicLogs = logs.map(({ revenue_rp, ...rest }) => rest);
+      return res.json({ success: true, total_waste_kg: totalWasteKg, logs: publicLogs });
+    }
     const totalRevenueRp = logs.reduce((s, l) => s + Number(l.revenue_rp || 0), 0);
     res.json({ success: true, total_waste_kg: totalWasteKg, total_revenue_rp: totalRevenueRp, logs });
   } catch (err) {

@@ -27,6 +27,15 @@ function round2(value) {
   return Math.round(Number(value) * 100) / 100;
 }
 
+function formatIsoDate(value) {
+  if (!value) return value;
+  if (value instanceof Date) {
+    return value.toISOString().slice(0, 10);
+  }
+  const str = String(value);
+  return /^\d{4}-\d{2}-\d{2}/.test(str) ? str.slice(0, 10) : str;
+}
+
 function aggregateByKey(entries, keyField, valueField) {
   const map = new Map();
   for (const entry of entries || []) {
@@ -73,7 +82,9 @@ function normalizeContractRow(row) {
     spot_price_rp: Number(row.spot_price_rp || 0),
     quota_kg: Number(row.quota_kg || 0),
     used_kg: Number(row.used_kg || 0),
-    duration_months: Number(row.duration_months || 0)
+    duration_months: Number(row.duration_months || 0),
+    valid_until: formatIsoDate(row.valid_until),
+    approved_by: row.approved_by_name || row.approved_by || null
   };
 }
 
@@ -92,6 +103,7 @@ function normalizeOrderRow(row) {
         ? Number(row.actual_received_kg)
         : null,
     total_price_rp: Number(row.total_price_rp || 0),
+    approved_by: row.approved_by_name || row.approved_by || null,
     items
   };
 }
@@ -102,7 +114,9 @@ function normalizeInvoiceRow(row) {
     ...row,
     subtotal_rp: Number(row.subtotal_rp || 0),
     tax_rp: Number(row.tax_rp || 0),
-    total_rp: Number(row.total_rp || 0)
+    total_rp: Number(row.total_rp || 0),
+    due_date: formatIsoDate(row.due_date),
+    verified_by_cfo: row.verified_by_cfo_name || row.verified_by_cfo || null
   };
 }
 
@@ -112,7 +126,8 @@ function normalizeColdChainRow(row) {
     ...row,
     temperature_c: Number(row.temperature_c),
     threshold_min_c: Number(row.threshold_min_c),
-    threshold_max_c: Number(row.threshold_max_c)
+    threshold_max_c: Number(row.threshold_max_c),
+    verified_by: row.verified_by_name || row.verified_by || null
   };
 }
 
@@ -350,6 +365,30 @@ const repo = {
     return found ? clone(found) : null;
   },
 
+  async adjustMitraCredit(mitraId, deltaRp) {
+    const delta = Math.round(Number(deltaRp) || 0);
+    if (!mitraId || delta === 0) return this.getMitraById(mitraId);
+
+    if (isPg()) {
+      const res = await pool.query(
+        `UPDATE public.mitra
+         SET credit_used_rp = GREATEST(0, credit_used_rp + $1)
+         WHERE id = $2
+         RETURNING *`,
+        [delta, mitraId]
+      );
+      return res.rows[0] ? normalizeMitraRow(res.rows[0]) : null;
+    }
+
+    const idx = memoryStore.mitra.findIndex((m) => m.id === mitraId);
+    if (idx === -1) return null;
+    memoryStore.mitra[idx].credit_used_rp = Math.max(
+      0,
+      Math.round(Number(memoryStore.mitra[idx].credit_used_rp || 0) + delta)
+    );
+    return clone(memoryStore.mitra[idx]);
+  },
+
   // --- PRODUCTS ---
   async listProducts() {
     if (isPg()) {
@@ -435,9 +474,9 @@ const repo = {
       const res = await pool.query(
         `INSERT INTO public.contracts (
            id, mitra_id, product_id, locked_price_rp, spot_price_rp,
-           quota_kg, used_kg, duration_months, valid_until, status, topup_requested
+           quota_kg, used_kg, duration_months, valid_until, status, topup_requested, approved_by_name
          )
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
          RETURNING *`,
         [
           contract.id,
@@ -450,7 +489,8 @@ const repo = {
           contract.duration_months,
           contract.valid_until,
           contract.status,
-          Boolean(contract.topup_requested)
+          Boolean(contract.topup_requested),
+          contract.approved_by || null
         ]
       );
       return {
@@ -582,9 +622,9 @@ const repo = {
         `INSERT INTO public.orders (
            id, order_code, mitra_id, source, fulfillment_type, status,
            delivery_slot, total_net_yield_kg, actual_received_kg, total_price_rp,
-           items_json, batch_code, approved_at
+           items_json, batch_code, approved_by_name, approved_at
          )
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
          RETURNING *`,
         [
           order.id,
@@ -599,6 +639,7 @@ const repo = {
           order.total_price_rp,
           JSON.stringify(order.items || []),
           order.batch_code || null,
+          order.approved_by || null,
           order.approved_at || new Date().toISOString()
         ]
       );
@@ -665,9 +706,9 @@ const repo = {
           `INSERT INTO public.orders (
              id, order_code, mitra_id, source, fulfillment_type, status,
              delivery_slot, total_net_yield_kg, actual_received_kg, total_price_rp,
-             items_json, batch_code, approved_at
+             items_json, batch_code, approved_by_name, approved_at
            )
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
            RETURNING *`,
           [
             order.id,
@@ -682,6 +723,7 @@ const repo = {
             order.total_price_rp,
             JSON.stringify(order.items || []),
             order.batch_code || null,
+            order.approved_by || null,
             order.approved_at || new Date().toISOString()
           ]
         );
@@ -769,6 +811,109 @@ const repo = {
     return clone(memoryStore.orders[idx]);
   },
 
+  async cancelOrderAtomic(orderId) {
+    if (isPg()) {
+      return withPgTransaction(async (client) => {
+        const orderRes = await client.query(
+          `SELECT * FROM public.orders WHERE id = $1 OR order_code = $1 FOR UPDATE`,
+          [orderId]
+        );
+        if (orderRes.rows.length === 0) return null;
+        const order = normalizeOrderRow(orderRes.rows[0]);
+
+        for (const item of order.items || []) {
+          const productId = item.product_id;
+          const qtyKg = Number(item.qty_kg || 0);
+          if (productId && qtyKg > 0) {
+            await client.query(
+              `UPDATE public.products
+               SET cold_storage_stock_kg = ROUND((cold_storage_stock_kg + $1)::numeric, 2),
+                   updated_at = NOW()
+               WHERE id = $2`,
+              [qtyKg, productId]
+            );
+          }
+
+          const lockedQty = Number(item.locked_qty_kg ?? (item.used_price_lock ? item.qty_kg : 0));
+          if (productId && lockedQty > 0) {
+            await client.query(
+              `UPDATE public.contracts
+               SET used_kg = GREATEST(0, ROUND((used_kg - $1)::numeric, 2))
+               WHERE id = (
+                 SELECT id FROM public.contracts
+                 WHERE mitra_id = $2 AND product_id = $3 AND status IN ('ACTIVE', 'TOPUP_REQUESTED')
+                 ORDER BY created_at DESC
+                 LIMIT 1
+               )`,
+              [lockedQty, order.mitra_id, productId]
+            );
+          }
+        }
+
+        if (order.mitra_id && Number(order.total_price_rp || 0) > 0) {
+          await client.query(
+            `UPDATE public.mitra
+             SET credit_used_rp = GREATEST(0, credit_used_rp - $1)
+             WHERE id = $2`,
+            [Math.round(Number(order.total_price_rp)), order.mitra_id]
+          );
+        }
+
+        const updatedRes = await client.query(
+          `UPDATE public.orders SET status = 'CANCELLED' WHERE id = $1 RETURNING *`,
+          [order.id]
+        );
+        return normalizeOrderRow(updatedRes.rows[0]);
+      });
+    }
+
+    const idx = memoryStore.orders.findIndex((o) => o.id === orderId || o.order_code === orderId);
+    if (idx === -1) return null;
+    const order = memoryStore.orders[idx];
+
+    for (const item of order.items || []) {
+      const productId = item.product_id;
+      const qtyKg = Number(item.qty_kg || 0);
+      if (productId && qtyKg > 0) {
+        const pIdx = memoryStore.products.findIndex((p) => p.id === productId);
+        if (pIdx !== -1) {
+          memoryStore.products[pIdx].cold_storage_stock_kg = round2(
+            Number(memoryStore.products[pIdx].cold_storage_stock_kg) + qtyKg
+          );
+        }
+      }
+
+      const lockedQty = Number(item.locked_qty_kg ?? (item.used_price_lock ? item.qty_kg : 0));
+      if (productId && lockedQty > 0) {
+        const cIdx = memoryStore.contracts.findIndex(
+          (c) =>
+            c.mitra_id === order.mitra_id &&
+            c.product_id === productId &&
+            (c.status === 'ACTIVE' || c.status === 'TOPUP_REQUESTED')
+        );
+        if (cIdx !== -1) {
+          memoryStore.contracts[cIdx].used_kg = Math.max(
+            0,
+            round2(Number(memoryStore.contracts[cIdx].used_kg) - lockedQty)
+          );
+        }
+      }
+    }
+
+    if (order.mitra_id && Number(order.total_price_rp || 0) > 0) {
+      const mIdx = memoryStore.mitra.findIndex((m) => m.id === order.mitra_id);
+      if (mIdx !== -1) {
+        memoryStore.mitra[mIdx].credit_used_rp = Math.max(
+          0,
+          Math.round(Number(memoryStore.mitra[mIdx].credit_used_rp || 0) - Number(order.total_price_rp))
+        );
+      }
+    }
+
+    order.status = 'CANCELLED';
+    return clone(order);
+  },
+
   // --- INVOICES ---
   async listInvoices({ mitraId = null } = {}) {
     if (isPg()) {
@@ -839,9 +984,9 @@ const repo = {
         `INSERT INTO public.invoices (
            id, invoice_code, order_id, mitra_id, tax_regime,
            subtotal_rp, tax_rp, total_rp, payment_status, payment_method,
-           due_date, audit_checklist_json, eskalasi_cfo, verified_at, paid_at
+           due_date, audit_checklist_json, eskalasi_cfo, verified_by_cfo_name, verified_at, paid_at
          )
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
          ON CONFLICT (id) DO UPDATE SET
            subtotal_rp = EXCLUDED.subtotal_rp,
            tax_rp = EXCLUDED.tax_rp,
@@ -850,6 +995,7 @@ const repo = {
            payment_method = EXCLUDED.payment_method,
            audit_checklist_json = EXCLUDED.audit_checklist_json,
            eskalasi_cfo = EXCLUDED.eskalasi_cfo,
+           verified_by_cfo_name = COALESCE(EXCLUDED.verified_by_cfo_name, public.invoices.verified_by_cfo_name),
            verified_at = EXCLUDED.verified_at,
            paid_at = EXCLUDED.paid_at
          RETURNING *`,
@@ -867,6 +1013,7 @@ const repo = {
           invoice.due_date,
           JSON.stringify(invoice.audit_checklist_json),
           Boolean(invoice.eskalasi_cfo),
+          invoice.verified_by_cfo || null,
           invoice.verified_at || null,
           invoice.paid_at || null
         ]
@@ -901,9 +1048,9 @@ const repo = {
       const res = await pool.query(
         `INSERT INTO public.cold_chain_logs (
            id, unit_name, mode, temperature_c, threshold_min_c, threshold_max_c,
-           is_anomaly, ice_gel_verified, handover_verified, order_id, batch_code, notes, logged_at
+           is_anomaly, ice_gel_verified, handover_verified, order_id, batch_code, notes, verified_by_name, logged_at
          )
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
          RETURNING *`,
         [
           log.id,
@@ -918,6 +1065,7 @@ const repo = {
           log.order_id || null,
           log.batch_code || null,
           log.notes || '',
+          log.verified_by || null,
           log.logged_at
         ]
       );

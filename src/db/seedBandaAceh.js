@@ -10,6 +10,8 @@ const HUB_INFO = {
   hubName: 'Modern Processing Hub PPS Kutaraja Lampulo',
   address: 'Kawasan Pelabuhan Perikanan Samudera (PPS) Kutaraja Lampulo, Kec. Kuta Alam, Kota Banda Aceh 23127',
   npwp: '01.928.410.7-101.000',
+  email: 'rezaaryandi.id@gmail.com',
+  whatsapp: '+62 822 6036 2389',
   operatingHours: '04:30 - 21:00 WIB',
   morningWindow: '05:00 - 06:00 WIB',
   lat: 5.5742,
@@ -589,7 +591,7 @@ function buildSeedUsers() {
       role: 'cfo',
       mitra_id: null,
       mitra_name: 'Processing Hub PPS Kutaraja Lampulo',
-      phone: '0811-6800-002'
+      phone: '0822-6036-2389'
     },
     {
       id: 'USR-LOG-001',
@@ -599,7 +601,7 @@ function buildSeedUsers() {
       role: 'logistics',
       mitra_id: null,
       mitra_name: 'Armada Cold-Chain PPS Lampulo',
-      phone: '0811-6800-003'
+      phone: '0822-6036-2389'
     },
     {
       id: 'USR-ADM-001',

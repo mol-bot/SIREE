@@ -74,6 +74,7 @@ router.get('/config/public', (req, res) => {
   res.json({
     success: true,
     admin_wa_number: env.NEXT_PUBLIC_ADMIN_WA_NUMBER,
+    contact_email: env.NEXT_PUBLIC_CONTACT_EMAIL,
     hub_name: repo.getHubInfo().hubName,
     morning_window: repo.getHubInfo().morningWindow
   });

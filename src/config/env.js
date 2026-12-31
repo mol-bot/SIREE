@@ -50,7 +50,10 @@ const env = {
   AGENT_CACHE_TTL_MS: parseInt(process.env.AGENT_CACHE_TTL_MS || '300000', 10),
   NEXT_PUBLIC_ADMIN_WA_NUMBER: sanitizeWaNumber(
     process.env.NEXT_PUBLIC_ADMIN_WA_NUMBER || process.env.ADMIN_WA_NUMBER || '6282260362389'
-  )
+  ),
+  NEXT_PUBLIC_CONTACT_EMAIL: String(
+    process.env.NEXT_PUBLIC_CONTACT_EMAIL || process.env.CONTACT_EMAIL || 'rezaaryandi.id@gmail.com'
+  ).trim()
 };
 
 module.exports = env;

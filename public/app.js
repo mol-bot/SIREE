@@ -90,7 +90,7 @@ const APP = {
   wasteLogs: [],
   agentRuns: [],
   escalationTickets: [],
-  publicConfig: { admin_wa_number: '6282260362389' },
+  publicConfig: { admin_wa_number: '6282260362389', contact_email: 'rezaaryandi.id@gmail.com' },
   activePayInvoiceId: null,
   hasAnimatedImpact: false
 };
@@ -402,8 +402,11 @@ function renderContextualHeadActions() {
 // --- PUBLIC CONFIG & FOOTER WA SYNC ---
 function syncPublicConfigChrome() {
   const waNum = String(APP.publicConfig?.admin_wa_number || '6282260362389').replace(/\D/g, '');
+  const contactEmail = String(APP.publicConfig?.contact_email || 'rezaaryandi.id@gmail.com').trim();
   const waLink = document.getElementById('footerWaLink');
   const waDisplay = document.getElementById('footerWaDisplay');
+  const emailLink = document.getElementById('footerEmailLink');
+  const emailDisplay = document.getElementById('footerEmailDisplay');
   if (waLink) waLink.href = `https://wa.me/${waNum}`;
   if (waDisplay) {
     const formatted = waNum.startsWith('62')
@@ -411,6 +414,8 @@ function syncPublicConfigChrome() {
       : `+${waNum}`;
     waDisplay.textContent = `${formatted} (WhatsApp)`;
   }
+  if (emailLink) emailLink.href = `mailto:${contactEmail}`;
+  if (emailDisplay) emailDisplay.textContent = contactEmail;
 }
 
 function syncHomeDynamicPrices() {
@@ -2336,7 +2341,7 @@ async function openAuditPack(invoiceId) {
           <img class="siree-brand-logo siree-brand-logo--light" src="./assets/siree-logo.png" alt="Logo Siree" width="40" height="40">
           <div>
             <h3>${esc(ap.hub.companyName)}</h3>
-            <p>${esc(ap.hub.address)}<br>NPWP: ${esc(ap.hub.npwp)}</p>
+            <p>${esc(ap.hub.address)}<br>NPWP: ${esc(ap.hub.npwp)} · WA: ${esc(ap.hub.whatsapp || '+62 822 6036 2389')} · ${esc(ap.hub.email || 'rezaaryandi.id@gmail.com')}</p>
           </div>
         </div>
         <div class="doc-meta-right">

@@ -199,6 +199,7 @@ button:disabled, input:disabled, select:disabled {
 
 .siree-main {
   flex: 1;
+  padding-bottom: 56px;
 }
 
 /* ==========================================================================
@@ -1529,6 +1530,7 @@ button:disabled, input:disabled, select:disabled {
 .table-wrap {
   width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .siree-table {
@@ -2195,6 +2197,7 @@ button:disabled, input:disabled, select:disabled {
   justify-content: space-between;
   gap: 20px;
   flex-wrap: wrap;
+  padding-right: 196px;
 }
 
 .slim-footer-left,
@@ -3426,6 +3429,29 @@ button:disabled, input:disabled, select:disabled {
    RESPONSIVE BREAKPOINTS (TABLET <= 1140px & MOBILE <= 820px)
    ========================================================================== */
 @media (max-width: 1140px) {
+  .utility-bar-inner {
+    flex-wrap: nowrap;
+  }
+
+  .utility-left,
+  .utility-right {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  .utility-left {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .utility-right {
+    flex-shrink: 0;
+  }
+
+  .utility-location-btn {
+    display: none;
+  }
+
   .main-header-inner {
     flex-wrap: wrap;
     row-gap: 10px;
@@ -3446,6 +3472,32 @@ button:disabled, input:disabled, select:disabled {
   .hero-slide-editorial {
     padding-right: 0;
   }
+
+  .commodity-tile-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+
+  .home-sku-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+
+  .catalog-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px 18px;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .kpi-card {
+    border-right: none;
+    border-bottom: 1px solid var(--border-default);
+    padding: 0 0 12px;
+  }
 }
 
 @media (max-width: 820px) {
@@ -3454,7 +3506,15 @@ button:disabled, input:disabled, select:disabled {
   }
 
   .siree-shell {
-    padding-bottom: 72px;
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+
+  .siree-main {
+    padding-bottom: 28px;
+  }
+
+  .slim-footer-inner {
+    padding-right: 0;
   }
 
   .mobile-menu-trigger {
@@ -3465,7 +3525,8 @@ button:disabled, input:disabled, select:disabled {
   .header-filter-link,
   .utility-link-btn,
   .utility-pickup-btn,
-  .utility-location-btn {
+  .utility-location-btn,
+  .portal-stock-chip {
     display: none;
   }
 
@@ -3476,11 +3537,21 @@ button:disabled, input:disabled, select:disabled {
   .utility-left {
     min-width: 0;
     flex: 1;
+    flex-wrap: nowrap;
     gap: 8px;
+  }
+
+  .utility-right {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 4px;
   }
 
   .utility-role-btn {
     max-width: 100%;
+    min-height: 36px;
+    line-height: 36px;
+    padding: 0;
   }
 
   .main-header-inner {
@@ -3494,7 +3565,10 @@ button:disabled, input:disabled, select:disabled {
 
   .figma-search-input,
   .form-input,
-  .inline-qty-input {
+  .inline-qty-input,
+  .catalog-qty-input,
+  .tax-regime-select,
+  .topup-kg-input {
     font-size: 16px;
   }
 
@@ -3511,13 +3585,43 @@ button:disabled, input:disabled, select:disabled {
   .pill-filter,
   .view-toggle-btn,
   .hero-ctrl-btn,
-  .mobile-nav-link {
+  .mobile-nav-link,
+  .photo-toggle-btn,
+  .chat-starter-chip {
     min-height: 44px;
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .photo-toggle-btn {
+    height: auto;
+    padding: 0 14px;
+  }
+
+  .chat-starter-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
   }
 
   .hero-ctrl-btn {
     width: 44px;
     height: 44px;
+  }
+
+  .hero-dot-btn {
+    width: 44px;
+    height: 44px;
+    padding: 18px 14px;
+    background-clip: content-box;
+  }
+
+  .hero-dot-btn.active {
+    width: 44px;
+    padding: 18px 8px;
   }
 
   .hero-slide {
@@ -3534,9 +3638,10 @@ button:disabled, input:disabled, select:disabled {
   }
 
   .hero-slider-dots {
-    left: 22px;
+    left: 14px;
     transform: none;
-    bottom: 26px;
+    bottom: 16px;
+    gap: 0;
   }
 
   .hero-slider-controls {
@@ -3555,9 +3660,69 @@ button:disabled, input:disabled, select:disabled {
   .split-2col,
   .catalog-grid,
   .form-row-2,
-  .form-row-3,
-  .role-cards-grid {
+  .form-row-3 {
     grid-template-columns: 1fr;
+  }
+
+  .modal-overlay {
+    padding: 12px;
+  }
+
+  .modal-box {
+    padding: 18px 16px;
+    max-height: 94dvh;
+  }
+
+  .auth-modal-head {
+    padding-bottom: 10px;
+  }
+
+  .auth-tabs {
+    margin: 10px 0 12px;
+  }
+
+  .auth-helper-label {
+    margin: 0 0 8px;
+    font-size: 12px;
+  }
+
+  .role-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .role-card-btn {
+    padding: 8px 10px;
+    min-height: 44px;
+  }
+
+  .role-card-btn strong {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  .role-card-btn small {
+    display: none;
+  }
+
+  .table-wrap {
+    background:
+      linear-gradient(to right, #ffffff 30%, rgba(255, 255, 255, 0)) left center,
+      linear-gradient(to left, #ffffff 30%, rgba(255, 255, 255, 0)) right center,
+      radial-gradient(farthest-side at 0 50%, rgba(18, 59, 74, 0.16), rgba(18, 59, 74, 0)) left center,
+      radial-gradient(farthest-side at 100% 50%, rgba(18, 59, 74, 0.16), rgba(18, 59, 74, 0)) right center;
+    background-repeat: no-repeat;
+    background-size: 28px 100%, 28px 100%, 12px 100%, 12px 100%;
+    background-attachment: local, local, scroll, scroll;
+  }
+
+  .table-wrap::before {
+    content: 'Geser tabel ke samping untuk melihat kolom status dan aksi';
+    display: block;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
   }
 
   .spotlight-card {
@@ -3581,7 +3746,7 @@ button:disabled, input:disabled, select:disabled {
 
   .ai-chat-fab {
     right: 14px;
-    bottom: 78px;
+    bottom: calc(78px + env(safe-area-inset-bottom));
     width: 48px;
     height: 48px;
     min-height: 48px;
@@ -3603,7 +3768,7 @@ button:disabled, input:disabled, select:disabled {
     border-top: 1px solid var(--border-default);
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    padding: 6px 4px;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
   }
 
   .bottom-nav-btn {

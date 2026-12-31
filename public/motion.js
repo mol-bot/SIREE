@@ -457,7 +457,7 @@
 
     const width = config.width || 640;
     const height = config.height || 228;
-    const pad = { top: 22, right: 20, bottom: 34, left: 54 };
+    const pad = { top: 22, right: 44, bottom: 34, left: 54 };
     const plotW = width - pad.left - pad.right;
     const plotH = height - pad.top - pad.bottom;
 

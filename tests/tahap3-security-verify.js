@@ -35,7 +35,9 @@ async function runSecuritySuite() {
     assert.strictEqual(healthRes.headers.get('x-powered-by'), null, 'X-Powered-By harus dinonaktifkan');
     assert.strictEqual(healthRes.headers.get('x-content-type-options'), 'nosniff');
     assert.strictEqual(healthRes.headers.get('x-frame-options'), 'SAMEORIGIN');
-    console.log('2) [PASS] Security headers aktif & X-Powered-By dimatikan.');
+    const cspHeader = healthRes.headers.get('content-security-policy') || '';
+    assert.ok(cspHeader.includes("default-src 'self'") && cspHeader.includes('fonts.googleapis.com'), 'Header Content-Security-Policy wajib aktif');
+    console.log('2) [PASS] Security headers (termasuk CSP) aktif & X-Powered-By dimatikan.');
 
     // 3. Strict CORS Allowlist (Origin asing harus ditolak 403)
     const badCors = await fetch(`${base}/api/health`, {
@@ -127,6 +129,31 @@ async function runSecuritySuite() {
     assert.strictEqual(spoofOrderRes.status, 201);
     assert.strictEqual(spoofOrderData.order.total_price_rp, 620000, 'Server wajib menghitung 10 kg x Rp62.000 = Rp620.000');
     console.log('7) [PASS] Zero Client-Side Price Trust: harga palsu klien diabaikan, server menghitung Rp620.000 secara deterministik.');
+
+    // 8. Data Scoping Cold-Chain & Hub Waste untuk chef_sppg
+    const chefLogsRes = await fetch(`${base}/api/cold-chain/logs`, {
+      headers: { Authorization: `Bearer ${chefToken}` }
+    });
+    const chefLogsData = await chefLogsRes.json();
+    assert.strictEqual(chefLogsRes.status, 200);
+    const chefOrdersData = await (
+      await fetch(`${base}/api/orders`, { headers: { Authorization: `Bearer ${chefToken}` } })
+    ).json();
+    const chefOrderIds = new Set(chefOrdersData.orders.map((o) => o.id));
+    for (const log of chefLogsData.logs) {
+      assert.ok(!log.order_id || chefOrderIds.has(log.order_id), `Chef tidak boleh menerima log cold-chain milik order mitra lain (${log.order_id})`);
+    }
+
+    const chefWasteRes = await fetch(`${base}/api/hub/waste`, {
+      headers: { Authorization: `Bearer ${chefToken}` }
+    });
+    const chefWasteData = await chefWasteRes.json();
+    assert.strictEqual(chefWasteRes.status, 200);
+    assert.strictEqual(chefWasteData.total_revenue_rp, undefined, 'total_revenue_rp internal hub tidak boleh terekspos ke chef_sppg');
+    for (const w of chefWasteData.logs) {
+      assert.strictEqual(w.revenue_rp, undefined, 'revenue_rp per log limbah tidak boleh terekspos ke chef_sppg');
+    }
+    console.log('8) [PASS] Scoping Cold-Chain & Hub Waste memblokir kebocoran order lintas mitra dan revenue internal hub.');
 
     console.log('\n=== SEMUA PENGUJIAN KEAMANAN TAHAP 3 LULUS 100% ===');
   } finally {

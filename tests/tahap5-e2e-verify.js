@@ -283,6 +283,180 @@ async function runE2E() {
     assert.ok(migration002.includes('CREATE TABLE IF NOT EXISTS public.app_users'), 'Migrasi 002 wajib mendefinisikan public.app_users');
     console.log('12) [PASS] P0 #2 & #3 src/db/database.js bebas silent catch dan migrasi 002_siree_auth_persistence.sql valid.');
 
+    // 13. Regresi Logo Resmi Siree di seluruh 5 slot HTML + favicon
+    const logoMatches = html.match(/src="\.\/assets\/siree-logo\.png"/g) || [];
+    assert.strictEqual(logoMatches.length, 5, 'Seluruh 5 slot logo di public/index.html wajib memakai ./assets/siree-logo.png');
+    assert.ok(html.includes('rel="icon" type="image/png" href="./assets/siree-logo.png"'), 'Favicon wajib memakai siree-logo.png');
+    console.log('13) [PASS] Logo resmi siree-logo.png terpasang pada 5/5 slot HTML & favicon.');
+
+    // 14. Regresi P1 #2: Order State Machine, Rollback CANCELLED, dan Auto-Freeze DISPUTED
+    const stockBeforeOrder = (await repo.getProductById('tongkol-iqf')).cold_storage_stock_kg;
+    const contractBeforeOrder = await repo.getActiveContract('MITRA-BNA-001', 'tongkol-iqf');
+    const creditBeforeOrder = (await repo.getMitraById('MITRA-BNA-001')).credit_used_rp;
+
+    const cancelOrderCreateRes = await fetch(`${base}/api/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${chefToken}` },
+      body: JSON.stringify({
+        fulfillment_type: 'COLD_CHAIN_DELIVERY',
+        delivery_slot: 'Besok Pagi (05:00 - 06:00 WIB)',
+        items: [{ product_id: 'tongkol-iqf', qty_kg: 10 }]
+      })
+    });
+    const cancelOrderCreateData = await cancelOrderCreateRes.json();
+    assert.strictEqual(cancelOrderCreateRes.status, 201);
+    const creditAfterOrder = (await repo.getMitraById('MITRA-BNA-001')).credit_used_rp;
+    assert.strictEqual(
+      creditAfterOrder,
+      creditBeforeOrder + cancelOrderCreateData.order.total_price_rp,
+      'credit_used_rp wajib bertambah saat order baru dibuat'
+    );
+
+    // Logistics tidak boleh membatalkan pesanan (HTTP 403)
+    const logCancelRes = await fetch(`${base}/api/orders/${cancelOrderCreateData.order.id}/status`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${logToken}` },
+      body: JSON.stringify({ status: 'CANCELLED' })
+    });
+    assert.strictEqual(logCancelRes.status, 403, 'Peran logistics wajib ditolak menyetel CANCELLED (HTTP 403)');
+
+    // Admin membatalkan pesanan -> stok, kuota kontrak, dan credit_used_rp harus kembali
+    const adminCancelRes = await fetch(`${base}/api/orders/${cancelOrderCreateData.order.id}/status`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ status: 'CANCELLED' })
+    });
+    assert.strictEqual(adminCancelRes.status, 200);
+    assert.strictEqual((await repo.getProductById('tongkol-iqf')).cold_storage_stock_kg, stockBeforeOrder, 'Stok wajib kembali saat order CANCELLED');
+    assert.strictEqual((await repo.getActiveContract('MITRA-BNA-001', 'tongkol-iqf')).used_kg, contractBeforeOrder.used_kg, 'Kuota kontrak wajib kembali saat order CANCELLED');
+    assert.strictEqual((await repo.getMitraById('MITRA-BNA-001')).credit_used_rp, creditBeforeOrder, 'credit_used_rp wajib kembali saat order CANCELLED');
+
+    // Status terminal CANCELLED tidak boleh diubah lagi (HTTP 409)
+    const reopenCancelRes = await fetch(`${base}/api/orders/${cancelOrderCreateData.order.id}/status`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ status: 'CONFIRMED' })
+    });
+    assert.strictEqual(reopenCancelRes.status, 409, 'Order terminal CANCELLED tidak boleh dibuka kembali (HTTP 409)');
+
+    // Order PAID_CLOSED juga tidak boleh diubah lagi (HTTP 409)
+    const paidOrder = (await repo.listOrders()).find((o) => o.status === 'PAID_CLOSED');
+    if (paidOrder) {
+      const reopenPaidRes = await fetch(`${base}/api/orders/${paidOrder.id}/status`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+        body: JSON.stringify({ status: 'CONFIRMED' })
+      });
+      assert.strictEqual(reopenPaidRes.status, 409, 'Order terminal PAID_CLOSED tidak boleh diubah ke CONFIRMED (HTTP 409)');
+    }
+
+    // Order berubah ke DISPUTED harus otomatis membekukan faktur belum lunas ke ESKALASI_CFO
+    const dispOrderCreate = await (
+      await fetch(`${base}/api/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${chefToken}` },
+        body: JSON.stringify({
+          fulfillment_type: 'COLD_CHAIN_DELIVERY',
+          delivery_slot: 'Besok Pagi (05:00 - 06:00 WIB)',
+          items: [{ product_id: 'tongkol-chilled', qty_kg: 5 }]
+        })
+      })
+    ).json();
+    const pendingInvForDisp = await repo.upsertInvoice({
+      ...issuedInv,
+      id: 'INV-TEST-AUTOFREEZE-01',
+      invoice_code: 'INV-SR-2026-AF01',
+      order_id: dispOrderCreate.order.id,
+      order_code: dispOrderCreate.order.order_code,
+      payment_status: 'MENUNGGU_PEMBAYARAN',
+      eskalasi_cfo: false,
+      paid_at: null
+    });
+    const dispRes = await fetch(`${base}/api/orders/${dispOrderCreate.order.id}/status`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${chefToken}` },
+      body: JSON.stringify({ status: 'DISPUTED' })
+    });
+    assert.strictEqual(dispRes.status, 200);
+    const frozenInvAfter = await repo.getInvoiceById(pendingInvForDisp.id);
+    assert.strictEqual(frozenInvAfter.payment_status, 'ESKALASI_CFO', 'Status DISPUTED wajib membekukan faktur terkait ke ESKALASI_CFO');
+    console.log('14) [PASS] P1 #2 State machine order, rollback CANCELLED, dan auto-freeze DISPUTED lulus.');
+
+    // 15. Regresi P2 #5: Inbound QC menolak net_fillet_kg > raw_weight_kg (400) & menambah stok Cold Storage saat lolos
+    const badYieldRes = await fetch(`${base}/api/hub/inbound`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({
+        fish_type: 'TONGKOL',
+        storage_mode: 'Chilled',
+        raw_weight_kg: 40,
+        net_fillet_kg: 45,
+        sni_organoleptic_score: 8.5
+      })
+    });
+    assert.strictEqual(badYieldRes.status, 400, 'net_fillet_kg > raw_weight_kg wajib ditolak HTTP 400');
+
+    const stockBeforeInbound = (await repo.getProductById('tongkol-chilled')).cold_storage_stock_kg;
+    const goodInboundRes = await fetch(`${base}/api/hub/inbound`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({
+        fish_type: 'TONGKOL',
+        storage_mode: 'Chilled',
+        raw_weight_kg: 60,
+        net_fillet_kg: 30,
+        sni_organoleptic_score: 8.6
+      })
+    });
+    const goodInboundData = await goodInboundRes.json();
+    assert.strictEqual(goodInboundRes.status, 201);
+    assert.strictEqual(
+      goodInboundData.updated_product_stock_kg,
+      stockBeforeInbound + 30,
+      'Inbound QC lulus SNI wajib menambah cold_storage_stock_kg produk terkait'
+    );
+    console.log('15) [PASS] P2 #5 Inbound QC menolak yield > 100% dan menyinkronkan stok Cold Storage (+30 kg).');
+
+    // 16. Regresi P2 #6 & #7: Anti-duplikasi kontrak aktif (409), pelunasan mengurangi credit_used_rp, dan 0 Math.random di api.js
+    const dupContractRes = await fetch(`${base}/api/contracts`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${chefToken}` },
+      body: JSON.stringify({
+        product_id: 'tongkol-iqf',
+        duration_months: 3,
+        quota_kg: 200
+      })
+    });
+    assert.strictEqual(dupContractRes.status, 409, 'Kontrak aktif ganda untuk SKU yang sama wajib ditolak HTTP 409');
+
+    const creditBeforePay = (await repo.getMitraById('MITRA-BNA-001')).credit_used_rp;
+    const payableInv = await repo.upsertInvoice({
+      ...issuedInv,
+      id: 'INV-TEST-CREDITPAY-01',
+      invoice_code: 'INV-SR-2026-CP01',
+      order_id: cancelOrderCreateData.order.id,
+      total_rp: 500000,
+      payment_status: 'MENUNGGU_PEMBAYARAN',
+      eskalasi_cfo: false,
+      paid_at: null
+    });
+    const payCreditRes = await fetch(`${base}/api/invoices/${payableInv.id}/pay`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${chefToken}` },
+      body: JSON.stringify({ payment_method: 'VA Bank Syariah Indonesia (BSI)' })
+    });
+    assert.strictEqual(payCreditRes.status, 200);
+    const creditAfterPay = (await repo.getMitraById('MITRA-BNA-001')).credit_used_rp;
+    assert.strictEqual(
+      creditAfterPay,
+      Math.max(0, creditBeforePay - 500000),
+      'Pelunasan faktur wajib mengurangi credit_used_rp mitra'
+    );
+
+    const apiSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'routes', 'api.js'), 'utf8');
+    assert.strictEqual(apiSource.includes('Math.random'), false, 'src/routes/api.js tidak boleh memakai Math.random()');
+    console.log('16) [PASS] P2 #6 & #7 Anti-duplikasi kontrak (409), akuntansi credit_used_rp, dan 0 Math.random lulus.');
+
     console.log('\n=== SEMUA PENGUJIAN END-TO-END TAHAP 5 LULUS 100% ===');
   } finally {
     server.close();

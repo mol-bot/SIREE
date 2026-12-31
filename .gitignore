@@ -1,0 +1,19 @@
+.vercel/
+.vscode/
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Environment & Secrets (NEVER commit)
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+*.sqlite
+*.db
+
+# QA Artifacts, Raw Source Media & Recordings
+qa/
+assets/
+*.mp4

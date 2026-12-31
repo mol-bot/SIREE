@@ -844,16 +844,7 @@ input[type="range"] {
 .hero-slide-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(18, 59, 74, 0.94) 0%, rgba(18, 59, 74, 0.74) 44%, rgba(18, 59, 74, 0.14) 100%);
-}
-
-/* Slide 2 & 3: Editorial backgrounds stay dimmer so white copy and cards stay legible */
-.hero-slide-scrim--editorial {
-  background: linear-gradient(90deg, rgba(18, 59, 74, 0.96) 0%, rgba(18, 59, 74, 0.88) 40%, rgba(18, 59, 74, 0.68) 70%, rgba(18, 59, 74, 0.56) 100%);
-}
-
-.hero-slide-scrim--teal {
-  background: linear-gradient(90deg, rgba(18, 59, 74, 0.96) 0%, rgba(16, 72, 86, 0.9) 40%, rgba(17, 95, 110, 0.72) 70%, rgba(20, 82, 98, 0.58) 100%);
+  background: linear-gradient(90deg, rgba(18, 59, 74, 0.94) 0%, rgba(18, 59, 74, 0.78) 42%, rgba(18, 59, 74, 0.34) 74%, rgba(18, 59, 74, 0.22) 100%);
 }
 
 /* Slides 2 & 3: Clean Editorial Deep Ocean / Ocean Teal Panels */
@@ -3841,9 +3832,8 @@ input[type="range"] {
     padding-right: 0;
   }
 
-  .hero-slide-scrim--editorial,
-  .hero-slide-scrim--teal {
-    background: linear-gradient(180deg, rgba(18, 59, 74, 0.96) 0%, rgba(18, 59, 74, 0.9) 58%, rgba(18, 59, 74, 0.76) 100%);
+  .hero-slide-scrim {
+    background: linear-gradient(180deg, rgba(18, 59, 74, 0.92) 0%, rgba(18, 59, 74, 0.76) 56%, rgba(18, 59, 74, 0.42) 100%);
   }
 
   .commodity-tile-grid {

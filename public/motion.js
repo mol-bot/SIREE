@@ -296,66 +296,73 @@
   // --------------------------------------------------------------------------
   function getColdChainFlowSvg() {
     return `
-      <svg class="coldchain-flow-svg" viewBox="0 0 880 188" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram alur rantai dingin dari PPS Kutaraja Lampulo hingga Dapur Mitra 05.00 WIB">
+      <svg class="coldchain-flow-svg" viewBox="0 0 880 202" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram alur rantai dingin dari PPS Kutaraja Lampulo hingga Dapur Mitra 05.00 WIB">
         <defs>
-          <linearGradient id="sireeFlowGrad" x1="40" y1="114" x2="840" y2="114" gradientUnits="userSpaceOnUse">
+          <linearGradient id="sireeFlowGrad" x1="40" y1="120" x2="840" y2="120" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#123B4A"/>
             <stop offset="48%" stop-color="#0F766E"/>
             <stop offset="100%" stop-color="#286B80"/>
           </linearGradient>
-          <clipPath id="sireeFlowClip1"><circle cx="72" cy="32" r="28"/></clipPath>
-          <clipPath id="sireeFlowClip2"><circle cx="290" cy="32" r="28"/></clipPath>
-          <clipPath id="sireeFlowClip3"><circle cx="520" cy="32" r="28"/></clipPath>
-          <clipPath id="sireeFlowClip4"><circle cx="808" cy="32" r="28"/></clipPath>
+          <clipPath id="sireeFlowClip1"><circle cx="76" cy="38" r="30"/></clipPath>
+          <clipPath id="sireeFlowClip2"><circle cx="294" cy="38" r="30"/></clipPath>
+          <clipPath id="sireeFlowClip3"><circle cx="524" cy="38" r="30"/></clipPath>
+          <clipPath id="sireeFlowClip4"><circle cx="804" cy="38" r="30"/></clipPath>
         </defs>
 
         <g class="flow-photos" aria-hidden="true">
-          <image href="./assets/flow-lampulo.jpg" x="44" y="4" width="56" height="56" preserveAspectRatio="xMidYMid slice" clip-path="url(#sireeFlowClip1)"/>
-          <circle cx="72" cy="32" r="28" stroke="#D6E0E3" stroke-width="2"/>
-          <image href="./assets/flow-qc.jpg" x="262" y="4" width="56" height="56" preserveAspectRatio="xMidYMid slice" clip-path="url(#sireeFlowClip2)"/>
-          <circle cx="290" cy="32" r="28" stroke="#D6E0E3" stroke-width="2"/>
-          <image href="./assets/flow-reefer.jpg" x="492" y="4" width="56" height="56" preserveAspectRatio="xMidYMid slice" clip-path="url(#sireeFlowClip3)"/>
-          <circle cx="520" cy="32" r="28" stroke="#D6E0E3" stroke-width="2"/>
-          <image href="./assets/flow-dapur.jpg" x="780" y="4" width="56" height="56" preserveAspectRatio="xMidYMid slice" clip-path="url(#sireeFlowClip4)"/>
-          <circle cx="808" cy="32" r="28" stroke="#D6E0E3" stroke-width="2"/>
+          <image href="./assets/flow-lampulo.jpg" x="46" y="8" width="60" height="60" preserveAspectRatio="xMidYMid slice" clip-path="url(#sireeFlowClip1)"/>
+          <circle cx="76" cy="38" r="30" stroke="#FFFFFF" stroke-width="3"/>
+          <circle cx="76" cy="38" r="31.5" stroke="#123B4A" stroke-opacity="0.28" stroke-width="1.5"/>
+
+          <image href="./assets/flow-qc.jpg" x="264" y="8" width="60" height="60" preserveAspectRatio="xMidYMid slice" clip-path="url(#sireeFlowClip2)"/>
+          <circle cx="294" cy="38" r="30" stroke="#FFFFFF" stroke-width="3"/>
+          <circle cx="294" cy="38" r="31.5" stroke="#0F766E" stroke-opacity="0.32" stroke-width="1.5"/>
+
+          <image href="./assets/flow-reefer.jpg" x="494" y="8" width="60" height="60" preserveAspectRatio="xMidYMid slice" clip-path="url(#sireeFlowClip3)"/>
+          <circle cx="524" cy="38" r="30" stroke="#FFFFFF" stroke-width="3"/>
+          <circle cx="524" cy="38" r="31.5" stroke="#155B78" stroke-opacity="0.32" stroke-width="1.5"/>
+
+          <image href="./assets/flow-dapur.jpg" x="774" y="8" width="60" height="60" preserveAspectRatio="xMidYMid slice" clip-path="url(#sireeFlowClip4)"/>
+          <circle cx="804" cy="38" r="30" stroke="#FFFFFF" stroke-width="3"/>
+          <circle cx="804" cy="38" r="31.5" stroke="#155B78" stroke-opacity="0.36" stroke-width="1.5"/>
         </g>
 
-        <g class="flow-connectors" stroke="#D6E0E3" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 5">
-          <path d="M72 60 V 97"/>
-          <path d="M290 60 V 71"/>
-          <path d="M520 60 V 121"/>
-          <path d="M808 60 V 87"/>
+        <g class="flow-connectors" stroke="#C5D5D9" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 5">
+          <path d="M76 72 V 107"/>
+          <path d="M294 72 V 91"/>
+          <path d="M524 72 V 117"/>
+          <path d="M804 72 V 99"/>
         </g>
 
-        <path class="flow-base-path" d="M72 108 C 175 108, 185 82, 290 82 C 395 82, 405 132, 520 132 C 635 132, 650 98, 808 98" stroke="#D6E0E3" stroke-width="2.5" stroke-linecap="round"/>
-        <path class="flow-draw-path" d="M72 108 C 175 108, 185 82, 290 82 C 395 82, 405 132, 520 132 C 635 132, 650 98, 808 98" stroke="url(#sireeFlowGrad)" stroke-width="3" stroke-linecap="round" pathLength="100"/>
+        <path class="flow-base-path" d="M76 120 C 178 120, 190 104, 294 104 C 398 104, 412 130, 524 130 C 636 130, 654 112, 804 112" stroke="#D6E0E3" stroke-width="2.5" stroke-linecap="round"/>
+        <path class="flow-draw-path" d="M76 120 C 178 120, 190 104, 294 104 C 398 104, 412 130, 524 130 C 636 130, 654 112, 804 112" stroke="url(#sireeFlowGrad)" stroke-width="3" stroke-linecap="round" pathLength="100"/>
 
-        <g class="flow-node" transform="translate(72, 108)">
+        <g class="flow-node" transform="translate(76, 120)">
           <circle r="11" fill="#FFFFFF" stroke="#123B4A" stroke-width="2.5"/>
           <circle r="4" fill="#0F766E"/>
-          <text x="0" y="29" text-anchor="middle" class="flow-node-title">PPS Lampulo</text>
-          <text x="0" y="44" text-anchor="middle" class="flow-node-meta">Inbound TPI</text>
+          <text x="0" y="30" text-anchor="middle" class="flow-node-title">PPS Lampulo</text>
+          <text x="0" y="46" text-anchor="middle" class="flow-node-meta">Inbound TPI</text>
         </g>
 
-        <g class="flow-node" transform="translate(290, 82)">
+        <g class="flow-node" transform="translate(294, 104)">
           <circle r="11" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
           <circle r="4" fill="#0F766E"/>
-          <text x="0" y="29" text-anchor="middle" class="flow-node-title">QC SNI &gt;= 7.0</text>
-          <text x="0" y="44" text-anchor="middle" class="flow-node-meta">Fillet 100% Net Yield</text>
+          <text x="0" y="30" text-anchor="middle" class="flow-node-title">QC SNI &gt;= 7.0</text>
+          <text x="0" y="46" text-anchor="middle" class="flow-node-meta">Fillet 100% Net Yield</text>
         </g>
 
-        <g class="flow-node" transform="translate(520, 132)">
+        <g class="flow-node" transform="translate(524, 130)">
           <circle r="11" fill="#FFFFFF" stroke="#155B78" stroke-width="2.5"/>
           <circle r="4" fill="#155B78"/>
-          <text x="0" y="29" text-anchor="middle" class="flow-node-title">Cold-Chain Reefer</text>
-          <text x="0" y="44" text-anchor="middle" class="flow-node-meta">IQF -18.5°C / Chilled -1.2°C</text>
+          <text x="0" y="30" text-anchor="middle" class="flow-node-title">Cold-Chain Reefer</text>
+          <text x="0" y="46" text-anchor="middle" class="flow-node-meta">IQF -18.5°C / Chilled -1.2°C</text>
         </g>
 
-        <g class="flow-node" transform="translate(808, 98)">
+        <g class="flow-node" transform="translate(804, 112)">
           <circle r="12" fill="#155B78" stroke="#DEEEF3" stroke-width="3"/>
           <path d="M-4 0.5 L-1 3.5 L4.5 -2.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <text x="0" y="30" text-anchor="middle" class="flow-node-title">Dapur Mitra</text>
-          <text x="0" y="45" text-anchor="middle" class="flow-node-meta">Tiba 05.00 WIB</text>
+          <text x="0" y="31" text-anchor="middle" class="flow-node-title">Dapur Mitra</text>
+          <text x="0" y="47" text-anchor="middle" class="flow-node-meta">Tiba 05.00 WIB</text>
         </g>
       </svg>
     `;

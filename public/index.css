@@ -116,6 +116,10 @@ button, input, select, textarea {
   font-size: inherit;
 }
 
+a, button, input, select, summary, label {
+  touch-action: manipulation;
+}
+
 a[href], button:not(:disabled), select:not(:disabled), summary, label[for], input[type="checkbox"], input[type="radio"] {
   cursor: pointer;
 }
@@ -142,6 +146,17 @@ select:disabled {
 :focus-visible {
   outline: 2px solid var(--marine-primary);
   outline-offset: 2px;
+  scroll-margin-top: 132px;
+}
+
+[id],
+.view-section,
+.ops-block {
+  scroll-margin-top: 132px;
+}
+
+#mainContent:focus {
+  outline: none;
 }
 
 .sr-only {
@@ -1866,9 +1881,16 @@ select:disabled {
   margin-top: 4px;
 }
 
+.catalog-list-cell picture {
+  flex-shrink: 0;
+  display: block;
+  width: 56px;
+  height: 40px;
+}
+
 .catalog-list-thumb {
   width: 56px;
-  height: 42px;
+  height: 40px;
   border-radius: var(--radius-sm);
   object-fit: cover;
   flex-shrink: 0;
@@ -2727,6 +2749,22 @@ select:disabled {
   gap: 4px;
 }
 
+.mobile-drawer-stock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ocean-teal);
+}
+
+.mobile-drawer-footer {
+  padding-top: 14px;
+  border-top: 1px solid var(--border-default);
+}
+
 .mobile-nav-link {
   width: 100%;
   min-height: 44px;
@@ -2738,6 +2776,9 @@ select:disabled {
   font-size: 15px;
   font-weight: 600;
   color: var(--text-body);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .mobile-nav-link.active {
@@ -2765,11 +2806,31 @@ select:disabled {
 .toast-item {
   background: var(--deep-ocean);
   color: var(--text-inverse);
-  padding: 11px 18px;
+  padding: 11px 16px;
   border-radius: var(--radius-pill);
   font-size: 13px;
   font-weight: 600;
   box-shadow: var(--shadow-popover);
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(92vw, 520px);
+}
+
+.toast-action-btn {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--text-inverse);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: var(--radius-pill);
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  min-height: 28px;
+}
+
+.toast-action-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
 }
 
 .toast-item.error {

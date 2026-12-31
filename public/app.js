@@ -152,14 +152,49 @@ function fmtKg(num) {
   return (Math.round((Number(num) || 0) * 10) / 10).toLocaleString('id-ID') + ' kg';
 }
 
-function showToast(msg, isError = false) {
+function showToast(msg, isError = false, options = {}) {
   const stack = document.getElementById('toastStack');
   if (!stack) return;
   const el = document.createElement('div');
   el.className = `toast-item${isError ? ' error' : ''}`;
-  el.textContent = msg;
+  const textSpan = document.createElement('span');
+  textSpan.textContent = msg;
+  el.appendChild(textSpan);
+  if (options.actionLabel && typeof options.onAction === 'function') {
+    const actBtn = document.createElement('button');
+    actBtn.type = 'button';
+    actBtn.className = 'toast-action-btn';
+    actBtn.textContent = options.actionLabel;
+    actBtn.addEventListener('click', () => {
+      options.onAction();
+      el.remove();
+    });
+    el.appendChild(actBtn);
+  }
   stack.appendChild(el);
-  setTimeout(() => el.remove(), 4200);
+  const timeoutMs = options.actionLabel ? 6500 : 4200;
+  setTimeout(() => {
+    if (el.isConnected) el.remove();
+  }, timeoutMs);
+}
+
+function confirmDestructiveClick(btn, confirmLabel) {
+  if (!btn) return true;
+  if (btn.dataset.confirmPending === '1') {
+    delete btn.dataset.confirmPending;
+    return true;
+  }
+  const originalText = btn.textContent;
+  btn.dataset.confirmPending = '1';
+  btn.textContent = confirmLabel;
+  showToast('Klik sekali lagi tombol konfirmasi untuk melanjutkan aksi ini.');
+  setTimeout(() => {
+    if (btn.dataset.confirmPending === '1') {
+      delete btn.dataset.confirmPending;
+      btn.textContent = originalText;
+    }
+  }, 5000);
+  return false;
 }
 
 // --- API CLIENT WITH JWT ---
@@ -398,8 +433,11 @@ async function loadPublicBootstrap() {
     if (Array.isArray(prodRes.products) && prodRes.products.length > 0) {
       APP.products = prodRes.products;
       const totalStock = APP.products.reduce((s, p) => s + Number(p.cold_storage_stock_kg || 0), 0);
+      const stockText = `Lampulo: ${fmtKg(totalStock)}`;
       const stockEl = document.getElementById('hubStockHeaderText');
-      if (stockEl) stockEl.textContent = `Lampulo: ${fmtKg(totalStock)}`;
+      if (stockEl) stockEl.textContent = stockText;
+      const drawerStockEl = document.getElementById('mobileDrawerStockText');
+      if (drawerStockEl) drawerStockEl.textContent = stockText;
       syncHomeDynamicPrices();
       renderHomeShowcase();
     }
@@ -490,8 +528,11 @@ async function refreshAllData() {
     if (retryBanner) retryBanner.hidden = true;
 
     const totalStock = APP.products.reduce((s, p) => s + Number(p.cold_storage_stock_kg || 0), 0);
+    const stockText = `Lampulo: ${fmtKg(totalStock)}`;
     const stockEl = document.getElementById('hubStockHeaderText');
-    if (stockEl) stockEl.textContent = `Lampulo: ${fmtKg(totalStock)}`;
+    if (stockEl) stockEl.textContent = stockText;
+    const drawerStockEl = document.getElementById('mobileDrawerStockText');
+    if (drawerStockEl) drawerStockEl.textContent = stockText;
 
     syncPublicConfigChrome();
     syncHomeDynamicPrices();
@@ -583,6 +624,9 @@ function switchView(viewName, opts = {}) {
   renderActiveView();
   window.SireeMotion?.refresh();
   window.scrollTo({ top: 0, behavior: 'auto' });
+  if (!document.querySelector('.modal-overlay.active, .drawer-overlay.active')) {
+    document.getElementById('mainContent')?.focus({ preventScroll: true });
+  }
 }
 
 function renderActiveView() {
@@ -1053,7 +1097,7 @@ function renderOverview() {
         <h3 class="a1-empty-title">Belum Ada Draf Restock Aktif</h3>
         <p class="section-desc">Jalankan Cek Stok Agen 1 agar Central Orchestrator membaca histori pemakaian dapur, sisa kuota Price Lock, dan stok Cold Storage PPS Lampulo.</p>
         <div class="mt-16">
-          ${canRunA1 ? `<button type="button" class="btn btn-primary" data-trigger-event="STOCK_CHECK">Jalankan Cek Stok Agen 1</button>` : `<span class="badge badge-info">Khusus Peran Chef/SPPG atau Admin</span>`}
+          ${canRunA1 ? `<button type="button" class="btn btn-secondary" data-trigger-event="STOCK_CHECK">Jalankan Cek Stok Agen 1</button>` : `<span class="badge badge-info">Khusus Peran Chef/SPPG atau Admin</span>`}
         </div>
       `;
     } else {
@@ -1145,7 +1189,14 @@ function renderOverview() {
   // CURVE CHART #1: Tren Konsumsi Fillet & Proyeksi Agen 1 (Derived from APP.orders + Agen 1)
   const chartSlot = document.getElementById('overviewConsumptionChart');
   if (chartSlot && window.SireeMotion && APP.activeView === 'overview') {
-    const recentOrders = APP.orders.slice(0, 6).reverse();
+    const recentOrders = [...APP.orders]
+      .sort((a, b) => {
+        const ta = Date.parse(a.created_at || '') || 0;
+        const tb = Date.parse(b.created_at || '') || 0;
+        if (ta !== tb) return ta - tb;
+        return String(a.order_code || a.id).localeCompare(String(b.order_code || b.id));
+      })
+      .slice(-6);
     const orderLabels = recentOrders.map((o) => String(o.order_code || o.id).slice(-4));
     const orderValues = recentOrders.map((o) => Math.max(5, Number(o.total_net_yield_kg) || 0));
     const avgKg = orderValues.length > 0 ? orderValues.reduce((a, b) => a + b, 0) / orderValues.length : 45;
@@ -2385,8 +2436,16 @@ function initEvents() {
         b.classList.toggle('active', active);
         b.setAttribute('aria-selected', String(active));
       });
-      document.getElementById('panelLogin').hidden = target !== 'login';
-      document.getElementById('panelRegister').hidden = target !== 'register';
+      const loginPanel = document.getElementById('panelLogin');
+      const regPanel = document.getElementById('panelRegister');
+      if (loginPanel) {
+        loginPanel.hidden = target !== 'login';
+        loginPanel.classList.toggle('active', target === 'login');
+      }
+      if (regPanel) {
+        regPanel.hidden = target !== 'register';
+        regPanel.classList.toggle('active', target === 'register');
+      }
     });
   });
 
@@ -3039,8 +3098,21 @@ function initEvents() {
 
     const remCart = e.target.closest('[data-remove-cart]');
     if (remCart) {
-      delete APP.cart[remCart.dataset.removeCart];
+      const prodId = remCart.dataset.removeCart;
+      const prevQty = APP.cart[prodId];
+      const prodName = APP.products.find((item) => item.id === prodId)?.name || 'Item';
+      delete APP.cart[prodId];
       renderCart();
+      if (prevQty > 0) {
+        showToast(`${prodName} dihapus dari keranjang.`, false, {
+          actionLabel: 'Urungkan',
+          onAction: () => {
+            APP.cart[prodId] = prevQty;
+            renderCart();
+            showToast(`${prodName} (${fmtKg(prevQty)}) dikembalikan ke keranjang.`);
+          }
+        });
+      }
       return;
     }
 
@@ -3136,6 +3208,7 @@ function initEvents() {
     if (a1Btn) {
       const runId = a1Btn.dataset.runId;
       const action = a1Btn.dataset.hitlA1;
+      if (action === 'REJECT' && !confirmDestructiveClick(a1Btn, 'Konfirmasi Tolak Draf')) return;
       const fulfillVal = document.getElementById(`fulfill-${runId}`)?.value || 'COLD_CHAIN_DELIVERY';
       const payload = { action, fulfillment_type: fulfillVal };
       if (action === 'EDIT') {
@@ -3157,7 +3230,9 @@ function initEvents() {
     // HITL Agen 2
     const a2Btn = e.target.closest('[data-hitl-a2]');
     if (a2Btn) {
-      submitHitl(a2Btn.dataset.runId, { action: a2Btn.dataset.hitlA2 }, a2Btn);
+      const action = a2Btn.dataset.hitlA2;
+      if ((action === 'REJECT' || action === 'DISPUTE') && !confirmDestructiveClick(a2Btn, 'Konfirmasi Tolak')) return;
+      submitHitl(a2Btn.dataset.runId, { action }, a2Btn);
       return;
     }
 
@@ -3166,6 +3241,7 @@ function initEvents() {
     if (a3Btn) {
       const runId = a3Btn.dataset.runId;
       const action = a3Btn.dataset.hitlA3;
+      if ((action === 'REJECT' || action === 'DISPUTE') && !confirmDestructiveClick(a3Btn, 'Konfirmasi Retur / Dispute')) return;
       const iceChecked = Boolean(document.getElementById(`iceA3-${runId}`)?.checked);
       const tempVal = Number(document.getElementById(`tempA3-${runId}`)?.value);
       const modeVal = document.getElementById(`modeA3-${runId}`)?.value || 'CHILLED';

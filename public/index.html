@@ -266,19 +266,44 @@
       <div class="mobile-user-meta">
         <strong id="mobileUserName">Belum Masuk</strong>
         <span id="mobileUserRole">Pilih peran operasional</span>
+        <span class="mobile-drawer-stock" id="mobileDrawerStockChip">
+          <span class="dot dot-success" aria-hidden="true"></span>
+          <span id="mobileDrawerStockText" class="tabular-num">Lampulo: Memuat...</span>
+        </span>
       </div>
     </div>
     <nav class="mobile-drawer-nav" aria-label="Daftar halaman Siree">
-      <button type="button" class="mobile-nav-link active" data-view="home">Beranda B2B Seafood</button>
-      <button type="button" class="mobile-nav-link" data-view="overview">Ringkasan &amp; Multi-Agent</button>
-      <button type="button" class="mobile-nav-link" data-view="catalog">Katalog Ready-to-Cook</button>
-      <button type="button" class="mobile-nav-link" data-view="contracts">Kontrak Price Lock</button>
-      <button type="button" class="mobile-nav-link" data-view="coldchain">Cold-Chain &amp; Rute Pagi</button>
-      <button type="button" class="mobile-nav-link" data-view="billing">e-Faktur &amp; Audit SPPG</button>
-      <button type="button" class="mobile-nav-link" data-view="hub">Hub Lampulo &amp; ESG</button>
+      <button type="button" class="mobile-nav-link active" data-view="home">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Beranda B2B Seafood</span>
+      </button>
+      <button type="button" class="mobile-nav-link" data-view="overview">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        <span>Ringkasan &amp; Multi-Agent</span>
+      </button>
+      <button type="button" class="mobile-nav-link" data-view="catalog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/></svg>
+        <span>Katalog Ready-to-Cook</span>
+      </button>
+      <button type="button" class="mobile-nav-link" data-view="contracts">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Kontrak Price Lock</span>
+      </button>
+      <button type="button" class="mobile-nav-link" data-view="coldchain">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
+        <span>Cold-Chain &amp; Rute Pagi</span>
+      </button>
+      <button type="button" class="mobile-nav-link" data-view="billing">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>e-Faktur &amp; Audit SPPG</span>
+      </button>
+      <button type="button" class="mobile-nav-link" data-view="hub">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+        <span>Hub Lampulo &amp; ESG</span>
+      </button>
     </nav>
     <div class="mobile-drawer-footer">
-      <button type="button" class="btn btn-primary btn-full" id="mobileSwitchRoleBtn">Ganti Peran / Keluar</button>
+      <button type="button" class="btn btn-secondary btn-full" id="mobileSwitchRoleBtn">Ganti Peran / Keluar</button>
     </div>
   </aside>
 
@@ -406,7 +431,7 @@
           <form class="header-search-form" id="headerSearchForm" role="search">
             <div class="figma-search-pill">
               <span class="search-leading-icon" aria-hidden="true">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
               </span>
               <label for="globalSearchInput" class="sr-only">Cari fillet tongkol, kakap, SKU, batch, atau e-Faktur</label>
               <input type="search" id="globalSearchInput" class="figma-search-input" placeholder="Cari SKU, komoditas fillet, atau e-Faktur">
@@ -438,7 +463,7 @@
     <!-- ======================================================================
          MAIN WORKSPACE AREA
          ====================================================================== -->
-    <main class="siree-main" id="mainContent">
+    <main class="siree-main" id="mainContent" tabindex="-1">
       <!-- Operational Page Masthead (Visible on 6 operational views) -->
       <div class="ops-masthead-wrap" id="opsMastheadWrap" hidden>
         <div class="shell-container ops-masthead">

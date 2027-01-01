@@ -1,7 +1,7 @@
 const bcrypt = require('bcryptjs');
 
 /**
- * Data awal realistis Siree — Modern Processing Hub PPS Kutaraja Lampulo, Banda Aceh.
+ * Data awal realistis Siree, Modern Processing Hub PPS Kutaraja Lampulo, Banda Aceh.
  * 100% bebas jejak NaviWave / Jakarta.
  */
 
@@ -183,7 +183,7 @@ const SEED_PRODUCTS = [
     net_yield_ratio: 0.50,
     img_whole: './assets/kakap_utuh.png',
     img_fillet: './assets/kakap_fillet.png',
-    description: 'Buffer stock fillet kakap merah beku cepat untuk proteksi harga kontrak 1–3 bulan hotel dan restoran.'
+    description: 'Buffer stock fillet kakap merah beku cepat untuk proteksi harga kontrak 1-3 bulan hotel dan restoran.'
   },
   {
     id: 'tenggiri-iqf',
@@ -503,7 +503,7 @@ const SEED_INBOUND_BATCHES = [
   {
     id: 'INB-2026-0418',
     batch_code: 'BATCH-LMP-0418',
-    source_tpi: 'TPI PPS Kutaraja Lampulo — KM Bintang Aceh',
+    source_tpi: 'TPI PPS Kutaraja Lampulo, KM Bintang Aceh',
     fish_type: 'KAKAP_MERAH',
     raw_weight_kg: 70,
     net_fillet_kg: 35,
@@ -516,7 +516,7 @@ const SEED_INBOUND_BATCHES = [
   {
     id: 'INB-2026-0419',
     batch_code: 'BATCH-LMP-0419',
-    source_tpi: 'TPI PPS Kutaraja Lampulo — KM Samudera Jaya',
+    source_tpi: 'TPI PPS Kutaraja Lampulo, KM Samudera Jaya',
     fish_type: 'TENGGIRI',
     raw_weight_kg: 100,
     net_fillet_kg: 50,
@@ -529,7 +529,7 @@ const SEED_INBOUND_BATCHES = [
   {
     id: 'INB-2026-0420',
     batch_code: 'BATCH-LMP-0420',
-    source_tpi: 'TPI PPS Kutaraja Lampulo — Nelayan Pulo Aceh',
+    source_tpi: 'TPI PPS Kutaraja Lampulo, Nelayan Pulo Aceh',
     fish_type: 'TONGKOL',
     raw_weight_kg: 40,
     net_fillet_kg: 20,
@@ -587,7 +587,7 @@ function buildSeedUsers() {
       id: 'USR-CFO-001',
       email: 'cfo@siree.id',
       password_hash: hash('SireeCFO#2026!'),
-      full_name: 'Hanif Maulana (CFO Siree)',
+      full_name: 'Hanif Maulana',
       role: 'cfo',
       mitra_id: null,
       mitra_name: 'Processing Hub PPS Kutaraja Lampulo',
@@ -597,7 +597,7 @@ function buildSeedUsers() {
       id: 'USR-LOG-001',
       email: 'logistik@siree.id',
       password_hash: hash('SireeLogistik#2026!'),
-      full_name: 'Muhammad Rizki (Staf Logistik Cold-Chain)',
+      full_name: 'Muhammad Rizki',
       role: 'logistics',
       mitra_id: null,
       mitra_name: 'Armada Cold-Chain PPS Lampulo',
@@ -607,7 +607,7 @@ function buildSeedUsers() {
       id: 'USR-ADM-001',
       email: 'admin@siree.id',
       password_hash: hash('SireeAdmin#2026!'),
-      full_name: 'Muhammad Hafidhul Sultan (CEO / Operasional Hub)',
+      full_name: 'Muhammad Hafidhul Sultan',
       role: 'admin',
       mitra_id: null,
       mitra_name: 'Modern Processing Hub PPS Kutaraja Lampulo',

@@ -2017,7 +2017,7 @@ function renderBilling() {
           ${canActCfo
             ? `<div class="hitl-actions">
                 <button type="button" class="btn btn-secondary btn-sm" data-hitl-a2="ESCALATE" data-run-id="${esc(a2Pending.id)}">Tahan / Eskalasi</button>
-                <button type="button" class="btn btn-deep" data-hitl-a2="APPROVE" data-run-id="${esc(a2Pending.id)}">Setujui Koreksi &amp; Terbitkan e-Faktur</button>
+                <button type="button" class="btn btn-primary" data-hitl-a2="APPROVE" data-run-id="${esc(a2Pending.id)}">Setujui Koreksi &amp; Terbitkan e-Faktur</button>
               </div>`
             : `<span class="badge badge-warning">Menunggu Verifikasi CFO</span>`}
         </div>
@@ -2031,7 +2031,7 @@ function renderBilling() {
             <p>Nominal ${fmtRp(escInv.total_rp)} ditahan sementara hingga penyesuaian selisih timbangan / komplain diselesaikan CFO.</p>
           </div>
           ${canActCfo
-            ? `<button type="button" class="btn btn-deep" data-trigger-event="ORDER_DELIVERED">Jalankan Rekonsiliasi Agen 2</button>`
+            ? `<button type="button" class="btn btn-primary" data-trigger-event="ORDER_DELIVERED">Jalankan Rekonsiliasi Agen 2</button>`
             : `<span class="badge badge-warning">Eskalasi Aktif</span>`}
         </div>
       `;

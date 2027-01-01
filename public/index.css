@@ -102,7 +102,7 @@ html, body {
   background: var(--bg-page-home);
   color: var(--text-body);
   font-family: var(--font-ui);
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -215,7 +215,7 @@ input[type="range"] {
 .mono-eyebrow {
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -224,7 +224,7 @@ input[type="range"] {
 
 .label-caps {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -571,7 +571,7 @@ input[type="range"] {
 
 .siree-wordmark {
   font-family: var(--font-wordmark);
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 800;
   letter-spacing: -0.03em;
   color: var(--deep-ocean);
@@ -904,7 +904,7 @@ input[type="range"] {
   border: none;
   background: var(--bg-surface);
   color: var(--deep-ocean);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   transition: background var(--dur-fast) var(--ease-out-expo), transform var(--dur-fast) var(--ease-out-expo);
 }
@@ -991,12 +991,12 @@ input[type="range"] {
 }
 
 .hero-spec-row .mono-text {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--hero-accent-light);
 }
 
 .hero-spec-row strong {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -1056,7 +1056,7 @@ input[type="range"] {
 
 .home-section-title {
   margin: 0;
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--deep-ocean);
@@ -1109,7 +1109,7 @@ input[type="range"] {
 }
 
 .commodity-tile-label {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--deep-ocean);
   line-height: 1.3;
@@ -1232,7 +1232,7 @@ input[type="range"] {
 
 .spotlight-card h2 {
   margin: 0 0 8px;
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.015em;
   color: var(--deep-ocean);
@@ -1241,7 +1241,7 @@ input[type="range"] {
 
 .spotlight-card p {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   color: var(--text-body);
   line-height: 1.5;
   max-width: 520px;
@@ -1318,7 +1318,7 @@ input[type="range"] {
 
 .home-sku-name {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--deep-ocean);
   line-height: 1.35;
@@ -1338,7 +1338,7 @@ input[type="range"] {
 }
 
 .home-sku-price {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--deep-ocean);
 }
@@ -1432,7 +1432,7 @@ input[type="range"] {
 
 .ops-page-title {
   margin: 0;
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--deep-ocean);
@@ -1545,7 +1545,7 @@ input[type="range"] {
 }
 
 .soft-side-card h3 {
-  font-size: 17px;
+  font-size: 16px;
   margin-bottom: 6px;
 }
 
@@ -1590,7 +1590,7 @@ input[type="range"] {
 
 .agent-source-badge {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   padding: 3px 9px;
   border-radius: 6px;
@@ -1625,7 +1625,7 @@ input[type="range"] {
 }
 
 .stepper-step-num {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-secondary);
 }
 
@@ -1697,7 +1697,7 @@ input[type="range"] {
 
 .sort-ind {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--marine-primary);
 }
 
@@ -1710,6 +1710,12 @@ input[type="range"] {
 
 .siree-table tbody tr:hover {
   background: rgba(245, 248, 249, 0.7);
+}
+
+.siree-table .num-col,
+.siree-table td.mono-text {
+  white-space: nowrap;
+  overflow-wrap: normal;
 }
 
 .siree-table .num-col {
@@ -1769,7 +1775,7 @@ input[type="range"] {
   padding: 3px 10px;
   border-radius: 6px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -1936,7 +1942,7 @@ input[type="range"] {
 
 .product-title {
   margin: 0;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--deep-ocean);
   line-height: 1.3;
@@ -2272,7 +2278,7 @@ input[type="range"] {
 
 .sub-block-title {
   margin: 20px 0 8px;
-  font-size: 15px;
+  font-size: 14px;
   color: var(--deep-ocean);
 }
 
@@ -2305,7 +2311,7 @@ input[type="range"] {
 
 .chart-card-title {
   margin: 4px 0 0;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--deep-ocean);
 }
@@ -2456,7 +2462,7 @@ input[type="range"] {
 
 .footer-wordmark {
   font-family: var(--font-wordmark);
-  font-size: 18px;
+  font-size: 20px;
   color: var(--text-inverse);
 }
 
@@ -2657,7 +2663,7 @@ input[type="range"] {
 
 .role-card-tag {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ocean-teal);
 }
@@ -2697,7 +2703,7 @@ input[type="range"] {
 }
 
 .pay-amount-strip strong {
-  font-size: 22px;
+  font-size: 20px;
   color: var(--deep-ocean);
 }
 
@@ -2975,7 +2981,7 @@ input[type="range"] {
   gap: 6px;
   margin-top: 6px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ocean-teal);
 }
@@ -2993,7 +2999,7 @@ input[type="range"] {
   border-radius: var(--radius-sm);
   background: transparent;
   text-align: left;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-body);
   display: inline-flex;
@@ -3149,7 +3155,7 @@ input[type="range"] {
 
 .a1-title {
   margin: 0;
-  font-size: 21px;
+  font-size: 20px;
   color: var(--deep-ocean);
 }
 
@@ -3203,7 +3209,7 @@ input[type="range"] {
 }
 
 .route-slot-time {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--marine-primary);
 }
 
@@ -3314,13 +3320,13 @@ input[type="range"] {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 17px;
+  font-size: 20px;
   border-top: 1px solid var(--border-default);
   padding-top: 8px;
 }
 
 .doc-total-lg {
-  font-size: 17px;
+  font-size: 20px;
   margin-top: 4px;
 }
 
@@ -3350,7 +3356,7 @@ input[type="range"] {
   padding: 2px 8px;
   border-radius: 6px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -3398,7 +3404,7 @@ input[type="range"] {
 
 .active-contract-head h2 {
   margin: 4px 0 4px;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--deep-ocean);
 }
@@ -3585,7 +3591,7 @@ input[type="range"] {
 
 .billing-escalation-banner h3 {
   margin: 4px 0;
-  font-size: 19px;
+  font-size: 20px;
   color: var(--deep-ocean);
 }
 
@@ -3768,7 +3774,7 @@ input[type="range"] {
 
 .hitl-guardrail-foot {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-secondary);
 }
 
@@ -4183,7 +4189,7 @@ input[type="range"] {
     align-items: center;
     justify-content: center;
     gap: 3px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
   }
 
@@ -4215,7 +4221,7 @@ input[type="range"] {
 }
 
 .zone-photo-badge--chilled {
-  background: var(--sea-teal);
+  background: var(--ocean-teal);
 }
 
 .catalog-quota-note {
@@ -4226,7 +4232,7 @@ input[type="range"] {
 }
 
 .catalog-quota-note.is-warn {
-  color: var(--warning-amber);
+  color: var(--quota-warn);
 }
 
 .cart-qty-input {
@@ -4236,7 +4242,7 @@ input[type="range"] {
   border: 1px solid var(--border-input);
   border-radius: var(--radius-sm);
   background: var(--bg-surface);
-  color: var(--text-primary);
+  color: var(--text-heading);
   font-family: var(--font-mono);
   font-size: 14px;
   font-weight: 600;
@@ -4312,7 +4318,7 @@ input[type="range"] {
   display: block;
   margin-bottom: 6px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -4322,7 +4328,7 @@ input[type="range"] {
 .view-photo-band-title {
   margin: 0 0 6px;
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 600;
   line-height: 1.18;
   letter-spacing: -0.015em;
@@ -4331,7 +4337,7 @@ input[type="range"] {
 
 .view-photo-band-sub {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.48;
   color: rgba(255, 255, 255, 0.9);
   max-width: 500px;
@@ -4361,12 +4367,12 @@ input[type="range"] {
 
 .band-stat-label {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--hero-accent-light);
 }
 
 .band-stat-val {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--text-inverse);
 }
@@ -4439,7 +4445,7 @@ input[type="range"] {
 .esg-editorial-lead h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 600;
   line-height: 1.2;
   color: var(--deep-ocean);
@@ -4527,7 +4533,7 @@ input[type="range"] {
 }
 
 .billing-summary-item strong {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--deep-ocean);
 }
@@ -4561,7 +4567,7 @@ input[type="range"] {
 
 .billing-empty-state h3 {
   margin: 2px 0 0;
-  font-size: 18px;
+  font-size: 16px;
   color: var(--deep-ocean);
 }
 
@@ -4606,7 +4612,7 @@ input[type="range"] {
 }
 
 .billing-flow-step strong {
-  font-size: 14.5px;
+  font-size: 14px;
   color: var(--deep-ocean);
 }
 
@@ -4651,7 +4657,7 @@ input[type="range"] {
   }
 
   .view-photo-band-title {
-    font-size: 21px;
+    font-size: 20px;
   }
 
   .band-stat-chip {
@@ -4661,7 +4667,7 @@ input[type="range"] {
   }
 
   .band-stat-val {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .active-contract-identity {

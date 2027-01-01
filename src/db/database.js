@@ -805,23 +805,29 @@ const repo = {
     return clone(order);
   },
 
-  async updateOrderStatus(orderId, { status, actual_received_kg }) {
+  async updateOrderStatus(orderId, { status, actual_received_kg, complaint_category, complaint_notes }) {
     const normalizedReceived =
       actual_received_kg !== undefined && actual_received_kg !== null ? Number(actual_received_kg) : null;
+    const normalizedCategory =
+      typeof complaint_category === 'string' && complaint_category.trim() ? complaint_category.trim() : null;
+    const normalizedNotes =
+      typeof complaint_notes === 'string' && complaint_notes.trim() ? complaint_notes.trim() : null;
 
     if (isPg()) {
       const res = await pool.query(
         `UPDATE public.orders
          SET status = $1,
              actual_received_kg = COALESCE($2::numeric, actual_received_kg),
+             complaint_category = COALESCE($3, complaint_category),
+             complaint_notes = COALESCE($4, complaint_notes),
              items_json = CASE
                WHEN $2::numeric IS NOT NULL AND jsonb_array_length(items_json) = 1
                  THEN jsonb_set(items_json, '{0,actual_received_kg}', to_jsonb($2::numeric), true)
                ELSE items_json
              END
-         WHERE id = $3 OR order_code = $3
+         WHERE id = $5 OR order_code = $5
          RETURNING *`,
-        [status, normalizedReceived, orderId]
+        [status, normalizedReceived, normalizedCategory, normalizedNotes, orderId]
       );
       return res.rows[0] ? normalizeOrderRow(res.rows[0]) : null;
     }
@@ -834,6 +840,12 @@ const repo = {
       if (Array.isArray(memoryStore.orders[idx].items) && memoryStore.orders[idx].items.length === 1) {
         memoryStore.orders[idx].items[0].actual_received_kg = normalizedReceived;
       }
+    }
+    if (normalizedCategory !== null) {
+      memoryStore.orders[idx].complaint_category = normalizedCategory;
+    }
+    if (normalizedNotes !== null) {
+      memoryStore.orders[idx].complaint_notes = normalizedNotes;
     }
     return clone(memoryStore.orders[idx]);
   },

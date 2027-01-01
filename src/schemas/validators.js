@@ -58,7 +58,9 @@ const updateOrderStatusSchema = z.object({
     'DISPUTED',
     'CANCELLED'
   ]),
-  actual_received_kg: z.number().positive('Berat terima aktual harus positif').max(10000).optional()
+  actual_received_kg: z.number().positive('Berat terima aktual harus positif').max(10000).optional(),
+  complaint_category: z.string().trim().max(64).optional(),
+  complaint_notes: z.string().trim().max(500).optional()
 });
 
 const payInvoiceSchema = z.object({

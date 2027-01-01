@@ -15,5 +15,6 @@ Thumbs.db
 
 # QA Artifacts, Raw Source Media & Recordings
 qa/
-/assets/
+/assets/*
+!/assets/CREDITS.md
 *.mp4

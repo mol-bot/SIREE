@@ -296,7 +296,7 @@
   // --------------------------------------------------------------------------
   function getColdChainFlowSvg() {
     return `
-      <svg class="coldchain-flow-svg" viewBox="0 0 880 202" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram alur rantai dingin dari PPS Kutaraja Lampulo hingga Dapur Mitra 05.00 WIB">
+      <svg class="coldchain-flow-svg" viewBox="0 0 880 202" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram alur Cold-Chain dari PPS Kutaraja Lampulo hingga Dapur Mitra 05.00 WIB">
         <defs>
           <linearGradient id="sireeFlowGrad" x1="40" y1="120" x2="840" y2="120" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#123B4A"/>
@@ -340,14 +340,14 @@
         <g class="flow-node" transform="translate(76, 120)">
           <circle r="11" fill="#FFFFFF" stroke="#123B4A" stroke-width="2.5"/>
           <circle r="4" fill="#0F766E"/>
-          <text x="0" y="30" text-anchor="middle" class="flow-node-title">PPS Lampulo</text>
+          <text x="0" y="30" text-anchor="middle" class="flow-node-title">Hub Lampulo</text>
           <text x="0" y="46" text-anchor="middle" class="flow-node-meta">Inbound TPI</text>
         </g>
 
         <g class="flow-node" transform="translate(294, 104)">
           <circle r="11" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
           <circle r="4" fill="#0F766E"/>
-          <text x="0" y="30" text-anchor="middle" class="flow-node-title">QC SNI &gt;= 7.0</text>
+          <text x="0" y="30" text-anchor="middle" class="flow-node-title">QC SNI &gt;= 7,0</text>
           <text x="0" y="46" text-anchor="middle" class="flow-node-meta">Fillet 100% Net Yield</text>
         </g>
 
@@ -355,7 +355,7 @@
           <circle r="11" fill="#FFFFFF" stroke="#155B78" stroke-width="2.5"/>
           <circle r="4" fill="#155B78"/>
           <text x="0" y="30" text-anchor="middle" class="flow-node-title">Cold-Chain Reefer</text>
-          <text x="0" y="46" text-anchor="middle" class="flow-node-meta">IQF -18.5°C / Chilled -1.2°C</text>
+          <text x="0" y="46" text-anchor="middle" class="flow-node-meta">IQF -18,5°C / Chilled -1,2°C</text>
         </g>
 
         <g class="flow-node" transform="translate(804, 112)">
@@ -364,6 +364,94 @@
           <text x="0" y="31" text-anchor="middle" class="flow-node-title">Dapur Mitra</text>
           <text x="0" y="47" text-anchor="middle" class="flow-node-meta">Tiba 05.00 WIB</text>
         </g>
+      </svg>
+    `;
+  }
+
+  // --------------------------------------------------------------------------
+  // 5B. MORNING DELIVERY ROUTE MAP SVG (Cold-Chain View - Single Draw-In)
+  // --------------------------------------------------------------------------
+  function escapeSvgText(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function trimRouteLabel(name, maxLen = 17) {
+    const clean = String(name || '').replace(/^\d+\.\s*/, '').trim();
+    return clean.length > maxLen ? `${clean.slice(0, maxLen - 1)}...` : clean;
+  }
+
+  function renderMorningRouteMapSvg(container, stops = []) {
+    if (!container) return;
+    const list = (Array.isArray(stops) ? stops : []).slice(0, 4);
+    if (list.length === 0) {
+      container.innerHTML = '';
+      return;
+    }
+
+    const width = 560;
+    const height = 114;
+    const startX = 52;
+    const endX = 508;
+    const totalNodes = list.length + 1;
+    const stepX = totalNodes > 1 ? (endX - startX) / (totalNodes - 1) : 0;
+
+    const points = [{ x: startX, y: 48, title: 'Hub Lampulo', meta: '04.45 WIB', isHub: true }];
+    list.forEach((stop, idx) => {
+      const x = Math.round(startX + stepX * (idx + 1));
+      const y = idx % 2 === 0 ? 34 : 58;
+      const shortSlot = String(stop.slot || '05.30 WIB').split('·')[0].trim();
+      points.push({
+        x,
+        y,
+        title: trimRouteLabel(stop.name),
+        meta: shortSlot,
+        isHub: false,
+        orderNum: idx + 1
+      });
+    });
+
+    let pathD = `M ${points[0].x} ${points[0].y}`;
+    for (let i = 1; i < points.length; i += 1) {
+      const prev = points[i - 1];
+      const curr = points[i];
+      const midX = Math.round((prev.x + curr.x) / 2);
+      pathD += ` C ${midX} ${prev.y}, ${midX} ${curr.y}, ${curr.x} ${curr.y}`;
+    }
+
+    const nodesMarkup = points
+      .map((pt) => {
+        const stroke = pt.isHub ? '#123B4A' : '#0F766E';
+        const fill = pt.isHub ? '#123B4A' : '#FFFFFF';
+        const inner = pt.isHub
+          ? '<circle r="3.5" fill="#D7F2F5"/>'
+          : `<text x="0" y="3.5" text-anchor="middle" class="route-node-idx">${pt.orderNum}</text>`;
+        return `
+          <g class="route-map-node" transform="translate(${pt.x}, ${pt.y})">
+            <circle r="11" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/>
+            ${inner}
+            <text x="0" y="27" text-anchor="middle" class="route-node-title">${escapeSvgText(pt.title)}</text>
+            <text x="0" y="41" text-anchor="middle" class="route-node-meta">${escapeSvgText(pt.meta)}</text>
+          </g>
+        `;
+      })
+      .join('');
+
+    container.innerHTML = `
+      <svg class="morning-route-svg" viewBox="0 0 ${width} ${height}" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="sireeMorningRouteGrad" x1="${startX}" y1="48" x2="${endX}" y2="48" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#123B4A"/>
+            <stop offset="55%" stop-color="#0F766E"/>
+            <stop offset="100%" stop-color="#155B78"/>
+          </linearGradient>
+        </defs>
+        <path class="route-map-base" d="${pathD}" stroke="#D6E0E3" stroke-width="2.5" stroke-linecap="round"/>
+        <path class="route-map-draw" d="${pathD}" stroke="url(#sireeMorningRouteGrad)" stroke-width="3" stroke-linecap="round" pathLength="100"/>
+        ${nodesMarkup}
       </svg>
     `;
   }
@@ -753,6 +841,7 @@
     getMaritimeChatIconSvg,
     getWaveMicroLoaderSvg,
     getColdChainFlowSvg,
+    renderMorningRouteMapSvg,
     triggerHitlMorph
   };
 

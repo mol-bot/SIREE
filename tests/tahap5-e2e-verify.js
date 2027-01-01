@@ -375,12 +375,25 @@ async function runE2E() {
     const dispRes = await fetch(`${base}/api/orders/${dispOrderCreate.order.id}/status`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${chefToken}` },
-      body: JSON.stringify({ status: 'DISPUTED' })
+      body: JSON.stringify({
+        status: 'DISPUTED',
+        complaint_category: 'SELISIH_TIMBANGAN',
+        complaint_notes: 'Berat terima aktual kurang 1,5 kg di dapur.'
+      })
     });
     assert.strictEqual(dispRes.status, 200);
+    const dispData = await dispRes.json();
+    assert.strictEqual(dispData.order.complaint_category, 'SELISIH_TIMBANGAN', 'Kategori komplain wajib tersimpan di order');
+    assert.strictEqual(
+      dispData.order.complaint_notes,
+      'Berat terima aktual kurang 1,5 kg di dapur.',
+      'Catatan komplain wajib tersimpan di order'
+    );
+    const savedDispOrder = await repo.getOrderById(dispOrderCreate.order.id);
+    assert.strictEqual(savedDispOrder.complaint_category, 'SELISIH_TIMBANGAN', 'Kategori komplain wajib persisten di repository');
     const frozenInvAfter = await repo.getInvoiceById(pendingInvForDisp.id);
     assert.strictEqual(frozenInvAfter.payment_status, 'ESKALASI_CFO', 'Status DISPUTED wajib membekukan faktur terkait ke ESKALASI_CFO');
-    console.log('14) [PASS] P1 #2 State machine order, rollback CANCELLED, dan auto-freeze DISPUTED lulus.');
+    console.log('14) [PASS] P1 #2 State machine order, rollback CANCELLED, auto-freeze DISPUTED, dan persistensi komplain lulus.');
 
     // 15. Regresi P2 #5: Inbound QC menolak net_fillet_kg > raw_weight_kg (400) & menambah stok Cold Storage saat lolos
     const badYieldRes = await fetch(`${base}/api/hub/inbound`, {

@@ -15,44 +15,44 @@ const ROLE_LABELS = {
   chef_sppg: 'Chef / Pengelola SPPG',
   cfo: 'CFO / Keuangan Siree',
   logistics: 'Staf Logistik Cold-Chain',
-  admin: 'Admin Hub PPS Lampulo'
+  admin: 'Admin Hub Lampulo'
 };
 
 const VIEW_META = {
   home: {
     breadcrumb: 'BERANDA / SEAFOOD B2B',
     title: 'Beranda B2B Seafood Siree',
-    subtitle: 'Pasokan Fillet SNI Terkunci, Tiba 05.00 WIB dari PPS Kutaraja Lampulo.'
+    subtitle: 'Pasokan fillet SNI bertarif terkunci, tiba pukul 05.00 WIB dari PPS Kutaraja Lampulo.'
   },
   overview: {
     breadcrumb: 'OPERASIONAL / RINGKASAN',
-    title: 'Ringkasan Operasional & Antrean Human-in-the-Loop',
-    subtitle: 'Sinkronisasi real-time Processing Hub PPS Kutaraja Lampulo · Central Orchestrator & Guardrail Deterministik'
+    title: 'Ringkasan Operasional & Antrean Persetujuan',
+    subtitle: 'Pantau stok Cold Storage Lampulo, pengiriman pagi 05.00 WIB, dan antrean persetujuan agen.'
   },
   catalog: {
     breadcrumb: 'BELANJA / READY-TO-COOK',
     title: 'Katalog Fillet Ready-to-Cook (6 SKU Inti)',
-    subtitle: '100% Net Yield bebas duri · 0% Glazing · SNI 2729:2021 Organoleptik >= 7.0 · Minimal order 5 kg per SKU'
+    subtitle: 'Fillet bebas duri tanpa glazing, mutu SNI minimal 7,0, minimal order 5 kg per SKU.'
   },
   contracts: {
     breadcrumb: 'PENGADAAN / KONTRAK',
     title: 'Kontrak Price Lock (1-3 Bulan) & Kuota',
-    subtitle: 'Lindungi anggaran dapur Horeka & SPPG dari fluktuasi harga musiman Aceh dengan tarif terkunci deterministik.'
+    subtitle: 'Lindungi anggaran dapur Horeka dan SPPG dari fluktuasi harga musiman Aceh dengan tarif kontrak terkunci.'
   },
   coldchain: {
     breadcrumb: 'LOGISTIK / PENGIRIMAN',
     title: 'Cold-Chain & Rute Pagi (05.00 WIB)',
-    subtitle: 'Verifikasi serah terima Agen 3 HITL, pemantauan suhu freezer/cooler per 4 jam, dan pemisahan rute Banda Aceh vs Direct Pickup PPS Lampulo.'
+    subtitle: 'Pantau suhu armada dan fasilitas hub per 4 jam serta verifikasi serah terima pengiriman pagi dan Direct Pickup.'
   },
   billing: {
     breadcrumb: 'KEUANGAN / AUDIT',
-    title: 'e-Faktur & Paket Audit SPPG',
-    subtitle: 'Verifikasi selisih timbangan oleh CFO (Agen 2 HITL), pembayaran digital B2B, dan unduh 1-klik 4 dokumen Audit SPPG.'
+    title: 'e-Faktur & SPPG Audit Pack',
+    subtitle: 'Rekonsiliasi berat aktual oleh CFO, pembayaran tagihan B2B, dan unduh SPPG Audit Pack.'
   },
   hub: {
     breadcrumb: 'OPERASIONAL / LAMPULO',
-    title: 'Processing Hub PPS Lampulo & Dampak ESG',
-    subtitle: 'Penerimaan ikan TPI Lampulo, tolak otomatis QC SNI < 7.0, kontrol rendemen fillet 45%-58%, serta log Zero Waste Maggot BSF Aceh Besar.'
+    title: 'Hub Lampulo & Dampak ESG',
+    subtitle: 'Penerimaan TPI Lampulo, seleksi mutu SNI minimal 7,0, kontrol rendemen 45%-58%, dan pengolahan limbah sirkular Maggot BSF.'
   }
 };
 
@@ -155,6 +155,116 @@ function fmtRp(num) {
 
 function fmtKg(num) {
   return (Math.round((Number(num) || 0) * 10) / 10).toLocaleString('id-ID') + ' kg';
+}
+
+function fmtDecimalId(num, digits = 1) {
+  const n = Number(num);
+  if (!Number.isFinite(n)) return String(num ?? '');
+  return n.toFixed(digits).replace('.', ',');
+}
+
+function formatFishTypeLabel(code) {
+  const map = {
+    TONGKOL: 'Tongkol / Suree',
+    KAKAP_MERAH: 'Kakap Merah',
+    TENGGIRI: 'Tenggiri',
+    KERAPU: 'Kerapu'
+  };
+  return map[code] || String(code || '').replace(/_/g, ' ');
+}
+
+function formatQcStatusLabel(code) {
+  const map = {
+    QC_PASSED: 'Lolos QC',
+    QC_REJECTED: 'Ditolak QC'
+  };
+  return map[code] || String(code || '').replace(/_/g, ' ');
+}
+
+function formatTaxRegimeLabel(code) {
+  const map = {
+    PPH_FINAL_05: 'PPh Final 0,5%',
+    PPH_BADAN_PKP: 'PPN PKP 11%'
+  };
+  return map[code] || String(code || '').replace(/_/g, ' ');
+}
+
+function formatPaymentStatusLabel(code) {
+  const map = {
+    LUNAS: 'Lunas',
+    MENUNGGU_PEMBAYARAN: 'Menunggu Pembayaran',
+    MENUNGGU_VERIFIKASI_CFO: 'Menunggu Verifikasi CFO',
+    ESKALASI_CFO: 'Eskalasi CFO',
+    JATUH_TEMPO: 'Jatuh Tempo',
+    DIBATALKAN: 'Dibatalkan'
+  };
+  return map[code] || String(code || '').replace(/_/g, ' ');
+}
+
+function formatHitlStatusLabel(code) {
+  const map = {
+    MENUNGGU_PERSETUJUAN_CHEF: 'Menunggu Persetujuan Chef',
+    MENUNGGU_VERIFIKASI_CFO: 'Menunggu Verifikasi CFO',
+    MENUNGGU_VERIFIKASI_LOGISTIK: 'Menunggu Verifikasi Logistik',
+    APPROVED: 'Disetujui',
+    EDITED_APPROVED: 'Disetujui dengan Penyesuaian',
+    REJECTED: 'Ditolak',
+    ESCALATED: 'Dieskalasi'
+  };
+  return map[code] || String(code || '').replace(/_/g, ' ');
+}
+
+function formatOrderStatusLabel(code) {
+  const map = {
+    CONFIRMED: 'Terkonfirmasi',
+    PROCESSING: 'Diproses Fillet',
+    PACKED_QC: 'Siap Kirim (QC)',
+    IN_TRANSIT: 'Dalam Pengiriman',
+    READY_FOR_PICKUP: 'Siap Ambil di Hub',
+    DITERIMA_DAPUR: 'Diterima Dapur',
+    PAID_CLOSED: 'Lunas & Selesai',
+    DISPUTED: 'Dalam Sengketa',
+    CANCELLED: 'Dibatalkan'
+  };
+  return map[code] || String(code || '').replace(/_/g, ' ');
+}
+
+function formatStorageModeLabel(code) {
+  const map = {
+    FROZEN_IQF: 'Frozen / IQF',
+    CHILLED: 'Chilled',
+    IQF: 'IQF'
+  };
+  return map[code] || String(code || '').replace(/_/g, ' ');
+}
+
+function formatTicketStatusLabel(code) {
+  const map = {
+    OPEN: 'Terbuka',
+    RESOLVED: 'Selesai'
+  };
+  return map[code] || String(code || '').replace(/_/g, ' ');
+}
+
+function formatTriggerEventLabel(code) {
+  const map = {
+    STOCK_CHECK: 'Cek Stok & Restock',
+    ORDER_DELIVERED: 'Rekonsiliasi POD & e-Faktur',
+    COLD_CHAIN_CHECK: 'Audit Cold-Chain'
+  };
+  return map[code] || String(code || '').replace(/_/g, ' ');
+}
+
+function formatOrchestratorStepTitle(rawTitle, hitlStatus = '') {
+  const t = String(rawTitle || '');
+  if (/routing|orchestrator/i.test(t)) return 'Penerimaan Perintah';
+  if (/context|fetch|konteks|shared db/i.test(t)) return 'Penarikan Data Stok';
+  if (/guardrail|deterministik|kalkulasi/i.test(t)) return 'Kalkulasi Tarif & Mutu';
+  if (/skema|zod|validasi/i.test(t)) return 'Pemeriksaan Kelengkapan';
+  if (/hitl|persetujuan|approval/i.test(t)) {
+    return hitlStatus ? `Persetujuan: ${formatHitlStatusLabel(hitlStatus)}` : 'Persetujuan Penanggung Jawab';
+  }
+  return t;
 }
 
 function showToast(msg, isError = false, options = {}) {
@@ -327,7 +437,7 @@ function updateUserChrome() {
   const utilRole = document.getElementById('utilityRoleText');
   const utilBtn = document.getElementById('utilityRoleBtn');
   if (utilRole) {
-    const fullRoleText = `Halo! Peran Aktif: ${roleLabel} (${APP.user.full_name}) · Ganti Peran`;
+    const fullRoleText = `Peran Aktif: ${roleLabel} (${APP.user.full_name}) · Ganti Peran`;
     utilRole.textContent = fullRoleText;
     if (utilBtn) utilBtn.title = fullRoleText;
   }
@@ -336,7 +446,7 @@ function updateUserChrome() {
   const mobRole = document.getElementById('mobileUserRole');
   if (mobAvatar) mobAvatar.textContent = initials || 'SR';
   if (mobName) mobName.textContent = APP.user.full_name;
-  if (mobRole) mobRole.textContent = `${roleLabel} · ${APP.user.mitra_name || 'PPS Lampulo'}`;
+  if (mobRole) mobRole.textContent = `${roleLabel} · ${APP.user.mitra_name || 'Hub Lampulo'}`;
 
   // Sesuaikan visibilitas tombol pemicu agen berdasarkan RBAC
   const role = APP.user.role;
@@ -351,6 +461,8 @@ function updateUserChrome() {
   });
   const cartBtn = document.getElementById('openCartBtn');
   if (cartBtn) cartBtn.hidden = !['chef_sppg', 'admin'].includes(role);
+  const mobileCartBtn = document.getElementById('mobileCartTriggerBtn');
+  if (mobileCartBtn) mobileCartBtn.hidden = !['chef_sppg', 'admin'].includes(role);
 
   // Role-aware Agen 2 controls di halaman Billing
   const canRunA2 = ['cfo', 'logistics', 'admin'].includes(role);
@@ -379,7 +491,7 @@ function renderContextualHeadActions() {
     slot.innerHTML = `<button type="button" class="btn btn-secondary btn-sm" data-jump-view="catalog">Lihat Harga Katalog</button>`;
   } else if (APP.activeView === 'coldchain') {
     const latestIqf = APP.coldChainLogs.find((l) => l.mode === 'FROZEN_IQF');
-    const tempVal = latestIqf ? `${Number(latestIqf.temperature_c).toFixed(1)}°C` : '-18.8°C';
+    const tempVal = latestIqf ? `${fmtDecimalId(latestIqf.temperature_c)}°C` : '-18,8°C';
     slot.innerHTML = `
       <div class="reefer-live-pill">
         <svg class="snowflake-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20"/><path d="m4.93 4.93 14.14 14.14"/><path d="M2 12h20"/><path d="m19.07 4.93-14.14 14.14"/></svg>
@@ -388,8 +500,8 @@ function renderContextualHeadActions() {
     `;
   } else if (APP.activeView === 'billing') {
     slot.innerHTML = `
-      <button type="button" class="btn btn-danger btn-sm" id="openComplaintModalBtn">Laporkan Komplain</button>
-      <button type="button" class="btn btn-primary btn-sm" id="headDownloadAuditBtn">Unduh Paket Audit SPPG (4 Dokumen)</button>
+      ${can('complain') ? `<button type="button" class="btn btn-danger btn-sm" id="openComplaintModalBtn">Laporkan Komplain</button>` : ''}
+      <button type="button" class="btn btn-primary btn-sm" id="headDownloadAuditBtn">Unduh SPPG Audit Pack (4 Dokumen)</button>
     `;
   } else if (APP.activeView === 'hub') {
     slot.innerHTML = `
@@ -471,7 +583,7 @@ async function loadPublicBootstrap() {
   } catch (_) {}
 }
 
-// --- BERANDA B2B SEAFOOD SHOWCASE (Figma 2:5 + PRD v2.0 Locked Prices) ---
+// --- BERANDA B2B SEAFOOD SHOWCASE (Harga Kontrak Terkunci) ---
 function renderHomeShowcase() {
   const grid = document.getElementById('homeShowcaseGrid');
   if (!grid) return;
@@ -489,7 +601,7 @@ function renderHomeShowcase() {
 
   grid.innerHTML = items
     .map((p) => {
-      const tempText = p.category === 'IQF' ? '-18.5°C' : '-1.2°C';
+      const tempText = p.category === 'IQF' ? '-18,5°C' : '-1,2°C';
       const spotHtml =
         Number(p.catalog_price_rp) > Number(p.price_lock_rp)
           ? `<span class="home-sku-strike tabular-num">${fmtRp(p.catalog_price_rp)}</span>`
@@ -504,7 +616,7 @@ function renderHomeShowcase() {
           </div>
           <div class="home-sku-meta">
             <h3 class="home-sku-name">${esc(p.name)}</h3>
-            <span class="home-sku-code">${esc(p.sku)} · ${tempText} · SNI ${esc(p.sni_score)}</span>
+            <span class="home-sku-code">${esc(p.sku)} · ${tempText} · SNI ${esc(fmtDecimalId(p.sni_score))}</span>
           </div>
           <div class="home-sku-price-row">
             <span class="home-sku-price tabular-num">${fmtRp(p.price_lock_rp)}</span>
@@ -711,7 +823,7 @@ function renderNotificationsPopover() {
     .forEach((l) => {
       items.push({
         view: 'coldchain',
-        title: `Temperature Breach: ${l.unit_name} (${l.temperature_c}°C)`,
+        title: `Anomali Suhu: ${l.unit_name} (${fmtDecimalId(l.temperature_c)}°C)`,
         sub: 'Klik untuk buka Monitor Cold-Chain & Agen 3'
       });
     });
@@ -770,17 +882,17 @@ function renderStepper(headline, badgeLabel, steps, isLoading = false) {
 
 async function triggerAgent(eventType, extraPayload = {}) {
   const badgeMap = {
-    STOCK_CHECK: 'AGENT 1 · AUTO-REPLENISH',
-    ORDER_DELIVERED: 'AGENT 2 · BILLING & AUDIT',
-    COLD_CHAIN_CHECK: 'AGENT 3 · COLD-CHAIN ROUTE'
+    STOCK_CHECK: 'AGEN 1 · PREDIKSI RESTOCK',
+    ORDER_DELIVERED: 'AGEN 2 · BILLING & AUDIT',
+    COLD_CHAIN_CHECK: 'AGEN 3 · COLD-CHAIN & RUTE'
   };
 
-  renderStepper(`Menjalankan ${badgeMap[eventType] || eventType}...`, badgeMap[eventType] || 'ORCHESTRATOR', [
-    { title: '1. Routing Orchestrator', status: 'running', detail: `Mengirim event ${eventType} ke Central Orchestrator.` },
-    { title: '2. Konteks Shared DB', status: 'pending', detail: 'Membaca data dapur, kontrak, dan log suhu.' },
-    { title: '3. Guardrail Deterministik', status: 'pending', detail: 'Menghitung harga, pajak, dan ambang suhu pasti.' },
-    { title: '4. Validasi Skema Zod', status: 'pending', detail: 'Memastikan JSON output sesuai kontrak.' },
-    { title: '5. Gerbang HITL', status: 'pending', detail: 'Menunggu persetujuan manusia.' }
+  renderStepper(`Menjalankan ${badgeMap[eventType] || formatTriggerEventLabel(eventType)}...`, badgeMap[eventType] || 'ORCHESTRATOR', [
+    { title: '1. Penerimaan Perintah', status: 'running', detail: `Memproses perintah ${formatTriggerEventLabel(eventType)} di Central Orchestrator.` },
+    { title: '2. Penarikan Data Stok', status: 'pending', detail: 'Membaca data dapur, kuota kontrak, dan log suhu terbaru.' },
+    { title: '3. Kalkulasi Tarif & Mutu', status: 'pending', detail: 'Menghitung tarif kontrak, pajak, dan ambang suhu baku.' },
+    { title: '4. Pemeriksaan Kelengkapan', status: 'pending', detail: 'Memastikan rincian dokumen dan rekomendasi siap ditinjau.' },
+    { title: '5. Persetujuan Penanggung Jawab', status: 'pending', detail: 'Menunggu persetujuan penanggung jawab sebelum eksekusi.' }
   ], true);
 
   try {
@@ -790,14 +902,18 @@ async function triggerAgent(eventType, extraPayload = {}) {
     });
     const run = res.run;
     const modeLabel = run.from_cache
-      ? 'Cache DB Aktif'
+      ? 'Data Tersimpan'
       : run.execution_mode === 'llm_verified'
-        ? 'Gemini + Guardrail'
-        : 'Guardrail Deterministik';
+        ? 'Analisis AI Terverifikasi'
+        : 'Kalkulasi Standar Siree';
+    const mappedSteps = (run.execution_steps_json || []).map((s, idx) => ({
+      ...s,
+      title: `${idx + 1}. ${formatOrchestratorStepTitle(s.title, run.hitl_status)}`
+    }));
     renderStepper(
-      `${run.agent_label} selesai (${modeLabel})${run.warning ? ' · Fallback Aktif' : ''}`,
+      `${run.agent_label} selesai (${modeLabel})${run.warning ? ' · Mode Cadangan Aktif' : ''}`,
       badgeMap[eventType] || run.agent_name,
-      run.execution_steps_json || [],
+      mappedSteps,
       false
     );
     if (run.warning) {
@@ -855,7 +971,7 @@ function getHitlStatusBadge(status) {
   if (status === 'ESCALATED') {
     return `<span class="status-badge badge-danger"><span class="dot dot-danger"></span>Dieskalasi</span>`;
   }
-  return `<span class="status-badge badge-warning"><span class="dot dot-warning"></span>Menunggu Approval</span>`;
+  return `<span class="status-badge badge-warning"><span class="dot dot-warning"></span>Menunggu Persetujuan</span>`;
 }
 
 function renderSingleHitlCard(run) {
@@ -874,7 +990,7 @@ function renderSingleHitlCard(run) {
     return `
       <article class="hitl-card ${isPending ? 'is-pending' : ''}">
         <div class="hitl-card-head">
-          <span class="agent-source-badge">AGENT 1 · AUTO-REPLENISH</span>
+          <span class="agent-source-badge">AGEN 1 · PREDIKSI RESTOCK</span>
           ${getHitlStatusBadge(run.hitl_status)}
         </div>
         <h3>Draf Restock: ${esc(firstItem?.nama_produk || 'Komoditas Fillet')} (${fmtKg(firstItem?.qty_kg_net_yield || 0)})</h3>
@@ -887,7 +1003,7 @@ function renderSingleHitlCard(run) {
           <div><strong>Notifikasi WA:</strong> ${esc(p.pesan_notifikasi_wa)}</div>
         </div>
         <div class="hitl-guardrail-foot">
-          Guardrail Deterministik Valid · ${run.reviewed_by_name ? `Diputuskan oleh ${esc(run.reviewed_by_name)}` : `Run ${esc(run.id)} · Menunggu keputusan Chef/SPPG`}
+          Kalkulasi Tarif &amp; Kuota Tervalidasi · ${run.reviewed_by_name ? `Diputuskan oleh ${esc(run.reviewed_by_name)}` : `ID ${esc(run.id)} · Menunggu keputusan Chef / SPPG`}
         </div>
         ${
           canAct
@@ -924,13 +1040,13 @@ function renderSingleHitlCard(run) {
     return `
       <article class="hitl-card ${isPending ? 'is-pending' : ''}">
         <div class="hitl-card-head">
-          <span class="agent-source-badge">AGENT 2 · BILLING &amp; AUDIT</span>
+          <span class="agent-source-badge">AGEN 2 · BILLING &amp; AUDIT</span>
           ${getHitlStatusBadge(run.hitl_status)}
         </div>
         <h3>Draf e-Faktur <span class="mono-text">${esc(p.invoice_id)}</span> (${esc(p.nama_mitra)})</h3>
         <p class="hitl-body-text">${esc(p.pesan_pengingat_tempo)}</p>
         <div class="hitl-detail-box">
-          <div><strong>Subtotal:</strong> <span class="tabular-num">${fmtRp(p.subtotal_rp)}</span> · <strong>Pajak (${esc(p.tax_regime)}):</strong> <span class="tabular-num">${fmtRp(p.pajak_rp)}</span></div>
+          <div><strong>Subtotal:</strong> <span class="tabular-num">${fmtRp(p.subtotal_rp)}</span> · <strong>Pajak (${esc(formatTaxRegimeLabel(p.tax_regime))}):</strong> <span class="tabular-num">${fmtRp(p.pajak_rp)}</span></div>
           <div><strong>Total Tagihan Final:</strong> <strong class="tabular-num">${fmtRp(p.total_tagihan_rp)}</strong> ${p.eskalasi_cfo ? '<span class="status-badge badge-danger">Selisih Timbangan · Eskalasi CFO</span>' : ''}</div>
           <div class="audit-checklist-grid">
             <span class="check-chip ${chk.surat_pesanan ? '' : 'missing'}">${chk.surat_pesanan ? '[OK]' : '[!]'} Surat Pesanan</span>
@@ -940,7 +1056,7 @@ function renderSingleHitlCard(run) {
           </div>
         </div>
         <div class="hitl-guardrail-foot">
-          Kalkulasi Pajak Deterministik Valid · ${run.reviewed_by_name ? `Diverifikasi oleh ${esc(run.reviewed_by_name)}` : `Run ${esc(run.id)} · Menunggu verifikasi CFO`}
+          Kalkulasi Pajak Tervalidasi · ${run.reviewed_by_name ? `Diverifikasi oleh ${esc(run.reviewed_by_name)}` : `ID ${esc(run.id)} · Menunggu verifikasi CFO`}
         </div>
         ${
           canAct
@@ -962,10 +1078,10 @@ function renderSingleHitlCard(run) {
     return `
       <article class="hitl-card ${isPending ? 'is-pending' : ''}">
         <div class="hitl-card-head">
-          <span class="agent-source-badge">AGENT 3 · COLD-CHAIN ROUTE</span>
+          <span class="agent-source-badge">AGEN 3 · COLD-CHAIN &amp; RUTE</span>
           ${getHitlStatusBadge(run.hitl_status)}
         </div>
-        <h3>Audit Rantai Dingin &amp; Manifest Pagi (${esc(p.tanggal)})</h3>
+        <h3>Audit Cold-Chain &amp; Manifest Pagi (${esc(p.tanggal)})</h3>
         ${
           anomalies.length > 0
             ? anomalies
@@ -974,7 +1090,7 @@ function renderSingleHitlCard(run) {
                   <div class="alert-banner alert-danger">
                     <span class="alert-tag">[X]</span>
                     <div>
-                      <strong>${esc(a.unit)} (${esc(a.suhu_tercatat_c)}°C, batas ${esc(a.batas_min_c)}°C s.d. ${esc(a.batas_maks_c)}°C)</strong>
+                      <strong>${esc(a.unit)} (${esc(fmtDecimalId(a.suhu_tercatat_c))}°C, batas ${esc(fmtDecimalId(a.batas_min_c))}°C s.d. ${esc(fmtDecimalId(a.batas_maks_c))}°C)</strong>
                       <p>${esc(a.rekomendasi)}</p>
                     </div>
                   </div>`
@@ -991,7 +1107,7 @@ function renderSingleHitlCard(run) {
             .join('')}
         </div>
         <div class="hitl-guardrail-foot">
-          Validasi Ambang Suhu Deterministik · ${run.reviewed_by_name ? `Diverifikasi oleh ${esc(run.reviewed_by_name)}` : `Run ${esc(run.id)} · Wajib verifikasi fisik ice gel`}
+          Validasi Ambang Suhu Cold-Chain · ${run.reviewed_by_name ? `Diverifikasi oleh ${esc(run.reviewed_by_name)}` : `ID ${esc(run.id)} · Wajib verifikasi fisik ice gel`}
         </div>
         ${
           canAct
@@ -1047,7 +1163,7 @@ function renderOverview() {
         ? `
         <div class="alert-banner danger">
           <div>
-            <strong>Terdeteksi ${k.cold_chain_anomalies} Anomali Suhu Cold-Chain di PPS Kutaraja Lampulo / Armada</strong>
+            <strong>Terdeteksi ${k.cold_chain_anomalies} Anomali Suhu Cold-Chain di Hub Lampulo / Armada</strong>
             <p class="alert-sub">Buka tab Cold-Chain &amp; Rute Pagi untuk memeriksa unit terdampak dan verifikasi fisik Agen 3.</p>
           </div>
           <button type="button" class="btn btn-danger btn-sm" data-jump-view="coldchain">Tinjau Cold-Chain</button>
@@ -1055,11 +1171,18 @@ function renderOverview() {
         : '';
   }
 
+  const bandStockEl = document.getElementById('overviewBandStock');
+  const bandRoutesEl = document.getElementById('overviewBandRoutes');
+  const bandHitlEl = document.getElementById('overviewBandHitl');
+  if (bandStockEl) bandStockEl.textContent = fmtKg(k.cold_storage_stock_kg);
+  if (bandRoutesEl) bandRoutesEl.textContent = `${deliveryCount} Kirim`;
+  if (bandHitlEl) bandHitlEl.textContent = `${totalHitlPending} Aksi`;
+
   kpiGrid.innerHTML = `
     <div class="kpi-card">
       <span class="kpi-label">Stok Cold Storage Lampulo</span>
       <div class="kpi-value tabular-num">${fmtKg(k.cold_storage_stock_kg)}</div>
-      <div class="kpi-sub">IQF ${latestIqf ? Number(latestIqf.temperature_c).toFixed(1) : '-18.5'}°C · Chilled ${latestChl ? Number(latestChl.temperature_c).toFixed(1) : '-1.2'}°C</div>
+      <div class="kpi-sub">IQF ${latestIqf ? fmtDecimalId(latestIqf.temperature_c) : '-18,5'}°C · Chilled ${latestChl ? fmtDecimalId(latestChl.temperature_c) : '-1,2'}°C</div>
     </div>
     <div class="kpi-card">
       <span class="kpi-label">Pesanan Rute Pagi 05.00 WIB</span>
@@ -1067,33 +1190,36 @@ function renderOverview() {
       <div class="kpi-sub">${deliveryCount} Kirim · ${pickupCount} Direct Pickup</div>
     </div>
     <div class="kpi-card">
-      <span class="kpi-label">Antrean HITL Menunggu</span>
+      <span class="kpi-label">Antrean Persetujuan (HITL)</span>
       <div class="kpi-value tabular-num ${totalHitlPending > 0 ? 'kpi-warn' : ''}">${totalHitlPending} Aksi</div>
-      <div class="kpi-sub ${totalHitlPending > 0 ? 'kpi-warn' : ''}">Wajib Keputusan Manusia</div>
+      <div class="kpi-sub ${totalHitlPending > 0 ? 'kpi-warn' : ''}">Wajib Keputusan Penanggung Jawab</div>
     </div>
     <div class="kpi-card">
-      <span class="kpi-label">Kepatuhan SNI &amp; Guardrail</span>
+      <span class="kpi-label">Kepatuhan Standar SNI</span>
       <div class="kpi-value tabular-num">100%</div>
-      <div class="kpi-sub">0 Guardrail Breach</div>
+      <div class="kpi-sub">0 Penyimpangan Standar</div>
     </div>
   `;
 
-  // Sync persistent 5-Step Orchestrator Stepper (Figma 2:505) with latest agent run
+  // Sync persistent 5-Step Orchestrator Stepper with latest agent run
   const stepperMeta = document.getElementById('overviewStepperMeta');
   const stepperTrack = document.getElementById('overviewStepperTrack');
   const latestRun = APP.agentRuns[0];
   if (stepperMeta && stepperTrack) {
     if (latestRun) {
-      const modeTag = latestRun.execution_mode === 'llm_verified' ? 'Gemini Terverifikasi' : 'Guardrail Lokal';
+      const modeTag = latestRun.execution_mode === 'llm_verified' ? 'Analisis AI Terverifikasi' : 'Kalkulasi Standar Siree';
       stepperMeta.textContent = `${latestRun.id} · ${modeTag} · Tervalidasi`;
       const steps = Array.isArray(latestRun.execution_steps_json) && latestRun.execution_steps_json.length > 0
-        ? latestRun.execution_steps_json
+        ? latestRun.execution_steps_json.map((s) => ({
+            ...s,
+            title: formatOrchestratorStepTitle(s.title, latestRun.hitl_status)
+          }))
         : [
-            { title: 'Orchestrator Routing', status: 'completed' },
-            { title: 'Context Fetch DB', status: 'completed' },
-            { title: 'Guardrail Deterministik', status: 'completed' },
-            { title: 'Validasi Skema Data', status: 'completed' },
-            { title: `HITL: ${latestRun.hitl_status}`, status: String(latestRun.hitl_status).startsWith('MENUNGGU_') ? 'waiting_hitl' : 'completed' }
+            { title: 'Penerimaan Perintah', status: 'completed' },
+            { title: 'Penarikan Data Stok', status: 'completed' },
+            { title: 'Kalkulasi Tarif & Mutu', status: 'completed' },
+            { title: 'Pemeriksaan Kelengkapan', status: 'completed' },
+            { title: `Persetujuan: ${formatHitlStatusLabel(latestRun.hitl_status)}`, status: String(latestRun.hitl_status).startsWith('MENUNGGU_') ? 'waiting_hitl' : 'completed' }
           ];
       stepperTrack.innerHTML = steps
         .slice(0, 5)
@@ -1106,7 +1232,7 @@ function renderOverview() {
         )
         .join('');
     } else {
-      stepperMeta.textContent = 'Tervalidasi Guardrail · Cache 5 Menit';
+      stepperMeta.textContent = 'Tervalidasi Sistem · Sinkronisasi 5 Menit';
     }
   }
 
@@ -1119,11 +1245,11 @@ function renderOverview() {
     if (!a1Run) {
       const canRunA1 = can('run_a1');
       a1Card.innerHTML = `
-        <span class="mono-eyebrow">AGEN 1 · DEMAND &amp; AUTO-REPLENISHMENT</span>
+        <span class="mono-eyebrow">AGEN 1 · PREDIKSI RESTOCK</span>
         <h3 class="a1-empty-title">Belum Ada Draf Restock Aktif</h3>
-        <p class="section-desc">Jalankan Cek Stok Agen 1 agar Central Orchestrator membaca histori pemakaian dapur, sisa kuota Price Lock, dan stok Cold Storage PPS Lampulo.</p>
+        <p class="section-desc">Agen 1 membaca histori pemakaian, sisa kuota Price Lock, dan stok Cold Storage untuk menyusun draf restock.</p>
         <div class="mt-16">
-          ${canRunA1 ? `<button type="button" class="btn btn-secondary" data-trigger-event="STOCK_CHECK">Jalankan Cek Stok Agen 1</button>` : `<span class="badge badge-info">Khusus Peran Chef/SPPG atau Admin</span>`}
+          ${canRunA1 ? `<span class="badge badge-info">Gunakan tombol "Jalankan Cek Stok Agen 1" di kanan atas untuk membuat draf.</span>` : `<span class="badge badge-info">Khusus Peran Chef / SPPG atau Admin</span>`}
         </div>
       `;
     } else {
@@ -1135,7 +1261,7 @@ function renderOverview() {
 
       a1Card.innerHTML = `
         <div class="a1-head-stack">
-          <span class="mono-eyebrow">AGEN 1 · DEMAND &amp; AUTO-REPLENISHMENT</span>
+          <span class="mono-eyebrow">AGEN 1 · PREDIKSI RESTOCK</span>
           <h3 class="a1-title">Draf Restock ${esc(p.nama_mitra || 'Dapur SPPG Banda Aceh 01')}</h3>
           <p class="section-desc">${esc(p.alasan_prediksi || 'Berdasarkan histori pemakaian 7 hari dan sisa kuota Price Lock, disarankan restock untuk pengiriman 05.00 WIB.')}</p>
           <div>${getHitlStatusBadge(a1Run.hitl_status)}</div>
@@ -1171,7 +1297,7 @@ function renderOverview() {
         </div>
         <div class="a1-footer-bar">
           <div class="a1-total-readout">
-            <span>Estimasi Total Deterministik:</span>
+            <span>Estimasi Total Terkunci:</span>
             <strong class="tabular-num" id="a1Total-${esc(a1Run.id)}">${fmtRp(p.estimasi_total_rp)}</strong>
           </div>
           ${canAct
@@ -1196,7 +1322,7 @@ function renderOverview() {
     a2Quick.innerHTML = `
       <span class="mono-eyebrow">AGEN 2 · BILLING &amp; AUDIT</span>
       <h3>${a2PendingCount + invEscCount > 0 ? `${a2PendingCount + invEscCount} e-Faktur Menunggu CFO` : 'Seluruh e-Faktur Terverifikasi'}</h3>
-      <p class="section-desc">Rekonsiliasi berat aktual POD vs surat jalan dan bundel 4 dokumen SPPG Audit Pack siap ditinjau.</p>
+      <p class="section-desc">Rekonsiliasi berat aktual POD vs surat jalan. SPPG Audit Pack siap diunduh.</p>
       <button type="button" class="link-action-btn" data-jump-view="billing">Tinjau di e-Faktur &amp; Audit SPPG</button>
     `;
   }
@@ -1207,7 +1333,7 @@ function renderOverview() {
     a3Quick.innerHTML = `
       <span class="mono-eyebrow">AGEN 3 · COLD-CHAIN &amp; RUTE</span>
       <h3>${breachCount > 0 ? `${breachCount} Peringatan Anomali Suhu` : 'Verifikasi Ice Gel Pagi'}</h3>
-      <p class="section-desc">Armada Banda Aceh &amp; Aceh Besar siap berangkat 04.30 WIB. Wajib centang fisik reusable ice gel.</p>
+      <p class="section-desc">Armada siap berangkat 04.30 WIB. Verifikasi ice gel menunggu.</p>
       <button type="button" class="link-action-btn" data-jump-view="coldchain">Buka Manifest Cold-Chain</button>
     `;
   }
@@ -1261,7 +1387,7 @@ function renderOverview() {
   if (escTbody) {
     const canResolve = can('resolve_escalation');
     if (APP.escalationTickets.length === 0) {
-      escTbody.innerHTML = `<tr><td colspan="5" class="table-empty">Belum ada tiket eskalasi aktif (${openEscalations} OPEN). Coba pertanyaan negosiasi/TOP di tombol Tanya Siree AI.</td></tr>`;
+      escTbody.innerHTML = `<tr><td colspan="5" class="table-empty">Belum ada tiket eskalasi aktif (${openEscalations} terbuka). Ajukan pertanyaan negosiasi atau TOP melalui Tanya Siree AI.</td></tr>`;
     } else {
       escTbody.innerHTML = APP.escalationTickets
         .slice(0, 6)
@@ -1269,9 +1395,9 @@ function renderOverview() {
           (t) => `
           <tr>
             <td class="mono-text">${esc(t.id)}</td>
-            <td><strong>${esc(t.user_name)}</strong><br><small>${esc(t.user_role)}</small></td>
+            <td><strong>${esc(t.user_name)}</strong><br><small>${esc(ROLE_LABELS[t.user_role] || t.user_role)}</small></td>
             <td>${esc(t.question)}</td>
-            <td><span class="status-badge ${t.status === 'RESOLVED' ? 'badge-success' : 'badge-warning'}">${esc(t.status)}</span></td>
+            <td><span class="status-badge ${t.status === 'RESOLVED' ? 'badge-success' : 'badge-warning'}">${esc(formatTicketStatusLabel(t.status))}</span></td>
             <td>
               <div class="hitl-actions">
                 <a href="${esc(t.whatsapp_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Buka WA</a>
@@ -1329,7 +1455,7 @@ function renderOverview() {
               <td><strong>${esc(o.mitra_name)}</strong><br><small>${o.fulfillment_type === 'DIRECT_PICKUP' ? 'Direct Pickup' : 'Cold-Chain Delivery'}</small></td>
               <td class="num-col">${fmtKg(o.total_net_yield_kg)}</td>
               <td class="num-col">${fmtRp(o.total_price_rp)}</td>
-              <td><span class="status-badge ${badgeClass}">${esc(o.status)}</span></td>
+              <td><span class="status-badge ${badgeClass}">${esc(formatOrderStatusLabel(o.status))}</span></td>
               <td>
                 <div class="hitl-actions">
                   ${nextStep ? `<button type="button" class="btn btn-tertiary btn-sm" data-advance-order="${esc(o.id)}" data-next-status="${esc(nextStep.status)}">${esc(nextStep.label)}</button>` : ''}
@@ -1404,7 +1530,7 @@ function renderCatalog() {
                       </div>
                     </td>
                     <td><span class="status-badge ${p.category === 'Chilled' ? 'badge-info' : 'badge-neutral'}">${esc(p.category)}</span></td>
-                    <td class="num-col mono-text">${esc(p.sni_score)}</td>
+                    <td class="num-col mono-text">${esc(fmtDecimalId(p.sni_score))}</td>
                     <td class="num-col tabular-num">${fmtKg(p.cold_storage_stock_kg)}</td>
                     <td class="num-col">
                       <strong class="tabular-num">${fmtRp(p.price_lock_rp)}</strong>
@@ -1436,7 +1562,7 @@ function renderCatalog() {
     .map((p) => {
       const mode = APP.photoModeByProduct[p.id] || 'fillet';
       const imgSrc = mode === 'whole' ? p.img_whole : p.img_fillet;
-      const tempText = p.category === 'IQF' ? '-18.5°C' : '-1.2°C';
+      const tempText = p.category === 'IQF' ? '-18,5°C' : '-1,2°C';
       const activeContract = APP.contracts.find((c) => c.product_id === p.id);
       const barPct = activeContract
         ? Math.min(100, Math.round((Number(activeContract.used_kg) / Math.max(1, Number(activeContract.quota_kg))) * 100))
@@ -1453,7 +1579,7 @@ function renderCatalog() {
           <div class="product-body">
             <div class="product-meta-top">
               <span class="mono-text meta-mono-sm">${esc(p.sku)} · ${tempText}</span>
-              <span class="badge badge-success">SNI ${esc(p.sni_score)}</span>
+              <span class="badge badge-success">SNI ${esc(fmtDecimalId(p.sni_score))}</span>
             </div>
             <h3 class="product-title">${esc(p.name)}</h3>
             <p class="product-desc">100% Net Yield · Kemasan vakum ${esc(p.pack_weight_kg)} kg · 0% glazing</p>
@@ -1592,10 +1718,18 @@ function renderContracts() {
       highlightSlot.innerHTML = `
         <div class="active-contract-banner">
           <div class="active-contract-head">
-            <div>
-              <span class="mono-eyebrow">KONTRAK AKTIF · ${esc(primary.id)}</span>
-              <h2>Kuota ${esc(primary.product_name)}</h2>
-              <p class="section-desc">Berlaku hingga ${esc(primary.valid_until)} · Pemakaian kuota mencapai <strong class="${pct >= 80 ? 'kpi-warn' : ''}">${pct}%</strong> ${pct >= 80 ? '(Peringatan >= 80%)' : ''}</p>
+            <div class="active-contract-identity">
+              <div class="contract-banner-thumb" aria-hidden="true">
+                <picture>
+                  <source srcset="./assets/spotlight-price-lock.webp" type="image/webp">
+                  <img src="./assets/spotlight-price-lock.jpg" alt="" width="104" height="104" loading="lazy" decoding="async">
+                </picture>
+              </div>
+              <div>
+                <span class="mono-eyebrow">KONTRAK AKTIF · ${esc(primary.id)}</span>
+                <h2>Kuota ${esc(primary.product_name)}</h2>
+                <p class="section-desc">Berlaku hingga ${esc(primary.valid_until)} · Pemakaian kuota mencapai <strong class="${pct >= 80 ? 'kpi-warn' : ''}">${pct}%</strong> ${pct >= 80 ? '(Peringatan >= 80%)' : ''}</p>
+              </div>
             </div>
             <div class="topup-inline-group">
               <label for="inlineTopupKgInput" class="sr-only">Jumlah Top-Up kg</label>
@@ -1675,6 +1809,8 @@ function renderContracts() {
 // --- RENDER VIEW 4: COLD-CHAIN & RUTE PAGI (Exact Figma 2:1294 + Curve Chart #3) ---
 function renderColdChain() {
   const breaches = APP.coldChainLogs.filter((l) => l.is_anomaly);
+  const a3Run = APP.agentRuns.find((r) => r.agent_name === 'cold_chain_morning_route' && String(r.hitl_status).startsWith('MENUNGGU_'))
+    || APP.agentRuns.find((r) => r.agent_name === 'cold_chain_morning_route');
   const alertSlot = document.getElementById('coldChainAlertSlot');
   if (alertSlot) {
     alertSlot.innerHTML =
@@ -1682,19 +1818,17 @@ function renderColdChain() {
         ? `
         <div class="alert-banner danger">
           <div>
-            <strong>Temperature Breach Terdeteksi (${esc(breaches[0].temperature_c)}°C pada ${esc(breaches[0].unit_name)})</strong>
-            <p class="alert-sub">Melewati ambang baku PRD v2.0: ${breaches[0].mode === 'CHILLED' ? 'Chilled (-2°C s.d. 0°C)' : 'IQF (-18°C s.d. -20°C)'}.</p>
+            <strong>Anomali Suhu Terdeteksi (${esc(fmtDecimalId(breaches[0].temperature_c))}°C pada ${esc(breaches[0].unit_name)})</strong>
+            <p class="alert-sub">Melewati ambang baku Cold-Chain Siree: ${breaches[0].mode === 'CHILLED' ? 'Chilled (-2°C s.d. 0°C)' : 'IQF (-18°C s.d. -20°C)'}.</p>
           </div>
-          ${can('run_a3') ? `<button type="button" class="btn btn-danger btn-sm" data-trigger-event="COLD_CHAIN_CHECK">Audit Suhu Agen 3</button>` : ''}
+          ${a3Run ? `<button type="button" class="btn btn-danger btn-sm" data-focus-el="coldChainHitlContainer">Lihat Verifikasi Agen 3</button>` : ''}
         </div>`
         : '';
   }
 
-  // HITL Serah Terima Agen 3 Card (Figma 2:1294 top)
+  // HITL Serah Terima Agen 3 Card
   const hitlBox = document.getElementById('coldChainHitlContainer');
   if (hitlBox) {
-    const a3Run = APP.agentRuns.find((r) => r.agent_name === 'cold_chain_morning_route' && String(r.hitl_status).startsWith('MENUNGGU_'))
-      || APP.agentRuns.find((r) => r.agent_name === 'cold_chain_morning_route');
     const canAct = a3Run && String(a3Run.hitl_status).startsWith('MENUNGGU_') && can('approve_a3');
 
     if (a3Run) {
@@ -1703,7 +1837,7 @@ function renderColdChain() {
           <div>
             <span class="mono-eyebrow">AGEN 3 HITL · SERAH TERIMA WAJIB (${esc(a3Run.id)})</span>
             <h2 class="card-title-compact">Dapur SPPG Banda Aceh 01 · Armada Reefer Aceh 02</h2>
-            <p class="section-desc">Wajib verifikasi fisik reusable ice gel &amp; suhu serah terima sebelum menandai keberangkatan aman.</p>
+            <p class="section-desc">Verifikasi ice gel dan suhu serah terima sebelum keberangkatan.</p>
           </div>
           ${getHitlStatusBadge(a3Run.hitl_status)}
         </div>
@@ -1717,16 +1851,16 @@ function renderColdChain() {
             <div class="form-row-2 gap-8">
               <input type="number" id="tempA3-${esc(a3Run.id)}" class="form-input mono-text" value="-1.2" step="0.1" aria-label="Suhu Serah Terima (°C)">
               <select id="modeA3-${esc(a3Run.id)}" class="form-input" aria-label="Zona Muatan">
-                <option value="CHILLED">Chilled (-2..0°C)</option>
-                <option value="FROZEN_IQF">IQF (-18..-20°C)</option>
+                <option value="CHILLED">Chilled (-2°C s.d. 0°C)</option>
+                <option value="FROZEN_IQF">IQF (-18°C s.d. -20°C)</option>
               </select>
             </div>
             <div class="hitl-actions">
               <button type="button" class="btn btn-primary btn-sm" data-hitl-a3="APPROVE" data-run-id="${esc(a3Run.id)}">Konfirmasi Serah Terima</button>
-              <button type="button" class="btn btn-danger btn-sm" data-hitl-a3="ESCALATE" data-run-id="${esc(a3Run.id)}">Retur / Dispute</button>
+              <button type="button" class="btn btn-danger btn-sm" data-hitl-a3="ESCALATE" data-run-id="${esc(a3Run.id)}">Retur / Sengketa</button>
             </div>
           </div>`
-          : `<div class="status-note-sm">Status: ${esc(a3Run.hitl_status)}${a3Run.reviewed_by_name ? ` · Diverifikasi oleh ${esc(a3Run.reviewed_by_name)}` : ''}</div>`
+          : `<div class="status-note-sm">Status: ${esc(formatHitlStatusLabel(a3Run.hitl_status))}${a3Run.reviewed_by_name ? ` · Diverifikasi oleh ${esc(a3Run.reviewed_by_name)}` : ''}</div>`
         }
       `;
     } else {
@@ -1735,7 +1869,7 @@ function renderColdChain() {
           <div>
             <span class="mono-eyebrow">AGEN 3 HITL · SERAH TERIMA WAJIB</span>
             <h2 class="card-title-compact">Menunggu Audit Rute &amp; Suhu Pagi</h2>
-            <p class="section-desc">Jalankan Agen 3 untuk memvalidasi ambang suhu baku Chilled (-2°C..0°C) &amp; IQF (-18°C..-20°C) dan menyusun urutan rute 05.00 WIB.</p>
+            <p class="section-desc">Agen 3 memeriksa ambang suhu Chilled dan IQF, lalu menyusun rute pengiriman 05.00 WIB.</p>
           </div>
           ${can('run_a3') ? `<button type="button" class="btn btn-primary" data-trigger-event="COLD_CHAIN_CHECK">Jalankan Agen 3</button>` : `<span class="badge badge-info">Khusus Logistik / Admin</span>`}
         </div>
@@ -1743,23 +1877,27 @@ function renderColdChain() {
     }
   }
 
-  // Morning Route Ordered List (Figma 2:1294 mid-left)
+  // Morning Route Ordered List
   const routeList = document.getElementById('morningRouteList');
   if (routeList) {
     const deliveries = APP.orders.filter((o) => o.fulfillment_type !== 'DIRECT_PICKUP').slice(0, 4);
     const items = deliveries.length > 0
       ? deliveries.map((o, i) => ({
           name: `${i + 1}. ${o.mitra_name}`,
-          slot: i === 0 ? '05.15 WIB · Tiba' : i === 1 ? '05.40 WIB · En Route' : '06.00 WIB · Antrean'
+          slot: i === 0 ? '05.15 WIB · Tiba' : i === 1 ? '05.40 WIB · Dalam Perjalanan' : '06.00 WIB · Antrean'
         }))
       : [
           { name: '1. Dapur SPPG Banda Aceh 01 (Syiah Kuala)', slot: '05.15 WIB · Tiba' },
-          { name: '2. Hermes Palace Hotel Banda Aceh', slot: '05.40 WIB · En Route' },
+          { name: '2. Hermes Palace Hotel Banda Aceh', slot: '05.40 WIB · Dalam Perjalanan' },
           { name: '3. Dapur SPPG Aceh Besar (Darussalam)', slot: '05.55 WIB · Antrean' }
         ];
     routeList.innerHTML = items
       .map((r) => `<li class="morning-route-row"><span>${esc(r.name)}</span><span class="mono-text route-slot-time">${esc(r.slot)}</span></li>`)
       .join('');
+    const routeMapSlot = document.getElementById('morningRouteMap');
+    if (routeMapSlot && window.SireeMotion && typeof window.SireeMotion.renderMorningRouteMapSvg === 'function') {
+      window.SireeMotion.renderMorningRouteMapSvg(routeMapSlot, items);
+    }
   }
 
   // CURVE CHART #3: Log Suhu Cold-Chain (Derived from live APP.coldChainLogs)
@@ -1794,20 +1932,20 @@ function renderColdChain() {
         ? `TELEMETRI SENSOR · ${APP.coldChainLogs.length} LOG DB (BASELINE SIMULASI)`
         : `TELEMETRI SENSOR · ${APP.coldChainLogs.length} LOG DATABASE AKTIF`,
       title: isColdBaselineSim
-        ? 'Kurva Suhu Cold-Storage IQF & Chilled Cooler PPS Lampulo (Baseline Simulasi)'
-        : 'Kurva Suhu Cold-Storage IQF & Chilled Cooler PPS Lampulo',
+        ? 'Kurva Suhu Cold Storage IQF & Chilled Cooler Hub Lampulo (Baseline Simulasi)'
+        : 'Kurva Suhu Cold Storage IQF & Chilled Cooler Hub Lampulo',
       labels,
       min: chartMin,
       max: chartMax,
       formatY: (v) => `${Math.round(v)}°C`,
-      formatTooltip: (v, series) => `${series}: ${v.toFixed(1)}°C`,
+      formatTooltip: (v, series) => `${series}: ${fmtDecimalId(v)}°C`,
       thresholds: [
-        { value: -18, label: 'Batas Max IQF (-18°C)', color: '#8F2929' },
-        { value: 0, label: 'Batas Max Chilled (0°C)', color: '#B85116' }
+        { value: -18, label: 'Batas Maks. IQF (-18°C)', color: '#8F2929' },
+        { value: 0, label: 'Batas Maks. Chilled (0°C)', color: '#B85116' }
       ],
       series: [
-        { name: 'Freezer IQF (-18..-20°C)', values: iqfVals, color: '#155B78', area: true },
-        { name: 'Chilled Cooler (-2..0°C)', values: chlVals, color: '#0F766E' }
+        { name: 'Freezer IQF (-18°C s.d. -20°C)', values: iqfVals, color: '#155B78', area: true },
+        { name: 'Chilled Cooler (-2°C s.d. 0°C)', values: chlVals, color: '#0F766E' }
       ]
     });
   }
@@ -1832,13 +1970,13 @@ function renderColdChain() {
             <tr class="${l.is_anomaly ? 'row-breach' : ''}">
               <td class="mono-text">${esc(l.batch_code || l.id)}</td>
               <td><strong>${esc(l.unit_name)}</strong><br><small>${esc(l.commodity_label || l.notes || '')}</small></td>
-              <td>${esc(l.mode)}</td>
-              <td class="num-col mono-text">${Number(l.temperature_c) > 0 ? '+' : ''}${Number(l.temperature_c).toFixed(1)}°C</td>
+              <td>${esc(formatStorageModeLabel(l.mode))}</td>
+              <td class="num-col mono-text">${Number(l.temperature_c) > 0 ? '+' : ''}${fmtDecimalId(l.temperature_c)}°C</td>
               <td class="num-col">${l.net_yield_kg ? fmtKg(l.net_yield_kg) : '-'}</td>
               <td>
                 <span class="status-badge ${l.is_anomaly ? 'badge-danger' : l.status_label === 'Dalam Pengiriman' ? 'badge-info' : 'badge-success'}">
                   <span class="dot ${l.is_anomaly ? 'dot-danger' : 'dot-success'}"></span>
-                  ${esc(l.is_anomaly ? 'Temperature Breach' : l.status_label || 'AMAN')}
+                  ${esc(l.is_anomaly ? 'Anomali Suhu' : l.status_label || 'Aman')}
                 </span>
               </td>
             </tr>`
@@ -1847,7 +1985,7 @@ function renderColdChain() {
   }
 }
 
-// --- RENDER VIEW 5: BILLING, E-FAKTUR & SPPG AUDIT PACK (Exact Figma 2:1546) ---
+// --- RENDER VIEW 5: BILLING, E-FAKTUR & SPPG AUDIT PACK ---
 function renderBilling() {
   const box = document.getElementById('billingHitlContainer');
   if (box) {
@@ -1860,9 +1998,9 @@ function renderBilling() {
       box.innerHTML = `
         <div class="billing-escalation-banner">
           <div>
-            <span class="mono-eyebrow eyebrow-warn">AGEN 2 HITL · ${p.eskalasi_cfo ? 'ESKALASI_CFO' : 'MENUNGGU_VERIFIKASI_CFO'} (${esc(p.invoice_id || a2Pending.id)})</span>
+            <span class="mono-eyebrow eyebrow-warn">AGEN 2 HITL · ${p.eskalasi_cfo ? 'ESKALASI CFO' : 'MENUNGGU VERIFIKASI CFO'} (${esc(p.invoice_id || a2Pending.id)})</span>
             <h3>${p.eskalasi_cfo ? `Selisih Timbangan Aktual Terdeteksi pada ${esc(p.order_id)}` : `Draf e-Faktur Siap Verifikasi CFO (${esc(p.order_id)})`}</h3>
-            <p>Total deterministik ${fmtRp(p.total_tagihan_rp)} (termasuk pajak ${fmtRp(p.pajak_rp)}). Menunggu persetujuan CFO sebelum e-Faktur diterbitkan.</p>
+            <p>Total terhitung ${fmtRp(p.total_tagihan_rp)} (termasuk pajak ${fmtRp(p.pajak_rp)}). Menunggu persetujuan CFO sebelum e-Faktur diterbitkan.</p>
           </div>
           ${canActCfo
             ? `<div class="hitl-actions">
@@ -1876,7 +2014,7 @@ function renderBilling() {
       box.innerHTML = `
         <div class="billing-escalation-banner">
           <div>
-            <span class="mono-eyebrow eyebrow-warn">AGEN 2 HITL · ESKALASI_CFO (${esc(escInv.invoice_code)})</span>
+            <span class="mono-eyebrow eyebrow-warn">AGEN 2 HITL · ESKALASI CFO (${esc(escInv.invoice_code)})</span>
             <h3>Tagihan ${esc(escInv.mitra_name)} Membutuhkan Verifikasi CFO</h3>
             <p>Nominal ${fmtRp(escInv.total_rp)} ditahan sementara hingga penyesuaian selisih timbangan / komplain diselesaikan CFO.</p>
           </div>
@@ -1889,8 +2027,8 @@ function renderBilling() {
       box.innerHTML = `
         <div class="section-card billing-idle-bar">
           <div>
-            <span class="mono-eyebrow">AGEN 2 · BILLING &amp; AUDIT-READY</span>
-            <p class="section-desc">Jalankan Agen 2 untuk menyusun draf e-Faktur (PPh Final 0,5% / PKP 11%) dan uji eskalasi selisih timbangan otomatis.</p>
+            <span class="mono-eyebrow">AGEN 2 · BILLING &amp; AUDIT SPPG</span>
+            <p class="section-desc">Susun draf e-Faktur (PPh Final 0,5% atau PPN PKP 11%) dan periksa selisih timbangan secara otomatis.</p>
           </div>
           ${can('run_a2')
             ? `<div class="hitl-actions">
@@ -1899,13 +2037,47 @@ function renderBilling() {
                   <option value="PPH_FINAL_05">PPh Final 0,5% (UMKM)</option>
                   <option value="PPH_BADAN_PKP">PPN PKP 11%</option>
                 </select>
-                <button type="button" class="btn btn-primary btn-sm" id="runAgent2NormalBtnDyn">Jalankan Agen 2 (POD Normal)</button>
-                <button type="button" class="btn btn-secondary btn-sm" id="runAgent2DiscrepancyBtnDyn">Uji Selisih Timbangan</button>
+                <button type="button" class="btn btn-primary btn-sm" id="runAgent2NormalBtnDyn">Buat Draf e-Faktur (Agen 2)</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="runAgent2DiscrepancyBtnDyn">Simulasi Selisih Timbangan</button>
               </div>`
             : `<span class="badge badge-info">Khusus CFO / Logistik / Admin</span>`}
         </div>
       `;
     }
+  }
+
+  const summaryStrip = document.getElementById('billingSummaryStrip');
+  if (summaryStrip) {
+    const allInvoices = APP.invoices || [];
+    const totalCount = allInvoices.length;
+    const totalNominalRp = allInvoices.reduce((sum, inv) => sum + Number(inv.total_rp || 0), 0);
+    const paidCount = allInvoices.filter((inv) => inv.payment_status === 'LUNAS').length;
+    const pendingOrEscCount = allInvoices.filter(
+      (inv) =>
+        inv.payment_status === 'MENUNGGU_PEMBAYARAN' ||
+        inv.payment_status === 'MENUNGGU_VERIFIKASI_CFO' ||
+        inv.payment_status === 'ESKALASI_CFO' ||
+        inv.payment_status === 'JATUH_TEMPO'
+    ).length;
+
+    summaryStrip.innerHTML = `
+      <div class="billing-summary-item">
+        <span>Total Faktur</span>
+        <strong class="tabular-num">${totalCount} Dokumen</strong>
+      </div>
+      <div class="billing-summary-item">
+        <span>Akumulasi Tagihan</span>
+        <strong class="tabular-num">${fmtRp(totalNominalRp)}</strong>
+      </div>
+      <div class="billing-summary-item">
+        <span>Faktur Lunas</span>
+        <strong class="tabular-num">${paidCount} Lunas</strong>
+      </div>
+      <div class="billing-summary-item">
+        <span>Menunggu / Eskalasi</span>
+        <strong class="tabular-num ${pendingOrEscCount > 0 ? 'kpi-warn' : ''}">${pendingOrEscCount} Aktif</strong>
+      </div>
+    `;
   }
 
   const q = APP.searchQuery.toLowerCase();
@@ -1922,11 +2094,42 @@ function renderBilling() {
   );
   syncSortHeaders('invoices');
 
+  const tableWrap = document.getElementById('billingTableWrap');
+  const emptyState = document.getElementById('billingEmptyState');
   const tbody = document.getElementById('invoicesTableBody');
+
+  if (tableWrap && emptyState) {
+    const isEmpty = list.length === 0;
+    tableWrap.hidden = isEmpty;
+    emptyState.hidden = !isEmpty;
+
+    if (isEmpty) {
+      const isFiltered = APP.invoiceFilter !== 'all' || Boolean(q);
+      const title = isFiltered ? 'Tidak ada faktur untuk filter ini' : 'Belum ada e-Faktur diterbitkan';
+      const desc = isFiltered
+        ? 'Ubah filter status atau hapus kata kunci pencarian untuk melihat seluruh dokumen tagihan aktif.'
+        : 'e-Faktur akan terbit setelah pesanan diterima dapur (POD) dan diverifikasi oleh Agen 2 bersama CFO.';
+      const primaryCta = isFiltered
+        ? `<button type="button" class="btn btn-secondary btn-sm" data-reset-billing-filter="1">Tampilkan Semua Faktur</button>`
+        : can('run_a2')
+          ? `<button type="button" class="btn btn-primary btn-sm" data-trigger-event="ORDER_DELIVERED">Jalankan Rekonsiliasi Agen 2</button>`
+          : `<button type="button" class="btn btn-primary btn-sm" data-jump-view="catalog">Buka Katalog Ready-to-Cook</button>`;
+
+      emptyState.innerHTML = `
+        <div class="billing-empty-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        </div>
+        <h3>${esc(title)}</h3>
+        <p>${esc(desc)}</p>
+        <div class="billing-empty-actions">${primaryCta}</div>
+      `;
+    }
+  }
+
   if (tbody) {
     tbody.innerHTML =
       list.length === 0
-        ? `<tr><td colspan="7" class="table-empty">Tidak ada faktur untuk filter yang dipilih.</td></tr>`
+        ? ''
         : list
             .map((i) => {
               const linkedOrder = APP.orders.find((o) => o.id === i.order_id || o.order_code === i.order_code);
@@ -1937,6 +2140,7 @@ function renderBilling() {
                   ? 'badge-success'
                   : 'badge-info';
               const canPay = !isFrozen && i.payment_status === 'MENUNGGU_PEMBAYARAN' && can('pay_invoice');
+              const canVerifyCfo = !isFrozen && i.payment_status === 'MENUNGGU_VERIFIKASI_CFO' && can('approve_a2');
               return `
                 <tr>
                   <td class="mono-text">${esc(i.invoice_code)}</td>
@@ -1944,9 +2148,10 @@ function renderBilling() {
                   <td class="num-col">${fmtRp(i.subtotal_rp)}</td>
                   <td class="num-col">${fmtRp(i.tax_rp)}</td>
                   <td class="num-col"><strong>${fmtRp(i.total_rp)}</strong></td>
-                  <td><span class="status-badge ${stClass}">${esc(isFrozen && linkedOrder?.status === 'DISPUTED' ? 'DITAHAN (DISPUTED)' : i.payment_status.replace(/_/g, ' '))}</span></td>
+                  <td><span class="status-badge ${stClass}">${esc(isFrozen && linkedOrder?.status === 'DISPUTED' ? 'Ditahan (Sengketa)' : formatPaymentStatusLabel(i.payment_status))}</span></td>
                   <td>
                     <div class="hitl-actions">
+                      ${canVerifyCfo ? `<button type="button" class="btn btn-primary btn-sm" data-verify-invoice-order="${esc(i.order_id || i.order_code)}">Verifikasi CFO</button>` : ''}
                       ${canPay ? `<button type="button" class="btn btn-primary btn-sm" data-open-pay="${esc(i.id)}">Bayar Tagihan</button>` : ''}
                       ${isFrozen ? `<button type="button" class="btn btn-secondary btn-sm" disabled title="Pembayaran dibekukan hingga resolusi CFO">Dibekukan (CFO)</button>` : ''}
                       <button type="button" class="btn btn-secondary btn-sm" data-open-efaktur="${esc(i.id)}">Cetak e-Faktur</button>
@@ -1969,7 +2174,7 @@ function updateLiveYieldConsole() {
   const waste = Math.max(0, Math.round((raw - fillet) * 10) / 10);
   const ok = pct >= 45 && pct <= 58;
   box.className = `http-console-box mono-text ${ok ? 'ok' : 'err'}`;
-  box.textContent = `Rendemen Aktual: ${pct.toFixed(1)}% (${ok ? 'Normal 45%-58%' : 'Perlu Audit Yield'}) · By-product Jeroan & Tulang: ${waste.toFixed(1)} kg -> Mitra Maggot BSF Aceh Besar`;
+  box.textContent = `Rendemen Aktual: ${fmtDecimalId(pct)}% (${ok ? 'Normal 45%-58%' : 'Perlu Audit Rendemen'}) · Hasil samping ikan (jeroan & tulang): ${fmtDecimalId(waste)} kg -> Mitra Maggot BSF Aceh Besar`;
   const wInp = document.getElementById('wasteWeightInput');
   if (wInp) wInp.value = String(Math.max(1, Math.round(waste)));
 }
@@ -1987,19 +2192,19 @@ function renderEsgCalculator() {
   if (!grid) return;
   grid.innerHTML = `
     <div class="kpi-card">
-      <span class="kpi-label">Limbah Dapur Dicegah (1.0 kg/kg)</span>
+      <span class="kpi-label">Limbah Dapur Dicegah (1,0 kg/kg)</span>
       <div class="kpi-value tabular-num">${wasteKg.toLocaleString('id-ID')} kg</div>
     </div>
     <div class="kpi-card">
-      <span class="kpi-label">Hemat Air Cuci Dapur (12.5 L/kg)</span>
+      <span class="kpi-label">Hemat Air Cuci Dapur (12,5 L/kg)</span>
       <div class="kpi-value tabular-num">${waterL.toLocaleString('id-ID')} L</div>
     </div>
     <div class="kpi-card">
-      <span class="kpi-label">Reduksi Emisi CO2e (1.42 kg/kg)</span>
+      <span class="kpi-label">Reduksi Emisi CO2e (1,42 kg/kg)</span>
       <div class="kpi-value tabular-num">${co2Kg.toLocaleString('id-ID')} kg</div>
     </div>
     <div class="kpi-card">
-      <span class="kpi-label">Waktu Prep Dihemat (10 mnt/kg)</span>
+      <span class="kpi-label">Waktu Prep Dihemat (10 menit/kg)</span>
       <div class="kpi-value tabular-num">${prepHours.toLocaleString('id-ID')} jam</div>
     </div>
   `;
@@ -2007,6 +2212,21 @@ function renderEsgCalculator() {
 
 function renderHubAndEsg() {
   renderEsgCalculator();
+
+  const circularNote = document.getElementById('esgCircularSummary');
+  if (circularNote) {
+    const totalWasteKg = APP.wasteLogs.reduce((sum, w) => sum + Number(w.waste_weight_kg || 0), 0);
+    const hasRevenue = APP.wasteLogs.some((w) => w.revenue_rp !== undefined && w.revenue_rp !== null);
+    const totalRevRp = hasRevenue
+      ? APP.wasteLogs.reduce((sum, w) => sum + Number(w.revenue_rp || 0), 0)
+      : null;
+    circularNote.textContent =
+      APP.wasteLogs.length > 0
+        ? totalRevRp !== null
+          ? `Tercatat di hub: ${fmtKg(totalWasteKg)} hasil samping ikan terkelola · Nilai sirkular ${fmtRp(totalRevRp)}`
+          : `Tercatat di hub: ${fmtKg(totalWasteKg)} hasil samping ikan dialihkan ke mitra Maggot BSF`
+        : 'Seluruh hasil samping ikan diolah terpusat di Hub Lampulo.';
+  }
 
   document.getElementById('inboundTableBody').innerHTML =
     APP.inboundBatches.length === 0
@@ -2016,10 +2236,10 @@ function renderHubAndEsg() {
             (b) => `
           <tr>
             <td class="mono-text">${esc(b.batch_code)}</td>
-            <td>${esc(b.fish_type)} (${esc(b.storage_mode)})</td>
-            <td class="num-col">${esc(b.actual_yield_pct)}%</td>
-            <td class="num-col mono-text">${esc(b.sni_organoleptic_score)}</td>
-            <td><span class="status-badge badge-success">${esc(b.qc_status)}</span></td>
+            <td>${esc(formatFishTypeLabel(b.fish_type))} (${esc(formatStorageModeLabel(b.storage_mode))})</td>
+            <td class="num-col">${esc(fmtDecimalId(b.actual_yield_pct))}%</td>
+            <td class="num-col mono-text">${esc(fmtDecimalId(b.sni_organoleptic_score))}</td>
+            <td><span class="status-badge ${b.qc_status === 'QC_REJECTED' ? 'badge-danger' : 'badge-success'}">${esc(formatQcStatusLabel(b.qc_status))}</span></td>
           </tr>`
           )
           .join('');
@@ -2032,7 +2252,7 @@ function renderHubAndEsg() {
           <strong class="mono-text">${esc(w.batch_code)}</strong> · ${fmtKg(w.waste_weight_kg)}
           <div>${esc(w.buyer_partner)}</div>
         </div>
-        <strong class="tabular-num">${fmtRp(w.revenue_rp)}</strong>
+        <strong class="tabular-num">${w.revenue_rp !== undefined && w.revenue_rp !== null ? fmtRp(w.revenue_rp) : 'Maggot BSF'}</strong>
       </div>`
     )
     .join('');
@@ -2050,12 +2270,12 @@ function renderHubAndEsg() {
               (t) => `
               <div class="simple-list-item">
                 <div>
-                  <strong class="mono-text">${esc(t.id)}</strong> · ${esc(t.user_name)} (${esc(t.user_role)})
+                  <strong class="mono-text">${esc(t.id)}</strong> · ${esc(t.user_name)} (${esc(ROLE_LABELS[t.user_role] || t.user_role)})
                   <div>${esc(t.question)}</div>
                   <small>${esc(t.reason)}</small>
                 </div>
                 <div class="hitl-actions">
-                  <span class="status-badge ${t.status === 'RESOLVED' ? 'badge-success' : 'badge-warning'}">${esc(t.status)}</span>
+                  <span class="status-badge ${t.status === 'RESOLVED' ? 'badge-success' : 'badge-warning'}">${esc(formatTicketStatusLabel(t.status))}</span>
                   <a href="${esc(t.whatsapp_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Buka WA</a>
                   ${canResolve && t.status !== 'RESOLVED' ? `<button type="button" class="btn btn-primary btn-sm" data-resolve-ticket="${esc(t.id)}">Selesai</button>` : ''}
                 </div>
@@ -2070,12 +2290,12 @@ function renderHubAndEsg() {
       : APP.agentRuns
           .slice(0, 6)
           .map((r) => {
-            const modeLabel = r.execution_mode === 'llm_verified' ? 'Gemini Terverifikasi' : 'Guardrail Lokal';
+            const modeLabel = r.execution_mode === 'llm_verified' ? 'Analisis AI Terverifikasi' : 'Kalkulasi Standar Siree';
             return `
           <div class="simple-list-item">
             <div>
               <strong class="mono-text">${esc(r.id)}</strong> · ${esc(r.agent_label || r.agent_name)}
-              <div>Pemicu: ${esc(r.trigger_event)} · Mode: ${esc(modeLabel)}</div>
+              <div>Pemicu: ${esc(formatTriggerEventLabel(r.trigger_event))} · Mode: ${esc(modeLabel)}</div>
             </div>
             ${getHitlStatusBadge(r.hitl_status)}
           </div>`;
@@ -2092,6 +2312,11 @@ function renderCart() {
   if (headerBadge) {
     headerBadge.textContent = String(entries.length);
     headerBadge.hidden = entries.length === 0;
+  }
+  const mobileBadge = document.getElementById('mobileCartQty');
+  if (mobileBadge) {
+    mobileBadge.textContent = String(entries.length);
+    mobileBadge.hidden = entries.length === 0;
   }
   document.getElementById('cartTotalKg').textContent = fmtKg(totalKg);
 
@@ -2215,21 +2440,21 @@ function openEfakturOnly(invoiceId) {
       </div>
       <div class="doc-meta-right">
         <strong class="mono-text">${esc(inv.invoice_code)}</strong>
-        <div>Status: <strong>${esc(inv.payment_status.replace(/_/g, ' '))}</strong></div>
+        <div>Status: <strong>${esc(formatPaymentStatusLabel(inv.payment_status))}</strong></div>
         <div>Jatuh Tempo: ${esc(inv.due_date)}</div>
       </div>
     </div>
     <div>
       <strong>Mitra Pembeli:</strong> ${esc(inv.mitra_name)}<br>
       <strong>Ref Pesanan:</strong> <span class="mono-text">${esc(inv.order_code || inv.order_id)}</span><br>
-      <strong>Skema Pajak:</strong> ${esc(inv.tax_regime)}
+      <strong>Skema Pajak:</strong> ${esc(formatTaxRegimeLabel(inv.tax_regime))}
     </div>
     <div class="doc-summary-box">
       <div class="doc-summary-row"><span>Dasar Pengenaan Pajak (Subtotal)</span><strong class="tabular-num">${fmtRp(inv.subtotal_rp)}</strong></div>
-      <div class="doc-summary-row"><span>Pajak (${esc(inv.tax_regime)})</span><strong class="tabular-num">${fmtRp(inv.tax_rp)}</strong></div>
+      <div class="doc-summary-row"><span>Pajak (${esc(formatTaxRegimeLabel(inv.tax_regime))})</span><strong class="tabular-num">${fmtRp(inv.tax_rp)}</strong></div>
       <div class="doc-summary-total"><span>TOTAL TAGIHAN</span><strong class="tabular-num">${fmtRp(inv.total_rp)}</strong></div>
     </div>
-    <p class="doc-footnote">Diverifikasi deterministik oleh Siree Central Orchestrator &amp; Gerbang HITL CFO (${esc(inv.verified_by_cfo || 'Menunggu Verifikasi CFO')}).</p>
+    <p class="doc-footnote">Diverifikasi oleh Sistem Billing Siree &amp; Persetujuan CFO (${esc(inv.verified_by_cfo || 'Menunggu Verifikasi CFO')}).</p>
   `;
   openOverlay('documentModal');
 }
@@ -2265,7 +2490,7 @@ async function sendConciergeMessage(rawText) {
   if (message.length < 2) return;
 
   if (!APP.token) {
-    showToast('Silakan masuk ke salah satu peran terlebih dahulu untuk menggunakan Tanya Siree AI.', true);
+    showToast('Masuk sebagai salah satu peran untuk memakai Tanya Siree AI.', true);
     openOverlay('authModal');
     return;
   }
@@ -2273,7 +2498,7 @@ async function sendConciergeMessage(rawText) {
   appendChatBubble({ sender: 'user', html: `<p>${esc(message)}</p>` });
   const loadingBubble = appendChatBubble({
     sender: 'assistant',
-    html: `<span class="mono-text">Siree AI sedang memeriksa konteks &amp; guardrail...</span>`
+    html: `<span class="mono-text">Asisten Siree sedang memproses pertanyaan...</span>`
   });
 
   const sendBtn = document.getElementById('aiChatSendBtn');
@@ -2299,15 +2524,15 @@ async function sendConciergeMessage(rawText) {
       r.perlu_admin_manusia && r.eskalasi_admin
         ? `
         <div class="chat-escalation-card">
-          <div><strong>[!] Eskalasi ke Admin Manusia (${esc(r.eskalasi_admin.ticket_id)})</strong></div>
+          <div><strong>[!] Eskalasi ke Tim Admin Siree (${esc(r.eskalasi_admin.ticket_id)})</strong></div>
           <div>${esc(r.eskalasi_admin.alasan)}</div>
-          <a href="${esc(r.eskalasi_admin.whatsapp_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-wa-escalate btn-sm btn-full">Hubungi Admin via WhatsApp</a>
+          <a href="${esc(r.eskalasi_admin.whatsapp_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-wa-escalate btn-sm btn-full">Hubungi Tim Admin via WhatsApp</a>
         </div>`
         : '';
 
     if (loadingBubble) {
       loadingBubble.innerHTML = `
-        <span class="agent-source-badge badge-fit">${r.perlu_admin_manusia ? 'ESKALASI ADMIN MANUSIA' : 'AGENT 4 · SIREE AI'}</span>
+        <span class="agent-source-badge badge-fit">${r.perlu_admin_manusia ? 'ESKALASI TIM ADMIN' : 'AGEN 4 · ASISTEN SIREE'}</span>
         <p>${esc(r.jawaban_teks)}</p>
         ${escalationHtml}
         ${navHtml ? `<div class="chat-nav-links">${navHtml}</div>` : ''}
@@ -2346,7 +2571,7 @@ async function openAuditPack(invoiceId) {
         </div>
         <div class="doc-meta-right">
           <div class="mono-text"><strong>${esc(ap.invoice.invoice_code)}</strong></div>
-          <div>Status: <strong>${esc(ap.invoice.payment_status)}</strong></div>
+          <div>Status: <strong>${esc(formatPaymentStatusLabel(ap.invoice.payment_status))}</strong></div>
           <div>Metode: ${esc(ap.invoice.payment_method)}</div>
         </div>
       </div>
@@ -2369,7 +2594,7 @@ async function openAuditPack(invoiceId) {
       </div>
       <div class="doc-totals-right mt-12">
         <div>Subtotal: <strong class="tabular-num">${fmtRp(ap.invoice.subtotal_rp)}</strong></div>
-        <div>Pajak (${esc(ap.invoice.tax_regime)}): <strong class="tabular-num">${fmtRp(ap.invoice.tax_rp)}</strong></div>
+        <div>Pajak (${esc(formatTaxRegimeLabel(ap.invoice.tax_regime))}): <strong class="tabular-num">${fmtRp(ap.invoice.tax_rp)}</strong></div>
         <div class="doc-total-lg">Total Tagihan: <strong class="tabular-num">${fmtRp(ap.invoice.total_rp)}</strong></div>
       </div>
       <div class="mt-12">
@@ -2377,8 +2602,8 @@ async function openAuditPack(invoiceId) {
         <div class="audit-checklist-grid mt-8">
           <span class="check-chip">[OK] Surat Pesanan (${esc(ap.order?.order_code || '-')})</span>
           <span class="check-chip">[OK] Berat Bersih Aktual (${fmtKg(ap.order?.actual_received_kg || ap.order?.total_net_yield_kg || 0)})</span>
-          <span class="check-chip">[OK] Uji Mutu SNI 2729:2021 (${ap.qc_sni_records?.[0]?.sni_organoleptic_score || '8.5'})</span>
-          <span class="check-chip">[OK] Bukti Suhu Rantai Dingin (${ap.cold_chain_proof?.[0]?.temperature_c ?? '-1.2'}°C)</span>
+          <span class="check-chip">[OK] Uji Mutu SNI 2729:2021 (${esc(fmtDecimalId(ap.qc_sni_records?.[0]?.sni_organoleptic_score ?? 8.5))})</span>
+          <span class="check-chip">[OK] Bukti Suhu Cold-Chain (${esc(fmtDecimalId(ap.cold_chain_proof?.[0]?.temperature_c ?? -1.2))}°C)</span>
         </div>
       </div>
     `;
@@ -2406,10 +2631,10 @@ function openEsgCertificate() {
     <ul class="doc-impact-list">
       <li><strong>${fmtKg(kg)}</strong> limbah organik kepala, tulang, dan jeroan ikan dialihkan dari TPA menuju peternak maggot BSF Aceh Besar.</li>
       <li><strong>${Math.round(kg * 12.5).toLocaleString('id-ID')} liter</strong> air bersih dihemat dari proses pencucian dapur.</li>
-      <li><strong>${(Math.round(kg * 1.42 * 10) / 10).toLocaleString('id-ID')} kg CO2e</strong> reduksi emisi rantai dingin.</li>
+      <li><strong>${(Math.round(kg * 1.42 * 10) / 10).toLocaleString('id-ID')} kg CO2e</strong> reduksi emisi Cold-Chain.</li>
       <li><strong>${(Math.round(((kg * 10) / 60) * 10) / 10).toLocaleString('id-ID')} jam kerja</strong> persiapan dapur dihemat.</li>
     </ul>
-    <p class="doc-footnote">Dihitung oleh Deterministic Guardrails Engine Siree. The Flow of Trust, Connecting the Ocean to Every Kitchen.</p>
+    <p class="doc-footnote">Dihitung berdasarkan standar rendemen 50% Ready-to-Cook PT Siree Maritim Aceh. The Flow of Trust, Connecting the Ocean to Every Kitchen.</p>
   `;
   openOverlay('documentModal');
 }
@@ -2809,6 +3034,17 @@ function initEvents() {
     });
   });
 
+  document.getElementById('billingEmptyState')?.addEventListener('click', (e) => {
+    const resetBtn = e.target.closest('[data-reset-billing-filter]');
+    if (!resetBtn) return;
+    APP.invoiceFilter = 'all';
+    APP.searchQuery = '';
+    const searchInp = document.getElementById('globalSearchInput');
+    if (searchInp) searchInp.value = '';
+    document.querySelectorAll('[data-inv-filter]').forEach((b) => b.classList.toggle('active', b.dataset.invFilter === 'all'));
+    renderBilling();
+  });
+
   // Catalog Grid vs List/Table view toggle
   document.querySelectorAll('[data-catalog-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -2859,16 +3095,20 @@ function initEvents() {
     const submitBtn = e.target.querySelector('button[type="submit"]');
     if (submitBtn) submitBtn.disabled = true;
     const orderId = document.getElementById('complaintOrderSelect').value;
-    const cat = document.getElementById('complaintCategorySelect').value;
-    const notes = document.getElementById('complaintNotesInput').value.trim();
+    const complaintCategory = document.getElementById('complaintCategorySelect')?.value || '';
+    const complaintNotes = document.getElementById('complaintNotesInput')?.value.trim() || '';
     try {
       await apiFetch(`/api/orders/${encodeURIComponent(orderId)}/status`, {
         method: 'PUT',
-        body: JSON.stringify({ status: 'DISPUTED' })
+        body: JSON.stringify({
+          status: 'DISPUTED',
+          complaint_category: complaintCategory,
+          complaint_notes: complaintNotes
+        })
       });
       closeOverlay('complaintModal');
       document.getElementById('complaintNotesInput').value = '';
-      showToast(`Komplain (${cat}) untuk pesanan tercatat. Status dibekukan (DISPUTED) untuk eskalasi CFO/CEO. Catatan: ${notes}`);
+      showToast('Komplain tercatat. Pesanan ditandai Dalam Sengketa dan faktur dibekukan sampai CFO memverifikasi.');
       await refreshAllData();
     } catch (err) {
       showToast(err.message, true);
@@ -2956,14 +3196,14 @@ function initEvents() {
       });
       if (resBox) {
         resBox.className = 'http-console-box ok mono-text';
-        resBox.textContent = `LOLOS QC · Batch ${res.batch.batch_code} memenuhi standar SNI ${res.sni_check.score} (>= 7.0) · Rendemen ${res.yield_evaluation.actual_yield_pct}%.`;
+        resBox.textContent = `LOLOS QC · Batch ${res.batch.batch_code} memenuhi standar SNI ${fmtDecimalId(res.sni_check.score)} (>= 7,0) · Rendemen ${fmtDecimalId(res.yield_evaluation.actual_yield_pct)}%.`;
       }
-      showToast(`Batch ${res.batch.batch_code} LOLOS SNI (${res.sni_check.score}).`);
+      showToast(`Batch ${res.batch.batch_code} lolos SNI (${fmtDecimalId(res.sni_check.score)}).`);
       await refreshAllData();
     } catch (err) {
       if (resBox) {
         resBox.className = 'http-console-box err mono-text';
-        resBox.textContent = `DITOLAK GUARDRAIL SNI · ${err.message}`;
+        resBox.textContent = `DITOLAK SELEKSI MUTU SNI · ${err.message}`;
       }
       showToast(err.message, true);
     } finally {
@@ -2971,13 +3211,13 @@ function initEvents() {
     }
   });
 
-  // Simulasi SNI 8.6 & SNI 6.4 quick buttons (Figma 2:1748)
+  // Simulasi SNI 8,6 & SNI 6,4 quick buttons
   document.getElementById('simSniPassBtn')?.addEventListener('click', () => {
     const inp = document.getElementById('inbSniScore');
     if (inp) inp.value = '8.6';
     if (resBox) {
       resBox.className = 'http-console-box ok mono-text';
-      resBox.textContent = 'SIMULASI SIAP: Skor SNI 8.6 (>= 7.0). Klik "Jalankan Validasi QC Inbound" untuk menyimpan batch lolos.';
+      resBox.textContent = 'SIMULASI SIAP: Skor SNI 8,6 (>= 7,0). Klik "Jalankan Validasi QC Inbound" untuk menyimpan batch lolos.';
     }
   });
   document.getElementById('simSniFailBtn')?.addEventListener('click', () => {
@@ -2985,7 +3225,7 @@ function initEvents() {
     if (inp) inp.value = '6.4';
     if (resBox) {
       resBox.className = 'http-console-box err mono-text';
-      resBox.textContent = 'SIMULASI TOLAK SNI: Skor SNI 6.4 (< 7.0) akan ditolak oleh Guardrail SNI 2729:2021. Klik validasi untuk uji blokir server.';
+      resBox.textContent = 'SIMULASI DITOLAK: Skor SNI 6,4 (< 7,0) akan ditolak oleh seleksi mutu SNI 2729:2021. Klik validasi untuk melihat penolakan otomatis.';
     }
   });
 
@@ -3084,8 +3324,48 @@ function initEvents() {
     }
   });
 
+  document.getElementById('mobileSearchToggleBtn')?.addEventListener('click', () => {
+    const form = document.getElementById('headerSearchForm');
+    const toggleBtn = document.getElementById('mobileSearchToggleBtn');
+    if (!form || !toggleBtn) return;
+    const isOpen = form.classList.toggle('is-mobile-open');
+    toggleBtn.setAttribute('aria-expanded', String(isOpen));
+    if (isOpen) {
+      document.getElementById('globalSearchInput')?.focus();
+    }
+  });
+  document.getElementById('mobileCartTriggerBtn')?.addEventListener('click', () => {
+    openOverlay('cartOverlay');
+  });
+
   // Delegated click handler for dynamic cards/tables
   document.body.addEventListener('click', async (e) => {
+    const focusTarget = e.target.closest('[data-focus-el]');
+    if (focusTarget) {
+      const targetEl = document.getElementById(focusTarget.dataset.focusEl);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return;
+    }
+
+    const verifyInvBtn = e.target.closest('[data-verify-invoice-order]');
+    if (verifyInvBtn) {
+      const pendingA2 = APP.agentRuns.find(
+        (r) => r.agent_name === 'billing_efaktur_audit' && String(r.hitl_status).startsWith('MENUNGGU_')
+      );
+      if (pendingA2) {
+        document.getElementById('billingHitlContainer')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('Draf verifikasi Agen 2 sudah siap ditinjau pada kartu di atas.');
+      } else {
+        const taxRegime = document.getElementById('billingTaxRegimeSelect')?.value || 'PPH_FINAL_05';
+        triggerAgent('ORDER_DELIVERED', {
+          order_id: verifyInvBtn.dataset.verifyInvoiceOrder,
+          tax_regime: taxRegime
+        });
+      }
+      return;
+    }
     if (e.target.closest('#headRefreshBtn')) {
       showToast('Menyegarkan data dari server Siree...');
       await refreshAllData();
@@ -3146,8 +3426,8 @@ function initEvents() {
       } else if (act === 'pickup') {
         const fulfillSel = document.getElementById('cartFulfillmentSelect');
         if (fulfillSel) fulfillSel.value = 'DIRECT_PICKUP';
-        document.getElementById('activeLocationLabel').textContent = 'Dikirim ke Direct Pickup PPS Kutaraja Lampulo';
-        showToast('Mode Direct Pickup PPS Lampulo aktif (Ongkir Rp 0).');
+        document.getElementById('activeLocationLabel').textContent = 'Dikirim ke Direct Pickup Hub Lampulo';
+        showToast('Mode Direct Pickup Hub Lampulo aktif (Ongkir Rp 0).');
         switchView('catalog');
       }
       return;
@@ -3409,7 +3689,7 @@ function initEvents() {
     if (a3Btn) {
       const runId = a3Btn.dataset.runId;
       const action = a3Btn.dataset.hitlA3;
-      if ((action === 'REJECT' || action === 'DISPUTE') && !confirmDestructiveClick(a3Btn, 'Konfirmasi Retur / Dispute')) return;
+      if ((action === 'REJECT' || action === 'DISPUTE') && !confirmDestructiveClick(a3Btn, 'Konfirmasi Retur / Sengketa')) return;
       const iceChecked = Boolean(document.getElementById(`iceA3-${runId}`)?.checked);
       const tempVal = Number(document.getElementById(`tempA3-${runId}`)?.value);
       const modeVal = document.getElementById(`modeA3-${runId}`)?.value || 'CHILLED';

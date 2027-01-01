@@ -646,10 +646,19 @@
 
     let thresholdSvg = '';
     (config.thresholds || []).forEach((t) => {
-      const y = yAt(t.value).toFixed(1);
+      const yNum = yAt(t.value);
+      const y = yNum.toFixed(1);
+      const textW = Math.max(88, String(t.label || '').length * 6.4 + 14);
+      const placeBelow = yNum < pad.top + 28;
+      const boxY = placeBelow ? yNum + 5 : yNum - 21;
+      const textY = boxY + 11.5;
+      const boxX = width - pad.right - textW;
       thresholdSvg += `
         <line x1="${pad.left}" y1="${y}" x2="${width - pad.right}" y2="${y}" stroke="${t.color || '#B64040'}" stroke-width="1.4" stroke-dasharray="5 5"/>
-        <text x="${width - pad.right}" y="${Number(y) - 5}" text-anchor="end" class="chart-threshold-label" fill="${t.color || '#8F2929'}">${t.label}</text>
+        <g class="chart-threshold-pill">
+          <rect x="${boxX.toFixed(1)}" y="${boxY.toFixed(1)}" width="${textW.toFixed(1)}" height="16" rx="4" fill="#FFFFFF" fill-opacity="0.94" stroke="${t.color || '#B64040'}" stroke-opacity="0.35" stroke-width="1"/>
+          <text x="${(width - pad.right - 7).toFixed(1)}" y="${textY.toFixed(1)}" text-anchor="end" class="chart-threshold-label" fill="${t.color || '#8F2929'}">${t.label}</text>
+        </g>
       `;
     });
 
@@ -726,9 +735,9 @@
           <svg class="siree-curve-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${config.title || 'Grafik Siree'}">
             <defs>${defsSvg}</defs>
             ${gridSvg}
-            ${thresholdSvg}
             ${xAxisSvg}
             ${seriesSvg}
+            ${thresholdSvg}
             ${dotsSvg}
           </svg>
           <div class="chart-floating-tooltip" hidden role="status" aria-live="polite"></div>

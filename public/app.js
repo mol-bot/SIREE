@@ -150,7 +150,7 @@ function esc(value) {
 }
 
 function fmtRp(num) {
-  return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
+  return 'Rp\u00A0' + Math.round(Number(num) || 0).toLocaleString('id-ID');
 }
 
 function fmtKg(num) {
@@ -437,9 +437,10 @@ function updateUserChrome() {
   const utilRole = document.getElementById('utilityRoleText');
   const utilBtn = document.getElementById('utilityRoleBtn');
   if (utilRole) {
-    const fullRoleText = `Peran Aktif: ${roleLabel} (${APP.user.full_name}) · Ganti Peran`;
-    utilRole.textContent = fullRoleText;
-    if (utilBtn) utilBtn.title = fullRoleText;
+    const compactRoleText = `Peran: ${roleLabel} · Ganti`;
+    const fullRoleTitle = `${roleLabel} (${APP.user.full_name}) · Klik untuk ganti peran`;
+    utilRole.textContent = compactRoleText;
+    if (utilBtn) utilBtn.title = fullRoleTitle;
   }
   const mobAvatar = document.getElementById('mobileUserAvatar');
   const mobName = document.getElementById('mobileUserName');
@@ -606,12 +607,15 @@ function renderHomeShowcase() {
         Number(p.catalog_price_rp) > Number(p.price_lock_rp)
           ? `<span class="home-sku-strike tabular-num">${fmtRp(p.catalog_price_rp)}</span>`
           : '';
+      const zoneLabel = p.category === 'IQF' ? 'IQF -18,5°C' : 'Chilled -1,2°C';
+      const zoneClass = p.category === 'IQF' ? 'zone-photo-badge--iqf' : 'zone-photo-badge--chilled';
       return `
         <article class="home-sku-card">
           <div class="home-sku-stage">
             <a href="#catalog" class="home-sku-thumb" data-home-open-sku="${esc(p.id)}">
               ${imgWithWebp(p.img_fillet, p.name, 300, 300)}
             </a>
+            <span class="zone-photo-badge ${zoneClass}">${zoneLabel}</span>
             <button type="button" class="home-sku-quick-add" data-add-cart="${esc(p.id)}" aria-label="Tambah ${esc(p.name)} ke keranjang">+</button>
           </div>
           <div class="home-sku-meta">
@@ -1171,13 +1175,6 @@ function renderOverview() {
         : '';
   }
 
-  const bandStockEl = document.getElementById('overviewBandStock');
-  const bandRoutesEl = document.getElementById('overviewBandRoutes');
-  const bandHitlEl = document.getElementById('overviewBandHitl');
-  if (bandStockEl) bandStockEl.textContent = fmtKg(k.cold_storage_stock_kg);
-  if (bandRoutesEl) bandRoutesEl.textContent = `${deliveryCount} Kirim`;
-  if (bandHitlEl) bandHitlEl.textContent = `${totalHitlPending} Aksi`;
-
   kpiGrid.innerHTML = `
     <div class="kpi-card">
       <span class="kpi-label">Stok Cold Storage Lampulo</span>
@@ -1201,10 +1198,14 @@ function renderOverview() {
     </div>
   `;
 
-  // Sync persistent 5-Step Orchestrator Stepper with latest agent run
+  // Sync 5-Step Orchestrator Stepper (hidden when idle, visible on active run)
+  const stepperPanel = document.getElementById('overviewStepperPanel');
   const stepperMeta = document.getElementById('overviewStepperMeta');
   const stepperTrack = document.getElementById('overviewStepperTrack');
   const latestRun = APP.agentRuns[0];
+  if (stepperPanel) {
+    stepperPanel.hidden = !latestRun;
+  }
   if (stepperMeta && stepperTrack) {
     if (latestRun) {
       const modeTag = latestRun.execution_mode === 'llm_verified' ? 'Analisis AI Terverifikasi' : 'Kalkulasi Standar Siree';
@@ -1563,15 +1564,21 @@ function renderCatalog() {
       const mode = APP.photoModeByProduct[p.id] || 'fillet';
       const imgSrc = mode === 'whole' ? p.img_whole : p.img_fillet;
       const tempText = p.category === 'IQF' ? '-18,5°C' : '-1,2°C';
+      const zoneLabel = p.category === 'IQF' ? 'IQF -18,5°C' : 'Chilled -1,2°C';
+      const zoneClass = p.category === 'IQF' ? 'zone-photo-badge--iqf' : 'zone-photo-badge--chilled';
       const activeContract = APP.contracts.find((c) => c.product_id === p.id);
-      const barPct = activeContract
+      const stockPct = Math.min(100, Math.round((Number(p.cold_storage_stock_kg) / 500) * 100));
+      const quotaPct = activeContract
         ? Math.min(100, Math.round((Number(activeContract.used_kg) / Math.max(1, Number(activeContract.quota_kg))) * 100))
-        : Math.min(100, Math.round((Number(p.cold_storage_stock_kg) / 500) * 100));
-      const barRightLabel = activeContract ? `Kuota Terpakai ${barPct}%` : `Siap Kirim`;
+        : 0;
+      const remQuotaKg = activeContract
+        ? Math.max(0, Number(activeContract.quota_kg) - Number(activeContract.used_kg))
+        : 0;
       return `
         <article class="product-card">
           <div class="product-media">
             ${imgWithWebp(imgSrc, `${p.name} (${mode === 'whole' ? 'Ikan Utuh TPI' : 'Fillet Ready-to-Cook'})`, 420, 260)}
+            <span class="zone-photo-badge ${zoneClass}">${zoneLabel}</span>
             <button type="button" class="photo-toggle-btn" data-toggle-photo="${esc(p.id)}">
               ${mode === 'whole' ? 'Lihat Fillet' : 'Cek Fisik Utuh'}
             </button>
@@ -1586,9 +1593,14 @@ function renderCatalog() {
             <div>
               <div class="catalog-batch-meta">
                 <span>Stok: ${fmtKg(p.cold_storage_stock_kg)}</span>
-                <span>${esc(barRightLabel)}</span>
+                <span>Siap Kirim</span>
               </div>
-              <progress class="siree-progress ${activeContract && barPct >= 80 ? 'is-warn' : ''}" value="${barPct}" max="100" aria-label="${esc(barRightLabel)}"></progress>
+              <progress class="siree-progress" value="${stockPct}" max="100" aria-label="Ketersediaan stok ${fmtKg(p.cold_storage_stock_kg)}"></progress>
+              ${
+                activeContract
+                  ? `<div class="catalog-quota-note${quotaPct >= 80 ? ' is-warn' : ''}">Kuota Price Lock terpakai ${quotaPct}% · Sisa ${fmtKg(remQuotaKg)}</div>`
+                  : ''
+              }
             </div>
             <div class="price-block">
               <div>
@@ -1761,7 +1773,7 @@ function renderContracts() {
       eyebrow: 'PROTEKSI VOLATILITAS MUSIM ANGIN ACEH',
       title: `Simulasi Harga Spot Pasar vs Tarif Price Lock (${selProd ? selProd.name : 'Tongkol IQF'})`,
       labels: ['Mgg 1', 'Mgg 2', 'Mgg 3', 'Mgg 4', 'Mgg 5', 'Mgg 6', 'Mgg 7', 'Mgg 8'],
-      formatY: (v) => `${Math.round(v / 1000)}k`,
+      formatY: (v) => `${Math.round(v / 1000)} rb`,
       formatTooltip: (v, series) => `${series}: ${fmtRp(v)}/kg`,
       series: [
         { name: 'Harga Spot Pasar (Fluktuatif)', values: [baseSpot, baseSpot + 3000, baseSpot + 6000, baseSpot + 4500, baseSpot + 9000, baseSpot + 7500, baseSpot + 5000, baseSpot + 8000], color: '#B85116', area: true },
@@ -1929,10 +1941,10 @@ function renderColdChain() {
 
     window.SireeMotion.renderAnimatedCurveChart(ccChart, {
       eyebrow: isColdBaselineSim
-        ? `TELEMETRI SENSOR · ${APP.coldChainLogs.length} LOG DB (BASELINE SIMULASI)`
-        : `TELEMETRI SENSOR · ${APP.coldChainLogs.length} LOG DATABASE AKTIF`,
+        ? 'TELEMETRI SUHU · DATA CONTOH'
+        : `TELEMETRI SUHU · ${APP.coldChainLogs.length} CATATAN AKTIF`,
       title: isColdBaselineSim
-        ? 'Kurva Suhu Cold Storage IQF & Chilled Cooler Hub Lampulo (Baseline Simulasi)'
+        ? 'Kurva Suhu Cold Storage IQF & Chilled Cooler Hub Lampulo (Data Contoh)'
         : 'Kurva Suhu Cold Storage IQF & Chilled Cooler Hub Lampulo',
       labels,
       min: chartMin,
@@ -2365,6 +2377,7 @@ function renderCart() {
             <div class="mono-text">${formulaText}</div>
             <div class="cart-qty-stepper">
               <button type="button" class="cart-qty-btn" data-cart-delta="-5" data-cart-id="${esc(prodId)}" aria-label="Kurangi 5 kg ${esc(p.name)}">-5</button>
+              <input type="number" class="cart-qty-input tabular-num" data-cart-qty-input="${esc(prodId)}" value="${esc(qty)}" min="5" step="5" aria-label="Jumlah ${esc(p.name)} dalam kg">
               <button type="button" class="cart-qty-btn" data-cart-delta="5" data-cart-id="${esc(prodId)}" aria-label="Tambah 5 kg ${esc(p.name)}">+5</button>
             </div>
           </div>
@@ -2867,9 +2880,17 @@ function initEvents() {
   document.querySelectorAll('[data-commodity-pick]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const q = btn.dataset.commodityPick || '';
+      const cat = btn.dataset.commodityCat || 'all';
       APP.searchQuery = q;
+      APP.catalogFilter = cat;
       const inp = document.getElementById('globalSearchInput');
       if (inp) inp.value = q;
+      const sel = document.getElementById('headerCategorySelect');
+      if (sel) sel.value = cat;
+      document.querySelectorAll('[data-cat-filter]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.catFilter === APP.catalogFilter);
+      });
+      syncSearchResetBtn();
       closeAllPopovers();
       switchView('catalog');
     });
@@ -2882,12 +2903,22 @@ function initEvents() {
       APP.catalogFilter = btn.dataset.homeCat || 'all';
       const inp = document.getElementById('globalSearchInput');
       if (inp) inp.value = APP.searchQuery;
+      const sel = document.getElementById('headerCategorySelect');
+      if (sel) sel.value = APP.catalogFilter;
       document.querySelectorAll('[data-cat-filter]').forEach((b) => {
         b.classList.toggle('active', b.dataset.catFilter === APP.catalogFilter);
       });
+      syncSearchResetBtn();
       switchView('catalog');
     });
   });
+
+  function syncSearchResetBtn() {
+    const resetBtn = document.getElementById('headerFilterResetBtn');
+    if (!resetBtn) return;
+    const hasFilter = Boolean((APP.searchQuery || '').trim()) || (APP.catalogFilter && APP.catalogFilter !== 'all');
+    resetBtn.hidden = !hasFilter;
+  }
 
   // Header search form + category selector + filter reset
   document.getElementById('headerSearchForm')?.addEventListener('submit', (e) => {
@@ -2898,6 +2929,7 @@ function initEvents() {
     document.querySelectorAll('[data-cat-filter]').forEach((b) => {
       b.classList.toggle('active', b.dataset.catFilter === APP.catalogFilter);
     });
+    syncSearchResetBtn();
     if (APP.activeView === 'home') {
       switchView('catalog');
     } else {
@@ -2910,6 +2942,7 @@ function initEvents() {
     document.querySelectorAll('[data-cat-filter]').forEach((b) => {
       b.classList.toggle('active', b.dataset.catFilter === APP.catalogFilter);
     });
+    syncSearchResetBtn();
     if (APP.activeView === 'catalog') renderCatalog();
   });
 
@@ -2923,6 +2956,7 @@ function initEvents() {
     document.querySelectorAll('[data-cat-filter]').forEach((b) => {
       b.classList.toggle('active', b.dataset.catFilter === 'all');
     });
+    syncSearchResetBtn();
     switchView('catalog');
     showToast('Filter katalog direset. Menampilkan seluruh 6 SKU.');
   });
@@ -3001,7 +3035,19 @@ function initEvents() {
     renderActiveView();
   }, 180);
   document.getElementById('globalSearchInput').addEventListener('input', (e) => {
-    onDebouncedSearch(e.target.value.trim());
+    const val = e.target.value.trim();
+    APP.searchQuery = val;
+    syncSearchResetBtn();
+    onDebouncedSearch(val);
+  });
+
+  document.body.addEventListener('change', (e) => {
+    const qtyInput = e.target.closest('[data-cart-qty-input]');
+    if (!qtyInput) return;
+    const id = qtyInput.dataset.cartQtyInput;
+    const parsed = Math.max(5, Math.round((Number(qtyInput.value) || 5) / 5) * 5);
+    APP.cart[id] = parsed;
+    renderCart();
   });
 
   // Stepper dismiss

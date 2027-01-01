@@ -13,8 +13,10 @@ Thumbs.db
 *.sqlite
 *.db
 
-# QA Artifacts, Raw Source Media & Recordings
+# QA Artifacts, Internal AI Audits/Plans, Raw Source Media & Recordings
 qa/
+anti-slop/
+docs/superpowers/
 /assets/*
 !/assets/CREDITS.md
 *.mp4

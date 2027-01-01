@@ -6,7 +6,7 @@
 - **Tagline:** Connecting the Ocean to Every Kitchen.
 - **Operating Hub:** Modern Processing Hub PPS Kutaraja Lampulo, Banda Aceh & Aceh Besar
 - **Theme Mode:** Pure Light Mode (*Natural Maritime* Clean Commerce, zero dark mode)
-- **Visual Direction:** Clean, modern, non-slop marketplace aesthetic inspired by eBay's whitespace discipline and borderless rounded-square stages, tailored to B2B seafood procurement (Varian B).
+- **Visual Direction:** Clean, modern B2B commerce whitespace discipline with borderless rounded-square photo stages, tailored to seafood procurement (Varian B).
 - **Liveliness Dials:** `ENERGY 2 / RHYTHM 3 / MOTION 2`
 
 ## Natural Maritime Color System (Locked)
@@ -30,31 +30,32 @@
 ### Semantic & State Mapping (WCAG AA >= 4.5:1)
 - **Success:** Text `#1B5C40` / BG `#EAF5EF` / Border `#B9DDCB`
 - **Warning / HITL Pending:** Text `#7A4608` (or `#123B4A`) / BG `#FEF7E0` / Border `#E8C97A`
-- **Quota Warning (`>= 80%`):** Text `#9A3412` / Bar `#B85116`
+- **Quota Warning (`>= 80%`):** Accent `#B85116` (`--quota-warn`) on text note and active contract quota bar.
 - **Danger / SNI Reject / Breach:** Text `#8F2929` / BG `#FDECEC` / Border `#F3C2C2`
 - **Info / Waiting Payment:** Text `#155B78` / BG `#EAF3F6` / Border `#C0DCE4`
 
 ## Three-Role Typography System (Locked)
 
-1. **Brand Display (`>= 28px`, Hero Editorial):** `'Ortica Linear', 'Newsreader', Georgia, serif` (600/700). Wordmark uses `'Plus Jakarta Sans'` / `'Source Sans 3'` ExtraBold (`26px`, tracking `-0.03em`).
+1. **Brand Display (`>= 28px`, Hero Editorial):** `'Ortica Linear', 'Newsreader', Georgia, serif` (600/700). Wordmark uses `'Plus Jakarta Sans'` / `'Source Sans 3'` ExtraBold (`28px`, tracking `-0.03em`).
 2. **Interface UI & Operational Headings:** `'Source Sans 3', system-ui, sans-serif` (400 / 500 / 600 / 700) with `font-variant-numeric: tabular-nums`.
 3. **Technical Identifiers:** `'IBM Plex Mono', monospace` (400 / 500 / 600) strictly for breadcrumbs, SKU, Batch ID, sensor temperatures, Gate Codes, and e-Faktur numbers.
+4. **7-Step UI Scale:** Locked to `12, 13, 14, 16, 20, 28, 42px` (all human-readable UI text `>= 12px`; `10-11px` reserved strictly for notification counter badges and SVG chart/route micro labels).
 
 ## 7-Screen Clean Architecture (Varian B)
 
-- **2-Tier Clean Header:** Slim white utility bar (role, live Hub Lampulo stock, delivery zone, quick actions, bell, cart) + crisp main bar (brand, commodity picker, pill search with `1.5px` Deep Ocean border, primary pill CTA, and compact portal navigation).
+- **Header & Unified Navigation:** Desktop 2-tier clean header (slim utility strip with compact role indicator, live Hub Lampulo stock, delivery zone, Direct Pickup, Help, notifications, cart + main bar with official Siree logo, 5-commodity picker, pill search with conditional reset, and 7 unified portal links: `Beranda`, `Ringkasan`, `Katalog`, `Kontrak`, `Cold-Chain`, `e-Faktur`, `Hub`). On mobile (`<= 820px`), the header compacts to a single `56px` row (menu trigger, brand, expandable search icon, cart icon) paired with a 5-tab bottom nav (`Beranda`, `Ringkasan`, `Katalog`, `Cold-Chain`, `e-Faktur`) and full 7-item slide-out drawer.
 - **Beranda (`view-home`):**
   1. **Side-Sliding Hero Carousel** (`20px` radius, horizontal slide transition, 6s auto-timer with subtle bottom progress bar, direct-on-image pointer drag/flick & touch/trackpad swipe, dot navigation, and keyboard arrows; zero floating glass chips, zero glowing orbs, zero corner arrow cluster).
-  2. **Komoditas Inti PPS Lampulo** (5 borderless `1:1` rounded-square `16px` full-bleed photo tiles with clean title and tabular price meta below).
+  2. **Komoditas Inti Hub Lampulo** (5 borderless `1:1` rounded-square `16px` full-bleed photo tiles with clean title and tabular price meta below).
   3. **Asymmetric 2-Column B2B Spotlight** (`1.25fr` Price Lock 90 Hari in `#DEEEF3` + `0.75fr` Rute Pagi 05.00 WIB in `#F2F6F4`).
-  4. **Siap Kirim Besok Pagi** (4-column borderless product deal grid with circular top-right `+` quick-add button, clean title, SKU/temp spec, bold price, and muted spot comparison).
-  5. **Alur Rantai Dingin** (calm hairline band hosting the verified PPS Lampulo to Dapur 05.00 WIB SVG flow).
+  4. **Siap Kirim Besok Pagi** (4-column borderless product deal grid with temperature zone pill `IQF -18,5°C` / `Chilled -1,2°C`, circular top-right `+` quick-add button, clean title, SKU/temp spec, bold price, and muted spot comparison).
+  5. **Alur Cold-Chain** (calm hairline band hosting the verified Hub Lampulo to Dapur 05.00 WIB SVG flow).
 - **6 Operational Views (`view-overview`, `view-catalog`, `view-contracts`, `view-coldchain`, `view-billing`, `view-hub`):** Pure white `#FFFFFF` canvas, hairline KPI strips without stacked card boxes, crisp `1.5px` Deep Ocean table headers, soft `#F5F8F9` secondary callout blocks, and full keyboard accessibility with modal/drawer focus traps.
 - **Footer:** Slim Deep Ocean `#123B4A` bar with brand mark, contact links, and quick view triggers.
 
 ## Selective Motion Discipline (`public/motion.js`)
 
 - **Primary Curve:** `cubic-bezier(0.22, 1, 0.36, 1)`
-- **Hero Slider:** Smooth `520ms` horizontal track slide, 6s auto-timer that pauses on hover/focus/manual toggle, and stops cleanly under `prefers-reduced-motion: reduce`.
-- **Charts & Brand SVG:** Self-drawing 4-layer Siree wave mark, Cold-Chain flow line-art, animated SVG data curves with interactive tooltips, and HITL confirmation morph.
-- **No Slop Motion:** Zero infinite ambient floating orbs, zero decorative pulsing status lights, zero stacked bounce animations.
+- **Hero Slider:** Smooth `520ms` horizontal track slide, 6s auto-timer that pauses on hover/focus/manual toggle, when off Beranda, or when the browser tab is hidden, and stops cleanly under `prefers-reduced-motion: reduce`.
+- **Brand Mark & SVG Data Visuals:** Official Siree brand asset (`siree-logo.webp` / `siree-logo.png`), Cold-Chain flow line-art, morning route SVG diagram, cached animated SVG data curves with interactive tooltips and legend toggles, and HITL confirmation morph.
+- **No Slop & Frame Discipline:** Zero `backdrop-filter` blur passes inside animated tracks, zero permanent full-width `will-change` layers, `decoding="async"` on all images, CSS containment on cards/offscreen sections, zero infinite ambient floating orbs, and zero stacked bounce animations.

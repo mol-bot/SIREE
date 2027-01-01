@@ -27,6 +27,7 @@ const {
   conciergeChatSchema
 } = require('../schemas/validators');
 const { runOrchestrator } = require('../agents/orchestrator');
+const { getSupabaseServerStatus } = require('../lib/supabaseServer');
 const {
   authenticateJwt,
   requireRoles,
@@ -64,6 +65,7 @@ router.get('/health', (req, res) => {
     brand: 'Siree',
     concept: 'The Flow of Trust — Connecting the Ocean to Every Kitchen',
     db_mode: getMode(),
+    supabase_server: getSupabaseServerStatus(),
     hub: repo.getHubInfo(),
     timestamp: new Date().toISOString()
   });

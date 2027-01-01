@@ -35,8 +35,8 @@ const EVENT_TO_AGENT = {
   },
   USER_CHAT_QUERY: {
     agentName: 'siree_ai_concierge',
-    label: 'Agen 4 · Siree AI Concierge',
-    hitlOwner: 'Admin Manusia Siree (Eskalasi WA)'
+    label: 'Agen 4 · Asisten Siree',
+    hitlOwner: 'Tim Admin Siree (Eskalasi WA)'
   }
 };
 
@@ -110,7 +110,7 @@ async function runOrchestrator({
       taxRegime: tax_regime || 'PPH_FINAL_05'
     });
   } else if (event_type === 'COLD_CHAIN_CHECK') {
-    steps.push(makeStep('context_fetch', 'Pengambilan Log Suhu & Antrean Rute', 'completed', 'Membaca log sensor freezer/cooler box dan antrean pengiriman pagi 05:00-06:00 WIB.'));
+    steps.push(makeStep('context_fetch', 'Pengambilan Log Suhu & Antrean Rute', 'completed', 'Membaca log sensor freezer/cooler box dan antrean pengiriman pagi 05.00-06.00 WIB.'));
     agentResult = await runColdChainAgent({ repo, date: date || null });
   } else if (event_type === 'USER_CHAT_QUERY') {
     steps.push(makeStep('context_fetch', 'Konteks Katalog & Knowledge Base', 'completed', 'Membaca katalog SNI, SOP cold-chain, dan rute navigasi sesuai peran pengguna.'));
@@ -383,7 +383,7 @@ async function processHitlDecision(runId, decision) {
         commodity_label: 'Manifest Kirim Pagi Banda Aceh & Aceh Besar',
         net_yield_kg: 30,
         total_rp: 0,
-        status_label: check.is_anomaly ? 'Temperature Breach' : 'QC Passed',
+        status_label: check.is_anomaly ? 'Anomali Suhu' : 'Aman',
         notes: decision.notes || 'Verifikasi fisik ice gel & suhu serah terima selesai.',
         verified_by: reviewerName,
         logged_at: now

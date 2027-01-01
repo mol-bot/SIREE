@@ -566,7 +566,7 @@ router.post('/orders', requireRoles('chef_sppg', 'admin'), async (req, res, next
 
     return res.status(201).json({
       success: true,
-      message: `Pesanan ${orderCode} berhasil dibuat dengan kalkulasi harga deterministik server.`,
+      message: `Pesanan ${orderCode} berhasil dibuat dengan tarif kontrak dan harga spot terverifikasi.`,
       order,
       pricing_summary: {
         subtotal_rp: invoicePreview.subtotal_rp,
@@ -839,7 +839,7 @@ router.post('/cold-chain/logs', requireRoles('logistics', 'admin'), async (req, 
       commodity_label: parsed.data.mode === 'CHILLED' ? 'Zona Chilled (-2°C s.d. 0°C)' : 'Zona IQF (-18°C s.d. -20°C)',
       net_yield_kg: 0,
       total_rp: 0,
-      status_label: check.is_anomaly ? 'Temperature Breach' : 'QC Passed',
+      status_label: check.is_anomaly ? 'Anomali Suhu' : 'Aman',
       notes: parsed.data.notes,
       verified_by: req.user.full_name,
       logged_at: new Date().toISOString()
@@ -879,7 +879,7 @@ router.post('/hub/inbound', requireRoles('admin'), async (req, res, next) => {
     if (!sniCheck.passed) {
       return res.status(422).json({
         success: false,
-        error: `Batch DITOLAK oleh Guardrail SNI 2729:2021: skor organoleptik ${sniCheck.score} di bawah batas minimum ${sniCheck.min_required}.`,
+        error: `Batch ditolak seleksi mutu SNI 2729:2021: skor organoleptik ${String(sniCheck.score).replace('.', ',')} di bawah batas minimum ${String(sniCheck.min_required).replace('.', ',')}.`,
         sni_check: sniCheck
       });
     }

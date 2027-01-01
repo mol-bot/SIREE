@@ -104,7 +104,7 @@ async function runDemandAgent({ repo, mitraId = 'MITRA-BNA-001' }) {
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
   const dateStr = tomorrow.toISOString().slice(0, 10);
-  const jadwalKirimSaran = `${dateStr} 05:30 WIB`;
+  const jadwalKirimSaran = `${dateStr} 05.30 WIB`;
 
   const llmResult = await generateStructuredReasoning({
     systemPrompt:

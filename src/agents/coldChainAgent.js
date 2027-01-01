@@ -43,7 +43,7 @@ async function runColdChainAgent({ repo, date = null }) {
         batas_maks_c: check.batas_maks_c,
         rekomendasi:
           check.mode === 'CHILLED'
-            ? `Tambahkan 2 pack reusable ice gel pada ${log.unit_name} dan periksa segel tutup cooler box sebelum keberangkatan pukul 04:45 WIB.`
+            ? `Tambahkan 2 pack reusable ice gel pada ${log.unit_name} dan periksa segel tutup cooler box sebelum keberangkatan pukul 04.45 WIB.`
             : `Periksa kompresor & pasokan listrik/genset pada ${log.unit_name}; pindahkan sementara stok IQF ke Blast Freezer cadangan bila suhu bertahan di atas ${check.batas_maks_c}°C.`
       });
     }
@@ -51,7 +51,7 @@ async function runColdChainAgent({ repo, date = null }) {
 
   const statusRantaiDingin = anomalies.length > 0 ? 'PERINGATAN_ANOMALI' : 'AMAN';
 
-  // 2. Susun antrean rute pagi 05:00 - 06:00 WIB dari PPS Kutaraja Lampulo
+  // 2. Susun antrean rute pagi 05.00-06.00 WIB dari PPS Kutaraja Lampulo
   //    Prioritaskan SPPG/MBG terlebih dahulu, urutkan jarak dari Lampulo, dan pisahkan Direct On-Site Pickup.
   const activeOrders = orders.filter((o) =>
     ['CONFIRMED', 'PROCESSING', 'PACKED_QC', 'IN_TRANSIT', 'READY_FOR_PICKUP', 'DITERIMA_DAPUR'].includes(o.status)
@@ -73,12 +73,12 @@ async function runColdChainAgent({ repo, date = null }) {
 
   enrichedQueue.sort((a, b) => a.priorityScore - b.priorityScore || a.dist - b.dist);
 
-  let deliveryMinuteOffset = 15; // Mulai tiba 05:15 WIB
+  let deliveryMinuteOffset = 15; // Mulai tiba 05.15 WIB
   const urutanRutePagi = enrichedQueue.map((item, idx) => {
     const eta =
       item.metode === 'Direct On-Site Pickup'
-        ? '05:30 WIB (Ambil di Hub PPS Lampulo)'
-        : `05:${String(Math.min(58, deliveryMinuteOffset)).padStart(2, '0')} WIB`;
+        ? '05.30 WIB (Direct Pickup Hub Lampulo)'
+        : `05.${String(Math.min(58, deliveryMinuteOffset)).padStart(2, '0')} WIB`;
     if (item.metode !== 'Direct On-Site Pickup') {
       deliveryMinuteOffset += 18;
     }
@@ -92,8 +92,8 @@ async function runColdChainAgent({ repo, date = null }) {
   });
 
   const checklistSerahTerima = [
-    'Periksa kondisi fisik reusable ice gel (beku padat) pada seluruh cooler box sebelum muat pukul 04:45 WIB.',
-    'Catat suhu keberangkatan: Chilled (-2°C s.d. 0°C) dan Frozen/IQF (-18°C s.d. -20°C).',
+    'Periksa kondisi fisik reusable ice gel (beku padat) pada seluruh cooler box sebelum muat pukul 04.45 WIB.',
+    'Catat suhu keberangkatan: Chilled (-2°C s.d. 0°C) dan Frozen / IQF (-18°C s.d. -20°C).',
     'Verifikasi suhu aktual saat serah terima bersama Chef / Pengelola SPPG dan unggah bukti serah terima.'
   ];
 

@@ -24,7 +24,7 @@ const registerSchema = z.object({
 const createOrderSchema = z.object({
   mitra_id: z.string().trim().min(3).optional(),
   fulfillment_type: z.enum(['COLD_CHAIN_DELIVERY', 'DIRECT_PICKUP']).default('COLD_CHAIN_DELIVERY'),
-  delivery_slot: z.string().trim().min(3).default('Besok Pagi (05:00 - 06:00 WIB)'),
+  delivery_slot: z.string().trim().min(3).default('Besok Pagi (05.00-06.00 WIB)'),
   items: z
     .array(
       z.object({

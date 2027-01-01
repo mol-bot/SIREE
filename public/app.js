@@ -246,6 +246,16 @@ function formatTicketStatusLabel(code) {
   return map[code] || String(code || '').replace(/_/g, ' ');
 }
 
+function formatComplaintCategoryLabel(code) {
+  const map = {
+    SELISIH_TIMBANGAN: 'Selisih Berat Net Yield vs PO',
+    SUHU_ANOMALI: 'Suhu Serah Terima di Luar Ambang',
+    KEMASAN_VAKUM: 'Kebocoran Kemasan Vakum',
+    MUTU_ORGANOLEPTIK: 'Keluhan Kesegaran / Organoleptik'
+  };
+  return map[code] || String(code || '').replace(/_/g, ' ');
+}
+
 function formatTriggerEventLabel(code) {
   const map = {
     STOCK_CHECK: 'Cek Stok & Restock',
@@ -1455,10 +1465,14 @@ function renderOverview() {
           const nextStep = isOpsStaff ? ORDER_NEXT_STATUS[o.status] : null;
           const canComplain =
             canComplainRole && ['IN_TRANSIT', 'READY_FOR_PICKUP', 'DITERIMA_DAPUR'].includes(o.status);
+          const complaintSummary =
+            o.status === 'DISPUTED' && (o.complaint_category || o.complaint_notes)
+              ? `<div class="order-complaint-note"><strong>${esc(formatComplaintCategoryLabel(o.complaint_category || 'Komplain'))}</strong>${o.complaint_notes ? ` · ${esc(o.complaint_notes)}` : ''}</div>`
+              : '';
           return `
             <tr>
               <td class="mono-text">${esc(o.order_code)}</td>
-              <td><strong>${esc(o.mitra_name)}</strong><br><small>${o.fulfillment_type === 'DIRECT_PICKUP' ? 'Direct Pickup' : 'Cold-Chain Delivery'}</small></td>
+              <td><strong>${esc(o.mitra_name)}</strong><br><small>${o.fulfillment_type === 'DIRECT_PICKUP' ? 'Direct Pickup' : 'Cold-Chain Delivery'}</small>${complaintSummary}</td>
               <td class="num-col">${fmtKg(o.total_net_yield_kg)}</td>
               <td class="num-col">${fmtRp(o.total_price_rp)}</td>
               <td><span class="status-badge ${badgeClass}">${esc(formatOrderStatusLabel(o.status))}</span></td>
@@ -2028,12 +2042,18 @@ function renderBilling() {
         </div>
       `;
     } else if (escInv) {
+      const escOrder = APP.orders.find((o) => o.id === escInv.order_id || o.order_code === escInv.order_code);
+      const escComplaintHtml =
+        escOrder && (escOrder.complaint_category || escOrder.complaint_notes)
+          ? `<p class="order-complaint-note"><strong>Komplain (${esc(formatComplaintCategoryLabel(escOrder.complaint_category || 'Sengketa'))}):</strong> ${esc(escOrder.complaint_notes || 'Menunggu peninjauan detail lapangan.')}</p>`
+          : '';
       box.innerHTML = `
         <div class="billing-escalation-banner">
           <div>
             <span class="mono-eyebrow eyebrow-warn">AGEN 2 HITL · ESKALASI CFO (${esc(escInv.invoice_code)})</span>
             <h3>Tagihan ${esc(escInv.mitra_name)} Membutuhkan Verifikasi CFO</h3>
             <p>Nominal ${fmtRp(escInv.total_rp)} ditahan sementara hingga penyesuaian selisih timbangan / komplain diselesaikan CFO.</p>
+            ${escComplaintHtml}
           </div>
           ${canActCfo
             ? `<button type="button" class="btn btn-primary" data-trigger-event="ORDER_DELIVERED">Jalankan Rekonsiliasi Agen 2</button>`
@@ -2158,10 +2178,14 @@ function renderBilling() {
                   : 'badge-info';
               const canPay = !isFrozen && i.payment_status === 'MENUNGGU_PEMBAYARAN' && can('pay_invoice');
               const canVerifyCfo = !isFrozen && i.payment_status === 'MENUNGGU_VERIFIKASI_CFO' && can('approve_a2');
+              const invComplaintHtml =
+                linkedOrder && (linkedOrder.complaint_category || linkedOrder.complaint_notes)
+                  ? `<div class="order-complaint-note"><strong>${esc(formatComplaintCategoryLabel(linkedOrder.complaint_category || 'Komplain'))}</strong>${linkedOrder.complaint_notes ? ` · ${esc(linkedOrder.complaint_notes)}` : ''}</div>`
+                  : '';
               return `
                 <tr>
                   <td class="mono-text">${esc(i.invoice_code)}</td>
-                  <td><strong>${esc(i.mitra_name)}</strong><br><small class="mono-text">Ref: ${esc(i.order_code || i.order_id)}</small></td>
+                  <td><strong>${esc(i.mitra_name)}</strong><br><small class="mono-text">Ref: ${esc(i.order_code || i.order_id)}</small>${invComplaintHtml}</td>
                   <td class="num-col">${fmtRp(i.subtotal_rp)}</td>
                   <td class="num-col">${fmtRp(i.tax_rp)}</td>
                   <td class="num-col"><strong>${fmtRp(i.total_rp)}</strong></td>

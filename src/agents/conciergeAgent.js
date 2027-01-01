@@ -5,7 +5,7 @@ const { conciergeAgentOutputSchema } = require('../schemas/validators');
 
 /**
  * ============================================================================
- * AGEN 4 — Siree AI Concierge & Navigation Agent (Chatbot + Eskalasi WhatsApp)
+ * AGEN 4, Asisten Siree & Navigasi Portal (Chatbot + Eskalasi WhatsApp)
  * ============================================================================
  * Tools (Read-Only + Ticket Logger):
  *  - read_public_catalog_summary()
@@ -18,7 +18,7 @@ const { conciergeAgentOutputSchema } = require('../schemas/validators');
  *  - DILARANG memproses komplain mutu, retur/refund, sengketa faktur/timbangan,
  *    persetujuan termin TOP, atau kendala pengiriman darurat.
  *  - WAJIB menolak sopan, mencatat tiket eskalasi, dan menampilkan link
- *    WhatsApp Admin Manusia (https://wa.me/<NEXT_PUBLIC_ADMIN_WA_NUMBER>?text=...).
+ *    WhatsApp Tim Admin Siree (https://wa.me/<NEXT_PUBLIC_ADMIN_WA_NUMBER>?text=...).
  */
 
 const SIREE_KNOWLEDGE_BASE = {
@@ -27,7 +27,7 @@ const SIREE_KNOWLEDGE_BASE = {
   commodities: '4 komoditas inti: Ikan Tongkol (Suree), Kakap Merah, Tenggiri, dan Kerapu dalam format Fillet Ready-to-Cook (pin-boned bebas duri, 100% net yield, 0% glazing berlebih).',
   cold_chain: 'Zona Chilled (-2°C s.d. 0°C) untuk penggunaan segar harian dan Zona Frozen/IQF (-18°C s.d. -20°C) untuk buffer stock kontrak.',
   sni: 'Seluruh bahan baku hulu wajib lolos uji organoleptik SNI 2729:2021 dengan skor minimal 7,0 (sistem menolak otomatis di bawah 7).',
-  delivery: 'Pengiriman pagi Cold-Chain tiba pukul 05:00-06:00 WIB selaras shift prep dapur, atau opsi Direct On-Site Pickup di PPS Lampulo dengan ongkir Rp 0.',
+  delivery: 'Pengiriman pagi Cold-Chain tiba pukul 05.00-06.00 WIB selaras shift prep dapur, atau opsi Direct Pickup di Hub Lampulo dengan ongkir Rp 0.',
   price_lock: 'Kontrak Price Lock tersedia untuk durasi 1, 2, atau 3 bulan dengan harga tetap terhadap fluktuasi musim angin di Aceh.',
   audit_sppg: 'SPPG Audit Pack (untuk Program MBG) mencakup 4 bukti lengkap: Surat Pesanan, Berita Acara Berat Bersih Aktual, e-Faktur PPh Final 0,5% / PKP, dan Bukti Suhu & QC SNI.',
   zero_waste: 'Sisa pengolahan (~50% bobot utuh: kepala, tulang, jeroan) dialihkan ke peternak maggot BSF dan pakan ternak Aceh Besar.'
@@ -52,7 +52,7 @@ const ADVANCE_ESCALATION_RULES = [
   },
   {
     regex: /(darurat|terlambat|belum sampai|kurir hilang|mogok|mati lampu|genset|batal kirim|cancel order)/i,
-    reason: 'Kendala operasional atau pengiriman darurat membutuhkan penanganan langsung Tim Logistik & Admin Manusia.'
+    reason: 'Kendala operasional atau pengiriman darurat membutuhkan penanganan langsung Tim Logistik dan Tim Admin Siree.'
   }
 ];
 
@@ -127,7 +127,7 @@ function buildRuleBasedInfoAnswer(message, catalogSummary) {
     return `Standar mutu Siree mengikuti SNI 2729:2021 dengan skor organoleptik minimal 7,0 pada penerimaan TPI PPS Kutaraja Lampulo (sistem otomatis menolak batch di bawah 7,0). Seluruh fillet diproses pin-boned bebas duri dengan 100% net yield dan 0% glazing berlebih.`;
   }
   if (/chilled|iqf|suhu|cold|freezer|cooler|rute|05|pagi/.test(q)) {
-    return `Siree memisahkan dua zona rantai dingin: Chilled (-2°C s.d. 0°C) untuk olahan segar harian dan Frozen/IQF (-18°C s.d. -20°C) untuk buffer stock. Pengiriman pagi tiba pukul 05:00-06:00 WIB di Banda Aceh & Aceh Besar, atau Anda dapat memilih Direct On-Site Pickup di PPS Lampulo (ongkir Rp 0).`;
+    return `Siree memisahkan dua zona Cold-Chain: Chilled (-2°C s.d. 0°C) untuk olahan segar harian dan Frozen / IQF (-18°C s.d. -20°C) untuk buffer stock. Pengiriman pagi tiba pukul 05.00-06.00 WIB di Banda Aceh & Aceh Besar, atau Anda dapat memilih Direct Pickup di Hub Lampulo (ongkir Rp 0).`;
   }
   if (/price lock|kontrak|kuota|hemat|fluktuasi/.test(q)) {
     return `Price Lock Contract memungkinkan dapur Horeka dan SPPG mengunci harga fillet selama 1 hingga 3 bulan terhadap fluktuasi musim angin Aceh. Anda dapat menghitung simulasi hemat secara deterministik dan mengajukan top-up kuota langsung dari menu Kontrak Price Lock.`;
@@ -142,14 +142,14 @@ function buildRuleBasedInfoAnswer(message, catalogSummary) {
     const skuList = catalogSummary.map((p) => `${p.name} (${p.category}, stok ${p.stock_kg} kg)`).join('; ');
     return `Siree menyediakan 4 komoditas inti siap masak dari PPS Kutaraja Lampulo (100% net yield, 0% glazing): ${skuList}. Anda juga bisa menekan tombol "Cek Fisik Utuh" pada setiap produk untuk melihat perbandingan ikan utuh vs fillet.`;
   }
-  return `Halo, saya Siree AI Concierge. Saya dapat membantu menjelaskan katalog fillet Ready-to-Cook (Tongkol/Suree, Kakap Merah, Tenggiri, Kerapu), standar SNI 2729:2021, Cold-Chain (-18°C & Chilled), Kontrak Price Lock 1-3 bulan, jadwal kirim pagi 05:00-06:00 WIB, dan SPPG Audit Pack. Pilih tombol pintasan di bawah atau ajukan pertanyaan Anda.`;
+  return `Halo, saya Asisten Siree. Saya dapat membantu menjelaskan katalog fillet Ready-to-Cook (Tongkol / Suree, Kakap Merah, Tenggiri, Kerapu), standar SNI 2729:2021, Cold-Chain (-18°C & Chilled), Kontrak Price Lock 1-3 bulan, jadwal kirim pagi 05.00-06.00 WIB, dan SPPG Audit Pack. Pilih tombol pintasan di bawah atau ajukan pertanyaan Anda.`;
 }
 
 function buildWhatsAppEscalationUrl({ ticketId, user, currentPage, question, reason }) {
   const waNum = env.NEXT_PUBLIC_ADMIN_WA_NUMBER;
   const text = [
     `Halo Admin Siree (PPS Kutaraja Lampulo),`,
-    `Saya butuh bantuan manusia terkait eskalasi dari Siree AI Concierge.`,
+    `Saya membutuhkan bantuan langsung Tim Admin Siree terkait eskalasi dari Asisten Siree.`,
     ``,
     `Tiket: ${ticketId}`,
     `Nama / Peran: ${user?.full_name || 'Pengguna Siree'} (${user?.role || 'mitra'})`,
@@ -185,7 +185,7 @@ async function runConciergeAgent({ repo, message, user = null, currentPage = 'ov
   // 2. Call Gemini (@google/genai) for conversational polish + secondary intent check
   const llmResult = await generateStructuredReasoning({
     systemPrompt: [
-      'Anda adalah Agen 4 (Siree AI Concierge & Navigation Agent) untuk platform rantai pasok perikanan B2B Siree di PPS Kutaraja Lampulo, Banda Aceh.',
+      'Anda adalah Agen 4 (Asisten Siree & Navigasi Portal) untuk platform rantai pasok perikanan B2B Siree di PPS Kutaraja Lampulo, Banda Aceh.',
       'Jawab HANYA JSON valid dengan field: jawaban_teks (string, Bahasa Indonesia profesional, ringkas max 3 kalimat, tanpa em-dash dan tanpa emoji), perlu_admin_manusia (boolean), alasan_eskalasi (string atau null).',
       'ATURAN KETAT: Dilarang negosiasi harga/kontrak khusus, memberi diskon, menyetujui TOP, menangani komplain mutu/retur/refund, atau mengubah pesanan/faktur. Jika pengguna meminta hal tersebut atau di luar konteks Siree, wajib set perlu_admin_manusia=true.'
     ].join(' '),
@@ -200,7 +200,7 @@ async function runConciergeAgent({ repo, message, user = null, currentPage = 'ov
     }),
     fallbackBuilder: () => ({
       jawaban_teks: hardCheck.matched
-        ? `Untuk permintaan tersebut (${hardCheck.reason.replace(/\.$/, '')}), keputusan perlu ditangani langsung oleh Admin & Tim Operasional/Keuangan Siree agar sesuai kebijakan resmi. Saya sudah menyiapkan tiket eskalasi dan ringkasan konteks untuk diteruskan ke Admin Manusia via WhatsApp.`
+        ? `Untuk permintaan tersebut (${hardCheck.reason.replace(/\.$/, '')}), keputusan perlu ditangani langsung oleh Tim Operasional atau Keuangan Siree agar sesuai kebijakan resmi. Saya sudah menyiapkan tiket eskalasi dan ringkasan konteks untuk diteruskan ke Tim Admin Siree via WhatsApp.`
         : buildRuleBasedInfoAnswer(cleanMessage, catalogSummary),
       perlu_admin_manusia: hardCheck.matched,
       alasan_eskalasi: hardCheck.reason
@@ -212,7 +212,7 @@ async function runConciergeAgent({ repo, message, user = null, currentPage = 'ov
   const alasanEskalasi =
     hardCheck.reason ||
     (perluAdminManusia
-      ? String(llmResult.data?.alasan_eskalasi || 'Permintaan lanjutan memerlukan penanganan Admin Manusia Siree.')
+      ? String(llmResult.data?.alasan_eskalasi || 'Permintaan lanjutan memerlukan penanganan Tim Admin Siree.')
       : null);
 
   let eskalasiObj = null;

@@ -106,7 +106,7 @@ function imgWithWebp(src, alt, width, height, extraClass = '', lazy = true) {
   const webpSrc = esc(String(src || '').replace(/\.(png|jpe?g)$/i, '.webp'));
   const cls = extraClass ? ` class="${esc(extraClass)}"` : '';
   const lazyAttr = lazy ? ' loading="lazy"' : '';
-  return `<picture><source srcset="${webpSrc}" type="image/webp"><img src="${safeSrc}" alt="${esc(alt)}"${cls} width="${width}" height="${height}"${lazyAttr}></picture>`;
+  return `<picture><source srcset="${webpSrc}" type="image/webp"><img src="${safeSrc}" alt="${esc(alt)}"${cls} width="${width}" height="${height}"${lazyAttr} decoding="async"></picture>`;
 }
 
 const ROLE_PERMISSIONS = Object.freeze({
@@ -763,15 +763,18 @@ function switchView(viewName, opts = {}) {
   closeMobileSidebar();
   closeAllPopovers();
   renderContextualHeadActions();
-  renderActiveView();
-  window.SireeMotion?.refresh();
+  renderActiveView({ skipChrome: true });
+  window.SireeMotion?.setHeroVisible?.(isHome);
+  if (isHome) {
+    window.SireeMotion?.initScrollReveal?.();
+  }
   window.scrollTo({ top: 0, behavior: 'auto' });
   if (!document.querySelector('.modal-overlay.active, .drawer-overlay.active')) {
     document.getElementById('mainContent')?.focus({ preventScroll: true });
   }
 }
 
-function renderActiveView() {
+function renderActiveView(opts = {}) {
   const viewRenderers = {
     home: renderHomeShowcase,
     overview: renderOverview,
@@ -783,8 +786,10 @@ function renderActiveView() {
   };
   const fn = viewRenderers[APP.activeView] || renderHomeShowcase;
   fn();
-  renderCart();
-  renderNotificationsPopover();
+  if (!opts.skipChrome) {
+    renderCart();
+    renderNotificationsPopover();
+  }
 }
 
 function renderAllViews() {
@@ -2933,7 +2938,7 @@ function initEvents() {
     if (APP.activeView === 'home') {
       switchView('catalog');
     } else {
-      renderAllViews();
+      renderActiveView({ skipChrome: true });
     }
   });
 

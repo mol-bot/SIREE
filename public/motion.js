@@ -37,7 +37,12 @@
       total: slides.length,
       manualPaused: prefersReducedMotion(),
       hoverOrFocusPaused: false,
+      viewHiddenPaused: false,
+      tabHiddenPaused: Boolean(document.hidden),
       timerId: null,
+      progressRafId: null,
+      dragRafId: null,
+      dragWidth: 1,
       pointerDown: false,
       pointerId: null,
       dragStartX: 0,
@@ -47,10 +52,19 @@
       lastWheelAt: 0
     };
 
-    const isEffectivelyPaused = () => state.manualPaused || state.hoverOrFocusPaused || prefersReducedMotion();
+    const isEffectivelyPaused = () =>
+      state.manualPaused ||
+      state.hoverOrFocusPaused ||
+      state.viewHiddenPaused ||
+      state.tabHiddenPaused ||
+      prefersReducedMotion();
 
     function syncProgressBar() {
       if (!progressFill) return;
+      if (state.progressRafId) {
+        cancelAnimationFrame(state.progressRafId);
+        state.progressRafId = null;
+      }
       progressFill.style.transition = 'none';
       progressFill.style.transform = 'scaleX(0)';
       if (isEffectivelyPaused()) {
@@ -58,9 +72,15 @@
         return;
       }
       shell.classList.remove('is-paused');
-      void progressFill.offsetWidth;
-      progressFill.style.transition = `transform ${intervalMs}ms linear`;
-      progressFill.style.transform = 'scaleX(1)';
+      // Avoid synchronous offsetWidth reflow; schedule transform on next paint frame
+      state.progressRafId = requestAnimationFrame(() => {
+        state.progressRafId = requestAnimationFrame(() => {
+          state.progressRafId = null;
+          if (isEffectivelyPaused()) return;
+          progressFill.style.transition = `transform ${intervalMs}ms linear`;
+          progressFill.style.transform = 'scaleX(1)';
+        });
+      });
     }
 
     function renderSlide(animate = true) {
@@ -117,6 +137,13 @@
       restartTimer();
     }
 
+    function setVisible(isVisible) {
+      const nextHidden = !isVisible;
+      if (state.viewHiddenPaused === nextHidden) return;
+      state.viewHiddenPaused = nextHidden;
+      restartTimer();
+    }
+
     dots.forEach((dot) => {
       dot.addEventListener('click', () => {
         const target = Number(dot.dataset.heroSlideTo);
@@ -165,6 +192,7 @@
       state.pointerId = e.pointerId;
       state.dragStartX = e.clientX;
       state.dragDeltaX = 0;
+      state.dragWidth = viewport.clientWidth || 1;
       state.dragStartTime = Date.now();
       shell.classList.add('is-dragging');
       track.style.transition = 'none';
@@ -177,14 +205,23 @@
     viewport.addEventListener('pointermove', (e) => {
       if (!state.pointerDown) return;
       state.dragDeltaX = e.clientX - state.dragStartX;
-      const width = viewport.clientWidth || 1;
-      const pctOffset = (state.dragDeltaX / width) * 100;
-      track.style.transform = `translate3d(${-(state.index * 100) + pctOffset}%, 0, 0)`;
+      if (!state.dragRafId) {
+        state.dragRafId = requestAnimationFrame(() => {
+          state.dragRafId = null;
+          if (!state.pointerDown) return;
+          const pctOffset = (state.dragDeltaX / state.dragWidth) * 100;
+          track.style.transform = `translate3d(${-(state.index * 100) + pctOffset}%, 0, 0)`;
+        });
+      }
     });
 
     const finishDrag = () => {
       if (!state.pointerDown) return;
       state.pointerDown = false;
+      if (state.dragRafId) {
+        cancelAnimationFrame(state.dragRafId);
+        state.dragRafId = null;
+      }
       shell.classList.remove('is-dragging');
       if (state.pointerId !== null) {
         try {
@@ -192,7 +229,7 @@
         } catch (_) {}
         state.pointerId = null;
       }
-      const width = viewport.clientWidth || 1;
+      const width = state.dragWidth || 1;
       const elapsed = Date.now() - state.dragStartTime;
       const distanceThreshold = Math.max(40, width * 0.14);
       const isQuickFlick = Math.abs(state.dragDeltaX) >= 24 && elapsed < 260;
@@ -236,17 +273,14 @@
     );
 
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        clearTimer();
-      } else {
-        restartTimer();
-      }
+      state.tabHiddenPaused = Boolean(document.hidden);
+      restartTimer();
     });
 
     renderSlide(false);
     restartTimer();
 
-    const api = { goTo, togglePause, getIndex: () => state.index, isPaused: () => state.manualPaused };
+    const api = { goTo, togglePause, setVisible, getIndex: () => state.index, isPaused: () => isEffectivelyPaused() };
     sliderInstances.set(shell, api);
     return api;
   }
@@ -595,6 +629,20 @@
   function renderAnimatedCurveChart(container, config) {
     if (!container || !config || !Array.isArray(config.series) || config.series.length === 0) return;
 
+    const chartSig = JSON.stringify({
+      eyebrow: config.eyebrow || '',
+      title: config.title || '',
+      labels: config.labels || [],
+      min: config.min,
+      max: config.max,
+      thresholds: config.thresholds || [],
+      series: config.series.map((s) => ({ name: s.name, values: s.values, color: s.color, dashed: !!s.dashed }))
+    });
+    if (container.dataset.chartSig === chartSig && container.querySelector('.siree-curve-svg')) {
+      return;
+    }
+    container.dataset.chartSig = chartSig;
+
     const width = config.width || 640;
     const height = config.height || 228;
     const pad = { top: 22, right: 44, bottom: 34, left: 54 };
@@ -822,13 +870,23 @@
     });
 
     document.querySelectorAll('[data-siree-chat-icon]').forEach((slot) => {
+      if (slot.firstElementChild) return;
       const size = Number(slot.dataset.sireeChatIcon) || 20;
       slot.innerHTML = getMaritimeChatIconSvg(size);
     });
 
     document.querySelectorAll('[data-coldchain-flow]').forEach((slot) => {
+      if (slot.firstElementChild) return;
       slot.innerHTML = getColdChainFlowSvg();
     });
+  }
+
+  function setHeroVisible(isVisible) {
+    const shell = document.getElementById('heroSliderShell');
+    const api = shell ? sliderInstances.get(shell) : null;
+    if (api && typeof api.setVisible === 'function') {
+      api.setVisible(isVisible);
+    }
   }
 
   function refresh() {
@@ -840,6 +898,7 @@
 
   window.SireeMotion = {
     refresh,
+    setHeroVisible,
     initHeroSlider,
     mountBrandMarks,
     initMouseParallax,

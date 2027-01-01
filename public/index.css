@@ -821,6 +821,9 @@ input[type="range"] {
 .hero-slider-track {
   display: flex;
   width: 100%;
+}
+
+.hero-slider-shell.is-dragging .hero-slider-track {
   will-change: transform;
 }
 
@@ -832,6 +835,7 @@ input[type="range"] {
   display: flex;
   align-items: center;
   overflow: hidden;
+  contain: layout style paint;
 }
 
 /* Slide 1: Full-bleed Hero Photo with Left Deep Ocean Scrim */
@@ -957,8 +961,7 @@ input[type="range"] {
   bottom: 10px;
   padding: 6px 10px;
   border-radius: 10px;
-  background: rgba(18, 59, 74, 0.92);
-  backdrop-filter: blur(6px);
+  background: rgba(18, 59, 74, 0.94);
   color: var(--text-inverse);
   font-size: 12px;
   font-weight: 600;
@@ -979,9 +982,8 @@ input[type="range"] {
 }
 
 .hero-spec-row {
-  background: rgba(12, 42, 54, 0.74);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(176, 206, 196, 0.26);
+  background: rgba(12, 42, 54, 0.88);
+  border: 1px solid rgba(176, 206, 196, 0.28);
   border-radius: var(--radius-md);
   padding: 14px 18px;
   display: flex;
@@ -4254,6 +4256,20 @@ input[type="range"] {
   outline-offset: 2px;
 }
 
+/* Performance Containment (Zero visual change, skips offscreen layout/paint) */
+.product-card,
+.contract-card,
+.ops-block,
+.siree-curve-chart-shell {
+  contain: layout style;
+}
+
+.home-flow-band,
+.billing-flow-panel {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+
 /* ==========================================================================
    INNER VIEWS LIVELINESS COMPONENTS (Photo Bands, Route Map, ESG Editorial,
    Contracts Banner Tile, Billing Summary / Empty State / 4-Step Flow)
@@ -4353,8 +4369,7 @@ input[type="range"] {
 }
 
 .band-stat-chip {
-  background: rgba(12, 42, 54, 0.76);
-  backdrop-filter: blur(8px);
+  background: rgba(12, 42, 54, 0.88);
   border: 1px solid rgba(176, 206, 196, 0.28);
   border-radius: var(--radius-md);
   padding: 10px 14px;
